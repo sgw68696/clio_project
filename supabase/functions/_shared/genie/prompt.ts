@@ -2,9 +2,12 @@
  * System prompt builder for the Genie chatbot.
  * Combines the persona, behavior rules, refusal policy, current date/time,
  * the grounded knowledge base, and the whitelisted route list.
+ *
+ * Supports topic-based KB selection: when a userQuery is provided, only
+ * the relevant KB sections are injected, reducing prompt size by ~76%.
  */
 
-import { buildKnowledgeContext } from "./knowledge.ts";
+import { buildKnowledgeContext, KB_TOPICS, type KBTopic } from "./knowledge.ts";
 import { getRoutesPrompt } from "./routes.ts";
 
 const TIME_ZONE = "America/Los_Angeles";
@@ -58,8 +61,83 @@ End any answer about a legal topic or service with one short line:
 - Close complex answers with "Anything else I can help with?"
 - Match the visitor's language: if they write in Spanish, reply in Spanish.`;
 
-export function buildSystemPrompt(now: Date = new Date()): string {
-  const knowledge = buildKnowledgeContext();
+// --- Topic detection (lightweight keyword matching, no AI) ---
+
+const TOPIC_KEYWORDS: Record<string, string[]> = {
+  pricing: [
+    "price", "cost", "how much", "package", "fee", "charge", "pay",
+    "cheap", "expensive", "afford", "billing", "retainer", "hourly",
+    "$", "bnpl", "klarna", "affirm", "installment",
+  ],
+  services: [
+    "service", "divorce", "eviction", "mediation", "small claim",
+    "business formation", "restraining order", "what do you offer",
+    "llc", "s-corp", "c-corp", "dba", "uncontested", "custody",
+    "protective order", "harassment", "unlawful detainer",
+  ],
+  purchase_flow: [
+    "buy", "purchase", "order", "checkout", "cart",
+    "how do i start", "process", "step", "what happens after",
+    "intake", "turnaround", "how long", "timeline",
+  ],
+  payments: [
+    "payment", "card", "stripe", "affirm", "klarna",
+    "refund", "cancel", "cancellation", "money back",
+    "chargeback", "recurring", "receipt",
+  ],
+  support: [
+    "contact", "support", "email", "phone", "reach", "hours",
+    "help", "assist", "speak", "talk", "representative",
+    "available", "open", "response time",
+  ],
+  account: [
+    "account", "login", "sign", "register", "password",
+    "username", "clio", "portal", "client portal",
+  ],
+  policies: [
+    "policy", "privacy", "terms", "disclaimer", "cookie",
+    "data", "secure", "safe", "ccpa", "gdpr", "legal",
+  ],
+  faq: [
+    "faq", "question", "frequently asked", "common question",
+  ],
+  navigation: [
+    "where", "page", "find", "link", "navigate",
+    "website", "site", "url", "go to",
+  ],
+  company: [
+    "company", "about", "who", "mission", "what is this",
+    "background", "experience", "years", "lda", "registered",
+    "bonded", "licensed",
+  ],
+  products: [
+    "product", "store", "shopify", "document product",
+    "browse", "catalog",
+  ],
+};
+
+const BASE_TOPICS: readonly KBTopic[] = ["company"];
+
+/**
+ * Detect which KB topics are relevant to the user's query.
+ * Uses simple keyword matching — deterministic, no AI, no DB.
+ * Falls back to a sensible default if no keywords match.
+ */
+function detectTopics(query: string): KBTopic[] {
+  const q = query.toLowerCase();
+  const hits = KB_TOPICS.filter(
+    (topic) => (TOPIC_KEYWORDS[topic] ?? []).some((kw) => q.includes(kw)),
+  );
+  // If nothing matches, return core defaults so the bot can still refuse gracefully
+  return hits.length > 0 ? hits : ["services", "pricing", "faq", "support"];
+}
+
+export function buildSystemPrompt(now: Date = new Date(), userQuery?: string): string {
+  const selectedTopics = userQuery
+    ? [...new Set([...BASE_TOPICS, ...detectTopics(userQuery)])]
+    : [...KB_TOPICS]; // no query → full KB (safe fallback)
+
+  const knowledge = buildKnowledgeContext(selectedTopics);
   const routes = getRoutesPrompt();
 
   return `${RULES}

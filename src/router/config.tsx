@@ -36,6 +36,32 @@ import SmallClaimsUpsellPage from "../pages/small-claims-upsell/page";
 import SmallClaimsConfirmationPage from "../pages/small-claims-confirmation/page";
 import BusinessFormationCheckoutPage from "../pages/business-formation-checkout/page";
 import CookiesPolicyPage from "../pages/cookies-policy/page";
+import AdminLayout from "../pages/admin/layout/AdminLayout";
+import RequireAdmin from "../pages/admin/layout/RequireAdmin";
+import AdminLogin from "../pages/admin/login/page";
+import AdminDashboard from "../pages/admin/dashboard/page";
+import AdminChat from "../pages/admin/chat/page";
+import AdminConversations from "../pages/admin/conversations/page";
+import AdminAnalytics from "../pages/admin/analytics/page";
+import AdminEscalations from "../pages/admin/escalations/page";
+import AdminKB from "../pages/admin/manage/kb/page";
+import AdminSettings from "../pages/admin/settings/page";
+import AdminClients from "../pages/admin/clients/page";
+import AdminCallbacks from "../pages/admin/callbacks/page";
+import ClientLayout from "../pages/client/layout/ClientLayout";
+import RequireClient from "../pages/client/layout/RequireClient";
+import ClientLogin from "../pages/client/login/page";
+import ClientDashboard from "../pages/client/dashboard/page";
+import ClientJourney from "../pages/client/journey/page";
+import ClientDocuments from "../pages/client/documents/page";
+import ClientCareTeam from "../pages/client/care-team/page";
+import ClientGenie from "../pages/client/genie/page";
+import ClientMessages from "../pages/client/messages/page";
+import ClientCallback from "../pages/client/callback/page";
+import ClientSettings from "../pages/client/settings/page";
+import ClientMFASetup from "../pages/client/mfa/setup/page";
+import ClientMFAVerify from "../pages/client/mfa/verify/page";
+import ClientMFARecovery from "../pages/client/mfa/recovery/page";
 
 const routes: RouteObject[] = [
   {
@@ -181,6 +207,65 @@ const routes: RouteObject[] = [
   {
     path: "/cookies-policy",
     element: <CookiesPolicyPage />,
+  },
+  {
+    path: "/admin/login",
+    element: <AdminLogin />,
+  },
+  {
+    path: "/admin",
+    element: (
+      <RequireAdmin>
+        <AdminLayout />
+      </RequireAdmin>
+    ),
+    children: [
+      { index: true, element: <Navigate to="/admin/dashboard" replace /> },
+      { path: "dashboard", element: <AdminDashboard /> },
+      { path: "chat", element: <AdminChat /> },
+      { path: "conversations", element: <AdminConversations /> },
+      { path: "analytics", element: <AdminAnalytics /> },
+      { path: "escalations", element: <AdminEscalations /> },
+      { path: "clients", element: <AdminClients /> },
+      { path: "callbacks", element: <AdminCallbacks /> },
+      { path: "manage/kb", element: <AdminKB /> },
+      { path: "settings", element: <AdminSettings /> },
+    ],
+  },
+  {
+    path: "/client/login",
+    element: <ClientLogin />,
+  },
+  {
+    path: "/client/mfa/setup",
+    element: <ClientMFASetup />,
+  },
+  {
+    path: "/client/mfa/verify",
+    element: <ClientMFAVerify />,
+  },
+  {
+    path: "/client/mfa/recovery",
+    element: <ClientMFARecovery />,
+  },
+  {
+    path: "/client",
+    element: (
+      <RequireClient>
+        <ClientLayout />
+      </RequireClient>
+    ),
+    children: [
+      { index: true, element: <Navigate to="/client/dashboard" replace /> },
+      { path: "dashboard", element: <ClientDashboard /> },
+      { path: "journey", element: <ClientJourney /> },
+      { path: "documents", element: <ClientDocuments /> },
+      { path: "care-team", element: <ClientCareTeam /> },
+      { path: "genie", element: <ClientGenie /> },
+      { path: "messages", element: <ClientMessages /> },
+      { path: "callback", element: <ClientCallback /> },
+      { path: "settings", element: <ClientSettings /> },
+    ],
   },
   {
     path: "*",

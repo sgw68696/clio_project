@@ -5,7 +5,7 @@ const MAX_HISTORY_MESSAGES = 10;
 const MAX_MESSAGE_LENGTH = 1000;
 const RATE_LIMIT_REQUESTS = 20;
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
-const UPSTREAM_TIMEOUT_MS = 9_000;
+const UPSTREAM_TIMEOUT_MS = 30_000;
 const GEMINI_MAX_ATTEMPTS = 3;
 const NON_RETRYABLE_ERRORS = new Set(["missing_key", "blocked", "empty_reply", "gemini_400", "gemini_404"]);
 
@@ -161,7 +161,7 @@ async function callGemini(systemPrompt: string, messages: IncomingMessage[]): Pr
 }
 
 const GROQ_API_BASE = "https://api.groq.com/openai/v1/chat/completions";
-const DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b";
+const DEFAULT_GROQ_MODEL = "groq/compound-mini";
 
 async function callGroq(systemPrompt: string, messages: IncomingMessage[]): Promise<string> {
   const apiKey = Deno.env.get("GROQ_API_KEY");
@@ -210,6 +210,11 @@ async function callLLM(systemPrompt: string, messages: IncomingMessage[]): Promi
     } catch (err) {
       const code = err instanceof Error ? err.message : "unknown";
       console.error(`ask-the-genie: groq failed, falling back to gemini: ${code}`);
+      // If Groq hit rate limit, wait before Gemini gets the same large prompt
+      if (code.startsWith("groq_429")) {
+        console.warn("ask-the-genie: waiting 5s after groq 429 before gemini fallback");
+        await new Promise((r) => setTimeout(r, 5_000));
+      }
     }
   }
   return callGemini(systemPrompt, messages);
@@ -251,7 +256,8 @@ serve(async (req) => {
       return json({ error: "Invalid messages format" }, 400, headers);
     }
 
-    const systemPrompt = buildSystemPrompt(new Date());
+    const userQuery = messages[messages.length - 1]?.content ?? "";
+    const systemPrompt = buildSystemPrompt(new Date(), userQuery);
     const reply = await callLLM(systemPrompt, messages);
 
     return json({ reply }, 200, headers);

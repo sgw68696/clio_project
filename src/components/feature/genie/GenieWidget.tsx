@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import GenieChatPanel from './GenieChatPanel';
 
-const HIDDEN_PATH_PREFIXES = ['/checkout', '/small-claims-checkout', '/business-formation-checkout'];
+const HIDDEN_PATH_PREFIXES = ['/checkout', '/small-claims-checkout', '/business-formation-checkout', '/admin', '/client'];
 
 const GENIE_IMAGE_SRC = `${import.meta.env.BASE_URL}genie.webp`;
 

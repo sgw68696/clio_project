@@ -42,6 +42,8 @@ const GenieMessage = ({ message }: GenieMessageProps) => {
               >
                 {getRouteLabel(part.value)}
               </Link>
+            ) : part.bold ? (
+              <strong key={idx} className="font-bold">{part.value}</strong>
             ) : (
               <span key={idx}>{part.value}</span>
             )
