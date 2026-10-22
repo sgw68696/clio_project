@@ -50,7 +50,7 @@ const PLAN_CONFIGS: PlanConfig[] = [
     ],
     cta: 'Get Started',
     financing: null,
-    handleKeywords: ['starter', 'basic', 'starter-divorce'],
+    handleKeywords: ['starter', 'starter-divorce'],
   },
   {
     id: 'confident',
@@ -68,7 +68,7 @@ const PLAN_CONFIGS: PlanConfig[] = [
     cta: 'Start With Confident',
     financing: 'Most people choose this to avoid mistakes and delays',
     filingNote: 'No courthouse confusion. No paperwork stress. We handle the entire filing process for you.',
-    handleKeywords: ['confident', 'genie', 'confident-divorce'],
+    handleKeywords: ['confident', 'confident-divorce'],
   },
   {
     id: 'vip',

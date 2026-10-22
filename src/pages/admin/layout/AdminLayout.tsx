@@ -1,28 +1,42 @@
 import { useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Navigate, Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import TopBar from './TopBar';
-import { getSession } from '../lib/session';
+import { useAuth } from '@/hooks/useAuth';
+import { authUserToAdminUser } from '../lib/admin-user';
 
 const AdminLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const user = getSession();
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <span className="text-sm text-gray-400">Loading...</span>
+      </div>
+    );
+  }
 
   if (!user) {
     return <Navigate to="/admin/login" replace />;
   }
 
+  const adminUser = authUserToAdminUser(user);
+
   return (
-    <div className="min-h-screen bg-gray-50 flex">
+    // `portal-scope` applies the compact type scale from index.css. See the
+    // comment block there for why it is scoped to the portal root instead of
+    // being applied globally.
+    <div className="portal-scope min-h-screen bg-gray-50 flex">
       <Sidebar
-        user={user}
+        user={adminUser}
         open={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
         onNavigate={() => setSidebarOpen(false)}
       />
       <div className="flex-1 flex flex-col min-w-0">
-        <TopBar user={user} onMenuClick={() => setSidebarOpen(true)} />
-        <main className="flex-1 p-4 lg:p-6 overflow-y-auto">
+        <TopBar user={adminUser} onMenuClick={() => setSidebarOpen(true)} />
+        <main className="flex-1 p-4 lg:p-5 overflow-y-auto">
           <Outlet />
         </main>
       </div>

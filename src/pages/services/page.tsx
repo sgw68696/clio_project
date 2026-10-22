@@ -283,10 +283,10 @@ const ServicesPage = () => {
                         key={tier.name}
                         className={`border-2 p-3 rounded-lg flex flex-col gap-1 ${ti === 1 ? 'border-black bg-black text-white' : 'border-gray-200 bg-white text-black'}`}
                       >
-                        {ti === 1 && <span className="text-[10px] font-black text-[#00cfff] uppercase tracking-widest">Most Popular</span>}
+                        {ti === 1 && <span className="text-13px font-black text-[#00cfff] uppercase tracking-widest">Most Popular</span>}
                         <span className="text-xs font-black">{tier.name}</span>
                         <span className={`text-lg font-black ${ti === 1 ? 'text-[#00cfff]' : 'text-black'}`}>{tier.price}</span>
-                        <span className={`text-[11px] leading-tight ${ti === 1 ? 'text-white/60' : 'text-gray-400'}`}>{tier.desc}</span>
+                        <span className={`text-14px leading-tight ${ti === 1 ? 'text-white/60' : 'text-gray-400'}`}>{tier.desc}</span>
                       </div>
                     ))}
                   </div>
@@ -436,7 +436,7 @@ const ServicesPage = () => {
 
             {/* Us column */}
             <div className="border-2 border-black rounded-2xl p-8 flex flex-col gap-5 relative overflow-hidden">
-              <div className="absolute top-4 right-4 bg-[#00cfff] text-black text-[10px] font-black px-2 py-1 rounded-full uppercase tracking-widest">Smart Choice</div>
+              <div className="absolute top-4 right-4 bg-[#00cfff] text-black text-13px font-black px-2 py-1 rounded-full uppercase tracking-widest">Smart Choice</div>
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 flex items-center justify-center bg-black rounded-full">
                   <i className="ri-magic-line text-[#00cfff] text-lg"></i>

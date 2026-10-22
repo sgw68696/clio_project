@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '@/hooks/useAuth';
+import { createGenieCart } from '@/lib/genie-checkout';
 
 const SHOPIFY_CART_URLS: Record<string, string> = {
   starter: 'https://puzzfn-jt.myshopify.com/cart/52711105659199:1',
@@ -175,9 +177,11 @@ const packageDetails: Record<RecommendedPackage, {
 
 const SCQuizModal = ({ isOpen, onClose, tierProducts, productsLoading, supabaseUrl }: SCQuizModalProps) => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [screen, setScreen] = useState<Screen>('intro');
   const [answers, setAnswers] = useState<Partial<Answers>>({});
   const [buying, setBuying] = useState(false);
+  const [buyError, setBuyError] = useState('');
 
   if (!isOpen) return null;
 
@@ -220,21 +224,57 @@ const SCQuizModal = ({ isOpen, onClose, tierProducts, productsLoading, supabaseU
   const recProduct = recTierData?.product || null;
   const recFirstVariant = recProduct?.variants?.edges?.[0]?.node || null;
 
-  const handleBuyNow = () => {
+  const openGatedCart = async (tierKey: keyof typeof SHOPIFY_CART_URLS) => {
+    const cartUrl = SHOPIFY_CART_URLS[tierKey];
+    const variantId = cartUrl.match(/\/cart\/(\d+)/)?.[1];
+    if (!variantId) return;
+
+    setBuying(true);
+    setBuyError('');
+    const currentUrl = window.location.pathname + window.location.search;
+
+    const result = await createGenieCart({
+      user,
+      currentUrl,
+      lines: [
+        {
+          merchandiseId: `gid://shopify/ProductVariant/${variantId}`,
+          attributes: [{ key: 'Case Type', value: 'Small Claims' }],
+        },
+      ],
+      attributes: [{ key: 'Case Type', value: 'Small Claims' }],
+    });
+    setBuying(false);
+
+    if (result.ok === true) {
+      window.location.href = result.checkoutUrl;
+      return;
+    }
+    if (result.reason === 'login') {
+      handleClose();
+      navigate('/client/signup', { replace: true });
+      return;
+    }
+    if (result.reason === 'mfa-required') {
+      handleClose();
+      const mfaPath = result.gate === 'setup' ? 'setup' : 'verify';
+      navigate(`/client/mfa/${mfaPath}?next=${encodeURIComponent(currentUrl)}`, { replace: true });
+      return;
+    }
+    setBuyError(result.message || 'Something went wrong. Please try again.');
+  };
+
+  const handleBuyNow = async () => {
     if (recommendation === 'done_for_you') {
       handleClose();
       navigate('/small-claims/checkout');
       return;
     }
-    // Direct Shopify cart redirect for starter and get_paid
-    const cartUrl = recommendation ? SHOPIFY_CART_URLS[recommendation] : null;
-    if (cartUrl) {
-      window.location.href = cartUrl;
-    }
+    if (recommendation) await openGatedCart(recommendation);
   };
 
-  const handleStarterFallback = () => {
-    window.location.href = SHOPIFY_CART_URLS.starter;
+  const handleStarterFallback = async () => {
+    await openGatedCart('starter');
   };
 
   const progressPercent = currentQuestion ? (currentQuestion.step / TOTAL_STEPS) * 100 : screen === 'result' ? 100 : 0;
@@ -440,6 +480,9 @@ const SCQuizModal = ({ isOpen, onClose, tierProducts, productsLoading, supabaseU
                       ? 'Start My Case — Done Right the First Time →'
                       : `${recDetails.ctaLabel} →`}
                 </button>
+                {buyError && (
+                  <p className="text-xs text-red-500 text-center mt-2">{buyError}</p>
+                )}
               </div>
 
               {/* Trust line */}

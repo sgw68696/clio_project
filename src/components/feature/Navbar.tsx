@@ -170,7 +170,7 @@ const Navbar = () => {
                   <Link to="/what-to-expect" className="block px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-gray-900 cursor-pointer whitespace-nowrap" onClick={() => setMoreOpen(false)}>What To Expect</Link>
                   <div className="h-px bg-gray-100 my-1" />
                   <Link to="/contact-us" className="block px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-gray-900 cursor-pointer whitespace-nowrap" onClick={() => setMoreOpen(false)}>Contact Us</Link>
-                  <a href="https://clients.clio.com/login" target="_blank" rel="noopener noreferrer" className="block px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-gray-900 cursor-pointer whitespace-nowrap">Login</a>
+                  <a href="http://localhost:3000/client/login" rel="noopener noreferrer" className="block px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-gray-900 cursor-pointer whitespace-nowrap">Login</a>
                   <a href="https://translate.google.com/translate?hl=es&sl=en&u=https://thelegaldocumentgenie.com" target="_blank" rel="noopener noreferrer" className="block px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-gray-900 cursor-pointer whitespace-nowrap">Español</a>
                 </div>
               </div>
@@ -200,7 +200,7 @@ const Navbar = () => {
           >
             <i className="ri-shopping-cart-2-line text-xl"></i>
             {totalCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 w-5 h-5 flex items-center justify-center bg-gray-900 text-white text-[10px] font-black rounded-full leading-none">
+              <span className="absolute -top-0.5 -right-0.5 w-5 h-5 flex items-center justify-center bg-gray-900 text-white text-13px font-black rounded-full leading-none">
                 {totalCount > 9 ? '9+' : totalCount}
               </span>
             )}
@@ -222,7 +222,7 @@ const Navbar = () => {
           >
             <i className="ri-shopping-cart-2-line text-xl"></i>
             {totalCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 w-4 h-4 flex items-center justify-center bg-gray-900 text-white text-[9px] font-black rounded-full leading-none">
+              <span className="absolute -top-0.5 -right-0.5 w-4 h-4 flex items-center justify-center bg-gray-900 text-white text-12px font-black rounded-full leading-none">
                 {totalCount > 9 ? '9+' : totalCount}
               </span>
             )}

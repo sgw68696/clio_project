@@ -1,9 +1,12 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Navbar from '@/components/feature/Navbar';
 import StickyServiceCTA from '@/components/feature/StickyServiceCTA';
 import Footer from '@/components/feature/Footer';
 import EvictionBulkSection from './components/EvictionBulkSection';
 import { useCart } from '@/hooks/useCart';
+import { useAuth } from '@/hooks/useAuth';
+import { checkoutGenieIdGuard, handleCheckoutGuard } from '@/lib/genie-checkout';
 
 const SUPABASE_URL = import.meta.env.VITE_PUBLIC_SUPABASE_URL;
 
@@ -225,6 +228,8 @@ const EvictionsPage = () => {
   const [shopifyProducts, setShopifyProducts] = useState<ShopifyProduct[]>([]);
   const [addingToCart, setAddingToCart] = useState<string | null>(null);
   const { addItem } = useCart();
+  const navigate = useNavigate();
+  const { user } = useAuth();
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -269,8 +274,17 @@ const EvictionsPage = () => {
   const handleAddToCart = async (tier: { name: string; productKeyword: string; price: string; shopifyUrl: string }, isLandlord: boolean) => {
     const match = findVariantForTier(tier, isLandlord);
     if (!match) {
-      // Fallback: open Shopify collection
-      window.open(tier.shopifyUrl, '_blank');
+      // Fallback: direct Shopify link — still requires a logged-in Genie
+      // account so the order can be linked by genie_id later.
+      const currentUrl = window.location.pathname + window.location.search;
+      const guard = await checkoutGenieIdGuard(user, currentUrl);
+      if (guard.ok === false) {
+        handleCheckoutGuard(guard, currentUrl, navigate);
+        return;
+      }
+      const url = new URL(tier.shopifyUrl);
+      url.searchParams.set('genie_id', guard.genieId);
+      window.open(url.toString(), '_blank');
       return;
     }
     const { product, variant } = match;

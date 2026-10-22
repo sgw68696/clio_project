@@ -93,7 +93,7 @@ const ServicesSection = () => {
                   className="w-full h-full object-contain object-top group-hover:scale-105 transition-transform duration-500"
                 />
                 {/* Price badge */}
-                <div className="absolute top-3 right-3 bg-black text-white text-[10px] font-black px-2.5 py-1 rounded-full whitespace-nowrap">
+                <div className="absolute top-3 right-3 bg-black text-white text-13px font-black px-2.5 py-1 rounded-full whitespace-nowrap">
                   {service.priceFrom}
                 </div>
               </div>
@@ -120,7 +120,7 @@ const ServicesSection = () => {
               <p className="text-sm text-white/50 leading-relaxed">Name changes, power of attorney, guardianship, and living trusts — launching Q4 2026.</p>
               <div className="flex flex-wrap gap-1.5 mt-1">
                 {['Name Changes', 'Power of Attorney', 'Living Trusts', 'Guardianship'].map((tag) => (
-                  <span key={tag} className="text-[10px] bg-white/10 text-white/60 font-semibold px-2.5 py-1 rounded-full whitespace-nowrap">
+                  <span key={tag} className="text-13px bg-white/10 text-white/60 font-semibold px-2.5 py-1 rounded-full whitespace-nowrap">
                     {tag}
                   </span>
                 ))}

@@ -2,10 +2,159 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ═══════════════════════════════════════════════════════════════════════════
+   PORTAL TYPE SCALE — scoped, NOT global
+   ═══════════════════════════════════════════════════════════════════════════
+
+   The public marketing pages and the authentication screens deliberately keep
+   the larger scale from tailwind.config.ts. Only the two authenticated portals
+   (client + admin) get the compact one below.
+
+   Why scoped rather than edited per file:
+     • It is applied by a single wrapper class on ClientLayout and AdminLayout,
+       so a public or auth page is excluded STRUCTURALLY. Nobody can break that
+       boundary by forgetting a file during a future edit.
+     • StatCard (src/pages/admin/components/StatCard.tsx) is imported by BOTH
+       the admin dashboard and the client dashboard. Editing its classes would
+       change both at once — which is now wanted — but the same argument applies
+       to any future shared component. One override covers all of them.
+     • ~17 page files stay untouched, so there is far less chance of a missed
+       size creating a mismatched label next to its own heading.
+
+   Why it exists at all: the default scale is too loose for a dense portal, and
+   the client audience is young and mobile-first. Body text lands at 14px and
+   secondary text at 12px, which is the compact end that still stays legible.
+
+   Specificity note: `.portal-scope .text-sm` (0,2,0) beats Tailwind's
+   `.text-sm` (0,1,0), so these win without `!important` and without depending
+   on stylesheet order. A component that sets its own leading-* utility is
+   unaffected, because those are separate declarations.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.portal-scope .text-xs     { font-size: 0.75rem;  line-height: 1rem;    }
+.portal-scope .text-sm     { font-size: 0.875rem; line-height: 1.25rem; }
+.portal-scope .text-base   { font-size: 1rem;     line-height: 1.5rem;  }
+.portal-scope .text-lg     { font-size: 1.125rem; line-height: 1.6rem;  }
+.portal-scope .text-xl     { font-size: 1.25rem;  line-height: 1.75rem; }
+.portal-scope .text-2xl    { font-size: 1.5rem;   line-height: 2rem;    }
+.portal-scope .text-3xl    { font-size: 1.75rem;  line-height: 2.1rem;  }
+
+/* The arbitrary pixel sizes introduced during the earlier legibility pass.
+   Shifted down one notch to match the scale above; the hero-size text-[54px]
+   is intentionally not remapped. */
+.portal-scope .text-15px   { font-size: 13px; line-height: 1.15rem; }
+.portal-scope .text-14px   { font-size: 13px; line-height: 1.15rem; }
+.portal-scope .text-13px   { font-size: 12px; line-height: 1.1rem;  }
+.portal-scope .text-12px   { font-size: 11px; line-height: 1.05rem; }
+
+
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
 }
 .animate-fadeIn {
   animation: fadeIn 0.4s ease-out both;
+}
+
+.sidebar-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #4b5563 #1f2937;
+}
+
+.sidebar-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar-scrollbar::-webkit-scrollbar-track {
+  background: #1f2937;
+}
+
+.sidebar-scrollbar::-webkit-scrollbar-thumb {
+  background: #4b5563;
+  border-radius: 9999px;
+}
+
+.sidebar-scrollbar::-webkit-scrollbar-button {
+  display: none;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PANEL SCROLLBAR — the Journey workbench action panel
+   ═══════════════════════════════════════════════════════════════════════════
+
+   Scoped to one class rather than applied portal-wide. The native scrollbar is
+   a control, and its sizing is browser- and OS-dependent; restyling it
+   everywhere at once would change every scroll surface in both portals to suit
+   one screen. This panel needed it because it is the only one that sits inside
+   a rounded card, where the native scrollbar's square corners break out of the
+   radius — see the thumb note below.
+
+   WIDTH IS DELIBERATELY UNSET, in both syntaxes. Two passes at it: first
+   `width: 11px` on the -webkit rule, then `scrollbar-width: thin`. Both
+   reverted — the first was too narrow at 0.73x of Chrome's 15px default, and
+   the second is thinner still. Leaving no width declaration at all lets each
+   browser use its own default, which is the one width staff already have muscle
+   memory for everywhere else in the app.
+
+   Note Chrome ignores -webkit `width` entirely when the OS is in overlay
+   scrollbar mode (Windows 11 "Automatically hide scroll bars"), so an explicit
+   value here was unreliable regardless of which number was picked.
+
+   TWO ENGINES, TWO SYNTAXES. Firefox ignores every `::-webkit-scrollbar-*`
+   pseudo-element outright — no error, no effect, silently nothing. It supports
+   only `scrollbar-width` and `scrollbar-color`. So the two blocks below are not
+   redundant: the standard properties carry Firefox, the -webkit- ones carry
+   Chrome/Safari/Edge. Removing either set leaves one browser unstyled.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Firefox. Colour only — no `scrollbar-width`, so Firefox keeps its default
+   thickness (see the note above). The track is `transparent` rather than a grey
+   value so the card's white shows through, which is also what clears the corner
+   overflow in this engine. Firefox also never draws end arrows. */
+.panel-scrollbar {
+  scrollbar-color: #d1d5db transparent;
+}
+
+/* Chrome/Safari/Edge. Width intentionally unset — see the note above. */
+
+/* Transparent, so the card's white shows through and the gutter reads as part of
+   the panel rather than as a separate grey strip. This is also what fixes the
+   corner overflow: the overflow is the TRACK's square corner escaping the
+   card's `rounded-xl`, so removing the track's own background removes the
+   overflow. Clipping the scrollbar to a radius is not something the platform
+   lets you do. */
+.panel-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* The thumb is the part that visibly breaks the card's radius, so it carries
+   the fix. `background-clip: padding-box` plus a 2px transparent border insets
+   it on every side — without the inset the thumb is a full-width rectangle with
+   square corners running into the track's top and bottom, which is where the
+   overflow was seen. Track transparency alone does not fix this. */
+.panel-scrollbar::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border: 2px solid transparent;
+  border-radius: 9999px;
+  background-clip: padding-box;
+}
+
+/* Hover re-states `background` only. It must NOT restate
+   `background-clip`/`border`: `background` is a shorthand that resets
+   `background-clip` back to `border-box`, which drops the padding-box inset and
+   makes the thumb square again for as long as the pointer is over it. */
+.panel-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
+}
+
+/* The two arrows Windows draws at the ends of the scrollbar. They are
+   `<button>`-like pseudo-elements and cannot be sized or hidden individually,
+   only removed — hence `display: none` on the single-button variant too, which
+   is what actually matches them on Windows. They also lose their purpose here:
+   a 3.75rem-tall panel scrolled by dragging the thumb is slower than either
+   arrow, and the arrows were the widest part of the control. */
+.panel-scrollbar::-webkit-scrollbar-button,
+.panel-scrollbar::-webkit-scrollbar-button:single-button {
+  display: none;
+  width: 0;
+  height: 0;
 }

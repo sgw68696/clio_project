@@ -206,11 +206,11 @@ const BFPackagesSection = ({ onStartQuiz, selectedTier }: BFPackagesSectionProps
                           <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all ${
                             isChosen ? 'border-[#00cfff] bg-[#00cfff]' : 'border-gray-300'
                           }`}>
-                            {isChosen && <i className="ri-check-line text-black text-[9px] font-black"></i>}
+                            {isChosen && <i className="ri-check-line text-black text-12px font-black"></i>}
                           </div>
                           <div>
                             <span className="font-black">{opt.label}</span>
-                            <span className={`ml-1.5 font-normal text-[11px] ${isChosen ? 'text-white/60' : 'text-gray-400'}`}>
+                            <span className={`ml-1.5 font-normal text-14px ${isChosen ? 'text-white/60' : 'text-gray-400'}`}>
                               {opt.desc}
                             </span>
                           </div>
@@ -290,7 +290,7 @@ const BFPackagesSection = ({ onStartQuiz, selectedTier }: BFPackagesSectionProps
               <div className="w-20 h-20 flex items-center justify-center rounded-full border-4 border-emerald-500 bg-white">
                 <div className="flex flex-col items-center">
                   <i className="ri-medal-line text-emerald-500 text-2xl"></i>
-                  <span className="text-[9px] font-black text-emerald-600 leading-tight text-center">100%<br/>SATISFIED</span>
+                  <span className="text-12px font-black text-emerald-600 leading-tight text-center">100%<br/>SATISFIED</span>
                 </div>
               </div>
             </div>

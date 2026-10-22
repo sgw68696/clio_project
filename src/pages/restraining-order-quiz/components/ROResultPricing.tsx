@@ -1,7 +1,16 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '@/hooks/useAuth';
+import { checkoutGenieIdGuard, handleCheckoutGuard, shopifyAuthHeaders } from '@/lib/genie-checkout';
 import type { PricingPlan, QuizAnswer, DocumentItem } from '../types';
 
 const SUPABASE_URL = import.meta.env.VITE_PUBLIC_SUPABASE_URL;
+
+const openShopifyProductWithGenie = (productUrl: string, genieId: string): void => {
+  const url = new URL(productUrl);
+  url.searchParams.set('genie_id', genieId);
+  window.open(url.toString(), '_blank');
+};
 
 interface ShopifyVariant {
   id: string;
@@ -55,6 +64,8 @@ const ROResultPricing = ({ plans, answers, documents, recommendedPlanName }: ROR
   const popularPlan = recommendedPlanName
     ? (plans.find((p) => p.name === recommendedPlanName) ?? plans.find((p) => p.popular)!)
     : plans.find((p) => p.popular)!;
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const basicPlan = plans.find((p) => p.name === 'Basic Protection')!;
 
   const [shopifyProducts, setShopifyProducts] = useState<ShopifyProduct[]>([]);
@@ -100,15 +111,32 @@ const ROResultPricing = ({ plans, answers, documents, recommendedPlanName }: ROR
 
   const handleBuyNow = async (plan: PricingPlan) => {
     setBuyNowError(null);
+    setBuyingNow(plan.name);
+
+    // Path 2 gate: checkout requires a logged-in Genie account so the
+    // order carries a unique genie_id. Anonymous buyers go to signup first.
+    // This runs BEFORE any fallback so even a direct product link is gated.
+    const currentUrl = window.location.pathname + window.location.search;
+    const guard = await checkoutGenieIdGuard(user, currentUrl);
+    if (guard.ok === false) {
+      if (handleCheckoutGuard(guard, currentUrl, navigate)) {
+        return;
+      }
+      setBuyNowError('Your account is not fully set up yet. Please contact us before checkout.');
+      setBuyingNow(null);
+      return;
+    }
+    const genieId = guard.genieId;
+
     const match = findVariant(plan);
 
     if (!match) {
-      window.open(plan.fallbackUrl, '_blank');
+      openShopifyProductWithGenie(plan.fallbackUrl, genieId);
+      setBuyingNow(null);
       return;
     }
 
     const { variant } = match;
-    setBuyingNow(plan.name);
 
     try {
       sessionStorage.setItem('ro_quiz_order', JSON.stringify({
@@ -127,7 +155,7 @@ const ROResultPricing = ({ plans, answers, documents, recommendedPlanName }: ROR
         `${SUPABASE_URL}/functions/v1/shopify-store-products?action=createCart`,
         {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', ...await shopifyAuthHeaders() },
           body: JSON.stringify({
             lines: [
               {
@@ -137,10 +165,11 @@ const ROResultPricing = ({ plans, answers, documents, recommendedPlanName }: ROR
                   { key: 'Case Type', value: 'Restraining Order' },
                   { key: 'Selected Package', value: plan.name },
                   { key: 'Selected Forms', value: documents.filter((d) => d.selected).map((d) => d.code).join(', ') },
+                  { key: 'genie_id', value: genieId },
                 ],
               },
             ],
-            attributes: buildCartAttributes(answers, documents, plan.name),
+            attributes: [...buildCartAttributes(answers, documents, plan.name), { key: 'genie_id', value: genieId }],
           }),
         }
       );
@@ -154,13 +183,13 @@ const ROResultPricing = ({ plans, answers, documents, recommendedPlanName }: ROR
 
       const checkoutUrl = data.cart?.checkoutUrl;
       if (!checkoutUrl) {
-        window.open(plan.fallbackUrl, '_blank');
+        openShopifyProductWithGenie(plan.fallbackUrl, genieId);
         return;
       }
 
       window.open(checkoutUrl, '_blank');
     } catch {
-      window.open(plan.fallbackUrl, '_blank');
+      openShopifyProductWithGenie(plan.fallbackUrl, genieId);
     } finally {
       setBuyingNow(null);
     }

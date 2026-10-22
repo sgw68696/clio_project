@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useCart } from '@/hooks/useCart';
+import { sanitizeShopifyHtml } from '@/lib/sanitize-html';
 import RelatedDocuments from './RelatedDocuments';
 import Navbar from '@/components/feature/Navbar';
 import Footer from '@/components/feature/Footer';
@@ -325,7 +326,7 @@ const ProductDetailPage = () => {
             <h2 className="text-xl font-black text-gray-900 mb-5">Product Description</h2>
             <div
               className="prose prose-sm max-w-none text-gray-600 leading-relaxed"
-              dangerouslySetInnerHTML={{ __html: product.descriptionHtml }}
+              dangerouslySetInnerHTML={{ __html: sanitizeShopifyHtml(product.descriptionHtml) }}
             />
           </div>
         )}

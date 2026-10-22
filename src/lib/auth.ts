@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { siteLanguage } from '@/config/site';
 
 export interface AuthUser {
   id: string;
@@ -6,6 +7,17 @@ export interface AuthUser {
   role: string;
   aalLevel: string;
 }
+
+export type AuthenticatorAssuranceLevel = 'aal1' | 'aal2';
+
+/**
+ * Current MFA gate status for the signed-in user.
+ * - 'none'   → not authenticated
+ * - 'setup'  → authenticated at aal1 with no verified factor (must enroll TOTP)
+ * - 'verify' → authenticated at aal1 with a verified factor (must verify TOTP)
+ * - 'ok'     → authenticated at aal2 (verification complete)
+ */
+export type MFAGateState = 'none' | 'setup' | 'verify' | 'ok';
 
 export interface MFAFactor {
   id: string;
@@ -29,16 +41,26 @@ export async function signInWithEmail(email: string, password: string) {
     return { error: 'No session created', user: null, mfaRequired: false };
   }
 
-  const aalLevel = data.session.app_metadata?.aal || 'aal1';
-  const enrolledFactors = data.session.user.factors || [];
-  const hasMFA = enrolledFactors.some(
-    (f: { status: string }) => f.status === 'verified'
-  );
+  // Decode aal from the JWT instead of calling locked auth-js methods.
+  // This avoids potential deadlocks when the lock from signInWithPassword
+  // is still held during _notifyAllSubscribers.
+  let aalLevel: string = 'aal1';
+  try {
+    const payload = JSON.parse(
+      atob(data.session.access_token.split('.')[1])
+    );
+    aalLevel = (payload.aal as string) || 'aal1';
+  } catch {
+    // default to aal1
+  }
 
+  // We can't safely check factors here (locked method).
+  // The caller should check MFA status after the session is established.
+  // Assume MFA may be required; the auth context will resolve the actual state.
   return {
     error: null,
     user: data.user,
-    mfaRequired: hasMFA && aalLevel !== 'aal2',
+    mfaRequired: aalLevel !== 'aal2',
     aalLevel,
   };
 }
@@ -48,15 +70,65 @@ export async function signUpWithEmail(email: string, password: string) {
     email,
     password,
     options: {
-      data: { role: 'client' },
+      // The language is decided by which of the two sites this build is, not by
+      // anything the client chooses. It travels as user metadata and is written
+      // to clients.preferred_language exactly once, by the handle_new_user
+      // trigger at row creation — never from the browser, never at login.
+      //
+      // `role` is deliberately absent. Role lives in app_metadata.role, which
+      // only the Supabase admin API or direct SQL can set; putting it in
+      // options.data would only ever write raw_user_meta_data, which nothing
+      // reads for authorisation. It was misleading, and it is gone.
+      data: { preferred_language: siteLanguage() },
+      // The confirmation link must land back on a page that resumes a pending
+      // checkout. The login page resumes it under the "Signed in" hydration
+      // path, so a just-confirmed user is dropped straight back onto the
+      // purchase flow (not the homepage).
+      emailRedirectTo: `${window.location.origin}/client/login`,
     },
   });
 
   if (error) {
-    return { error: error.message, user: null };
+    return { error: error.message, user: null, emailConfirmationRequired: false, alreadyExists: false };
   }
 
-  return { error: null, user: data.user };
+  if (!data.user) {
+    return { error: 'Unable to create the account. Please try again.', user: null, emailConfirmationRequired: false, alreadyExists: false };
+  }
+
+  const emailConfirmationRequired = !data.session;
+
+  let alreadyExists = false;
+  if (emailConfirmationRequired) {
+    // Supabase returns an empty `identities` array for a repeated signup
+    // (the user already exists) and one identity for a genuinely new user
+    // that still needs confirmation. Detect it here.
+    const authResult = data as unknown as { identities: unknown[] | null };
+    const identitiesEmpty =
+      authResult.identities != null && authResult.identities.length === 0;
+    if (identitiesEmpty) {
+      alreadyExists = true;
+    } else if (authResult.identities == null) {
+      // Fallback for servers that don't surface `identities`: if we can sign
+      // in with these exact credentials, the account already exists.
+      const { data: probeData } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+      alreadyExists = !!probeData.user;
+    }
+  }
+
+  if (alreadyExists) {
+    return { error: null, user: null, emailConfirmationRequired: false, alreadyExists: true };
+  }
+
+  return {
+    error: null,
+    user: data.user,
+    emailConfirmationRequired,
+    alreadyExists: false,
+  };
 }
 
 export async function signOut() {
@@ -94,7 +166,7 @@ export async function getCurrentUser() {
     user: {
       id: user.id,
       email: user.email || '',
-      role: (user.user_metadata?.role as string) || 'client',
+      role: (user.app_metadata?.role as string) || 'client',
     },
     error: null,
   };
@@ -109,9 +181,37 @@ export async function getSession() {
   return { session, error: error?.message || null };
 }
 
+/**
+ * Get the user's current Authenticator Assurance Level using Supabase's
+ * native API. This reads the `aal` claim from the access token and is
+ * authoritative — it must not be derived from `app_metadata`.
+ */
+export async function getAssuranceLevel(): Promise<AuthenticatorAssuranceLevel | null> {
+  const { data, error } =
+    await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (error || !data || !data.currentLevel) {
+    return null;
+  }
+  return data.currentLevel as AuthenticatorAssuranceLevel;
+}
+
 export async function getAALLevel(): Promise<string> {
-  const { data } = await supabase.auth.getSession();
-  return data.session?.app_metadata?.aal || 'aal1';
+  return (await getAssuranceLevel()) || 'aal1';
+}
+
+export async function getMFAGateState(): Promise<MFAGateState> {
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session) return 'none';
+
+  const aal = await getAssuranceLevel();
+  if (aal === 'aal2') return 'ok';
+
+  const hasVerifiedFactor = (await listMFAMethods()).some(
+    (f) => f.status === 'verified'
+  );
+  return hasVerifiedFactor ? 'verify' : 'setup';
 }
 
 export async function enrollTOTP(friendlyName?: string) {
@@ -133,19 +233,7 @@ export async function enrollTOTP(friendlyName?: string) {
 }
 
 export async function verifyTOTP(factorId: string, code: string) {
-  const { data, error } = await supabase.auth.mfa.verify({
-    factorId,
-    challengeId: (
-      await supabase.auth.mfa.challenge({ factorId })
-    ).data?.id || '',
-    code,
-  });
-
-  if (error) {
-    return { error: error.message, verified: false };
-  }
-
-  return { error: null, verified: true };
+  return challengeAndVerify(factorId, code);
 }
 
 export async function challengeAndVerify(factorId: string, code: string) {

@@ -1,129 +1,213 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Search, X, Mail, Clock } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { Search, X, Mail, Clock, Loader2 } from 'lucide-react';
 import MessageContent from '../components/MessageContent';
+import {
+  loadAdminConversations,
+  fetchAdminMessages,
+  closeGenieConversation,
+  type AdminConversationRow,
+} from '@/lib/admin-journey-actions';
 
-interface Msg {
-  role: 'user' | 'assistant';
-  content: string;
-  time: string;
-}
+/**
+ * Conversation inbox.
+ *
+ * Reads `genie_conversations` + `genie_messages` — the same rows the Personal
+ * Genie writes from the browser. The previous version rendered five invented
+ * transcripts (mt@example.com, rk@example.com, av@example.com) with fictional
+ * replies, which meant staff reading this screen were reading a script, not a
+ * client. There is no seed data here on purpose.
+ */
 
-interface Conv {
-  id: string;
-  user: string;
-  email: string;
-  topic: string;
-  started: string;
-  lastActive: string;
-  messages: number;
-  status: 'Active' | 'Resolved' | 'Escalated';
-  lang: 'EN' | 'ES';
-  transcript: Msg[];
-}
+const STATUSES = ['all', 'open', 'closed', 'escalated'] as const;
+type StatusFilter = (typeof STATUSES)[number];
 
-const MOCK: Conv[] = [
-  {
-    id: '#4821',
-    user: 'M.T.',
-    email: 'mt@example.com',
-    topic: 'Divorce pricing',
-    started: 'Sep 3, 9:12 AM',
-    lastActive: '2 min ago',
-    messages: 8,
-    status: 'Active',
-    lang: 'EN',
-    transcript: [
-      { role: 'user', content: 'How much does a divorce cost?', time: '9:12 AM' },
-      { role: 'assistant', content: 'Our **divorce document preparation** starts at **$1,299**. We offer three packages: **Starter** ($1,299), **Confident** ($1,799), and **VIP** ($2,499). See [/divorces] for details.', time: '9:12 AM' },
-      { role: 'user', content: 'What\'s included in Confident?', time: '9:14 AM' },
-      { role: 'assistant', content: 'The **Confident Divorce** package includes full support plus property division.', time: '9:14 AM' },
-    ],
-  },
-  {
-    id: '#4820',
-    user: 'R.K.',
-    email: 'rk@example.com',
-    topic: 'Eviction timeline',
-    started: 'Sep 3, 8:40 AM',
-    lastActive: '14 min ago',
-    messages: 5,
-    status: 'Resolved',
-    lang: 'EN',
-    transcript: [
-      { role: 'user', content: 'How fast do I get eviction documents?', time: '8:40 AM' },
-      { role: 'assistant', content: 'Documents are prepared within **48 hours** of a completed intake.', time: '8:41 AM' },
-    ],
-  },
-  {
-    id: '#4819',
-    user: 'A.V.',
-    email: 'av@example.com',
-    topic: 'LLC formation',
-    started: 'Sep 3, 7:05 AM',
-    lastActive: '38 min ago',
-    messages: 12,
-    status: 'Active',
-    lang: 'ES',
-    transcript: [
-      { role: 'user', content: '¿Cuánto cuesta formar una LLC?', time: '7:05 AM' },
-      { role: 'assistant', content: 'Los paquetes de **formación de LLC** comienzan en **$399**.', time: '7:06 AM' },
-    ],
-  },
-  {
-    id: '#4818',
-    user: 'D.L.',
-    email: 'dl@example.com',
-    topic: 'Refund policy',
-    started: 'Sep 2, 6:20 PM',
-    lastActive: '1 hr ago',
-    messages: 4,
-    status: 'Escalated',
-    lang: 'EN',
-    transcript: [
-      { role: 'user', content: 'I want a refund, contact me please', time: '6:20 PM' },
-      { role: 'assistant', content: 'I can help with our refund policy. Please email info@thelegaldocumentgenie.com within the applicable window.', time: '6:21 PM' },
-    ],
-  },
-  {
-    id: '#4817',
-    user: 'C.R.',
-    email: 'cr@example.com',
-    topic: 'Small claims process',
-    started: 'Sep 2, 4:02 PM',
-    lastActive: '2 hrs ago',
-    messages: 7,
-    status: 'Resolved',
-    lang: 'EN',
-    transcript: [
-      { role: 'user', content: 'How does small claims work?', time: '4:02 PM' },
-      { role: 'assistant', content: 'Small claims filing packages start at **$199**. Take the quick quiz on [/small-claims] if unsure which package fits.', time: '4:03 PM' },
-    ],
-  },
-];
-
-const statusClass: Record<Conv['status'], string> = {
-  Active: 'bg-emerald-50 text-emerald-700',
-  Resolved: 'bg-gray-100 text-gray-600',
-  Escalated: 'bg-red-50 text-red-600',
+const statusClass: Record<string, string> = {
+  open: 'bg-emerald-50 text-emerald-700',
+  closed: 'bg-gray-100 text-gray-600',
+  escalated: 'bg-red-50 text-red-600',
 };
 
+const fmtDateTime = (iso: string | null): string => {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '—';
+  return d.toLocaleString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+};
+
+const timeAgo = (iso: string | null): string => {
+  if (!iso) return '—';
+  const then = new Date(iso).getTime();
+  if (Number.isNaN(then)) return '—';
+  const mins = Math.floor((Date.now() - then) / 60000);
+  if (mins < 1) return 'just now';
+  if (mins < 60) return `${mins} min ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours} hr${hours === 1 ? '' : 's'} ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 30) return `${days} day${days === 1 ? '' : 's'} ago`;
+  return `${Math.floor(days / 30)} mo ago`;
+};
+
+const LANGUAGE_NAMES: Record<string, string> = {
+  en: 'English',
+  es: 'Spanish',
+};
+
+/** `genie_conversations.language` → the name staff recognise the site by. */
+const languageName = (code: string | null | undefined): string => {
+  if (!code) return '—';
+  return LANGUAGE_NAMES[code.toLowerCase()] ?? '—';
+};
+
+const PANEL_MIN_WIDTH = 384;
+const PANEL_MAX_WIDTH = 584;
+
+interface Msg {
+  role: string;
+  content: string;
+  created_at: string;
+}
+
 const AdminConversations = () => {
+  const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
   const query = params.get('q') ?? '';
-  const [selected, setSelected] = useState<Conv | null>(null);
-  const [statusFilter, setStatusFilter] = useState<'all' | Conv['status']>('all');
+  const conversationParam = params.get('c');
+  const autoOpenedId = useRef<string | null>(null);
+  const [rows, setRows] = useState<AdminConversationRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
 
-  const filtered = MOCK.filter((c) => {
-    const matchesStatus = statusFilter === 'all' || c.status === statusFilter;
-    const q = query.toLowerCase();
-    const matchesQuery =
-      !q ||
-      c.user.toLowerCase().includes(q) ||
-      c.topic.toLowerCase().includes(q) ||
-      c.id.toLowerCase().includes(q);
-    return matchesStatus && matchesQuery;
-  });
+  const [selected, setSelected] = useState<AdminConversationRow | null>(null);
+  const [messages, setMessages] = useState<Msg[]>([]);
+  const [loadingThread, setLoadingThread] = useState(false);
+
+  const [confirmClose, setConfirmClose] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const [closeError, setCloseError] = useState<string | null>(null);
+
+  // Thread panel width: dragged from the left-edge handle on desktop,
+  // clamped to PANEL_MIN_WIDTH…PANEL_MAX_WIDTH (~30% wider than default).
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [panelWidth, setPanelWidth] = useState<number | null>(null);
+  // A drag can end outside the panel, so the follow-up click would land on the
+  // overlay and close the thread. Suppress it for a beat after a resize.
+  const lastResizeEnd = useRef(0);
+
+  const startPanelResize = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const startW = panelWidth ?? panelRef.current?.offsetWidth ?? 480;
+    const startX = e.clientX;
+    const onMove = (ev: MouseEvent) => {
+      const next = startW + (startX - ev.clientX);
+      setPanelWidth(
+        Math.min(PANEL_MAX_WIDTH, Math.max(PANEL_MIN_WIDTH, Math.round(next)))
+      );
+    };
+    const onUp = () => {
+      lastResizeEnd.current = Date.now();
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+    };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+  };
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    const result = await loadAdminConversations();
+    setRows(result.rows);
+    setError(result.error);
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const openThread = useCallback(async (row: AdminConversationRow) => {
+    setSelected(row);
+    setConfirmClose(false);
+    setCloseError(null);
+    setLoadingThread(true);
+    const thread = await fetchAdminMessages(row.id);
+    setMessages(thread);
+    setLoadingThread(false);
+  }, []);
+
+  /**
+   * Resolve an escalated conversation from inside the transcript: same
+   * `closeGenieConversation` the escalations queue uses, so RLS and the
+   * column-level grant decide — then the pill flips to Closed in place.
+   * Shown only for `escalated` rows; open chats are closed from the queue.
+   */
+  const markClosed = useCallback(async () => {
+    if (!selected || closing || selected.status !== 'escalated') return;
+    const id = selected.id;
+    setClosing(true);
+    const ok = await closeGenieConversation(id);
+    setClosing(false);
+    setConfirmClose(false);
+    if (!ok) {
+      setCloseError(t('adminEscalations.closeFailed'));
+      return;
+    }
+    setCloseError(null);
+    setSelected((prev) => (prev && prev.id === id ? { ...prev, status: 'closed' } : prev));
+    setRows((prev) => prev.map((r) => (r.id === id ? { ...r, status: 'closed' } : r)));
+  }, [selected, closing, t]);
+
+  // Escalations deep-link: `/admin/conversations?c=<id>` opens that
+  // conversation's transcript on load.
+  useEffect(() => {
+    if (loading || rows.length === 0 || !conversationParam) return;
+    if (autoOpenedId.current === conversationParam) return;
+    const row = rows.find((r) => r.id === conversationParam);
+    if (row) {
+      autoOpenedId.current = conversationParam;
+      void openThread(row);
+    }
+  }, [conversationParam, rows, loading, openThread]);
+
+  const closeThread = useCallback(() => {
+    setSelected(null);
+    if (conversationParam !== null) {
+      setParams(query ? { q: query } : {});
+    }
+  }, [conversationParam, query, setParams]);
+
+  const handleOverlayClick = () => {
+    if (Date.now() - lastResizeEnd.current < 300) return;
+    closeThread();
+  };
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return rows.filter((row) => {
+      const matchesStatus = statusFilter === 'all' || row.status === statusFilter;
+      if (!matchesStatus) return false;
+      if (!q) return true;
+      return [
+        row.clientName,
+        row.clientEmail,
+        row.title ?? '',
+        row.lastMessage ?? '',
+        row.id,
+      ]
+        .join(' ')
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [rows, query, statusFilter]);
 
   return (
     <div className="flex flex-col gap-4">
@@ -133,17 +217,19 @@ const AdminConversations = () => {
           <input
             value={query}
             onChange={(e) => setParams(e.target.value ? { q: e.target.value } : {})}
-            placeholder="Search by name, topic, or ID..."
+            placeholder="Search by name, email, topic, or ID..."
             className="w-full bg-white border border-gray-200 rounded-lg pl-9 pr-3 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#00cfff] transition-colors"
           />
         </div>
         <div className="flex gap-2 flex-wrap">
-          {(['all', 'Active', 'Resolved', 'Escalated'] as const).map((s) => (
+          {STATUSES.map((s) => (
             <button
               key={s}
               onClick={() => setStatusFilter(s)}
-              className={`px-3 py-2 rounded-lg text-xs font-black cursor-pointer transition-colors ${
-                statusFilter === s ? 'bg-gray-900 text-white' : 'bg-white border border-gray-200 text-gray-600 hover:border-gray-300'
+              className={`px-3 py-2 rounded-lg text-xs font-black cursor-pointer capitalize transition-colors ${
+                statusFilter === s
+                  ? 'bg-gray-900 text-white'
+                  : 'bg-white border border-gray-200 text-gray-600 hover:border-gray-300'
               }`}
             >
               {s}
@@ -152,55 +238,87 @@ const AdminConversations = () => {
         </div>
       </div>
 
+      {error && (
+        <p className="text-sm text-red-500 bg-red-50 border border-red-100 rounded-lg px-4 py-3">
+          {error}
+        </p>
+      )}
+
       <div className="bg-white border border-gray-100 rounded-xl shadow-sm overflow-hidden">
         <div className="divide-y divide-gray-50">
-          {filtered.length === 0 && (
-            <p className="px-5 py-10 text-center text-sm text-gray-400">No conversations match your filters.</p>
+          {loading && (
+            <p className="px-5 py-10 text-center text-sm text-gray-400">
+              <Loader2 className="w-4 h-4 animate-spin inline" />
+            </p>
+          )}
+          {!loading && filtered.length === 0 && (
+            <p className="px-5 py-10 text-center text-sm text-gray-400">
+              {rows.length === 0
+                ? 'No conversations yet. They appear here when a client chats with the Genie.'
+                : 'No conversations match your filters.'}
+            </p>
           )}
           {filtered.map((c) => (
             <button
               key={c.id}
-              onClick={() => setSelected(c)}
-              className="w-full text-left flex items-center gap-4 px-5 py-4 hover:bg-gray-50 transition-colors cursor-pointer"
+              onClick={() => void openThread(c)}
+              className="w-full text-left flex items-center gap-4 px-4 py-3 hover:bg-gray-50 transition-colors cursor-pointer"
             >
               <span className="w-10 h-10 rounded-full bg-gray-900 text-white flex items-center justify-center text-sm font-black flex-shrink-0">
-                {c.user.charAt(0)}
+                {c.clientName.charAt(0).toUpperCase()}
               </span>
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <p className="text-sm font-bold text-gray-900">{c.user}</p>
-                  <span className="text-[10px] font-black bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded">{c.lang}</span>
-                </div>
-                <p className="text-sm text-gray-500 truncate">{c.topic}</p>
-                <p className="text-xs text-gray-400 mt-0.5">{c.messages} messages · {c.lastActive}</p>
+                <p className="text-sm font-bold text-gray-900">{c.clientName}</p>
+                <p className="text-sm text-gray-500 truncate">{c.title ?? 'Conversation'}</p>
+                <p className="text-xs text-gray-400 mt-0.5">
+                  {c.messageCount} messages · {timeAgo(c.updatedAt)}
+                </p>
               </div>
-              <span className={`text-[11px] font-black px-2.5 py-1 rounded-full whitespace-nowrap ${statusClass[c.status]}`}>
-                {c.status}
-              </span>
-              <span className="text-xs text-gray-400 whitespace-nowrap hidden md:block">{c.id}</span>
+              <div className="flex items-center gap-3 flex-shrink-0">
+                <span
+                  className={`text-14px font-black px-2.5 py-1 rounded-full whitespace-nowrap capitalize ${statusClass[c.status] ?? 'bg-gray-100 text-gray-600'}`}
+                >
+                  {c.status}
+                </span>
+                <span className="text-13px font-black text-gray-500 whitespace-nowrap text-right">
+                  {languageName(c.language)}
+                </span>
+              </div>
             </button>
           ))}
         </div>
       </div>
 
       {selected && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex justify-end" onClick={() => setSelected(null)}>
+        <div
+          className="fixed inset-0 z-50 bg-black/40 flex justify-end"
+          onClick={handleOverlayClick}
+        >
           <div
-            className="w-full max-w-md bg-white h-full flex flex-col shadow-2xl"
+            ref={panelRef}
+            style={panelWidth !== null ? { width: panelWidth } : undefined}
+            className="relative w-full max-w-md lg:w-[30rem] lg:max-w-[36.5rem] lg:min-w-[24rem] bg-white h-full flex flex-col shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 flex-shrink-0">
+            <div
+              onMouseDown={startPanelResize}
+              aria-hidden="true"
+              className="hidden lg:block absolute left-0 top-0 h-full w-2 -translate-x-1/2 cursor-col-resize hover:bg-[#00cfff]/70 transition-colors"
+            />
+            <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 flex-shrink-0">
               <div className="flex items-center gap-3">
                 <span className="w-10 h-10 rounded-full bg-gray-900 text-white flex items-center justify-center text-sm font-black">
-                  {selected.user.charAt(0)}
+                  {selected.clientName.charAt(0).toUpperCase()}
                 </span>
                 <div>
-                  <p className="text-sm font-black text-gray-900">{selected.user}</p>
-                  <p className="text-xs text-gray-400">{selected.id} · {selected.topic}</p>
+                  <p className="text-sm font-black text-gray-900">{selected.clientName}</p>
+                  <p className="text-xs text-gray-400">
+                    {selected.id.slice(0, 8)} · {selected.title ?? 'Conversation'}
+                  </p>
                 </div>
               </div>
               <button
-                onClick={() => setSelected(null)}
+                onClick={closeThread}
                 className="text-gray-400 hover:text-gray-700 cursor-pointer"
                 aria-label="Close"
               >
@@ -209,32 +327,93 @@ const AdminConversations = () => {
             </div>
 
             <div className="flex items-center gap-4 px-5 py-3 bg-gray-50 border-b border-gray-100 text-xs text-gray-500 flex-shrink-0">
-              <span className="flex items-center gap-1.5"><Mail className="w-3.5 h-3.5" /> {selected.email}</span>
-              <span className="flex items-center gap-1.5"><Clock className="w-3.5 h-3.5" /> {selected.started}</span>
+              <span className="flex items-center gap-1.5">
+                <Mail className="w-3.5 h-3.5" /> {selected.clientEmail}
+              </span>
+              <span className="flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5" /> {fmtDateTime(selected.createdAt)}
+              </span>
             </div>
 
-            <div className="flex items-center gap-2 px-5 py-2 border-b border-gray-100 flex-shrink-0">
-              <span className={`text-[11px] font-black px-2.5 py-1 rounded-full ${statusClass[selected.status]}`}>
+            <div className="flex items-center gap-2 px-5 py-2 border-b border-gray-100 flex-shrink-0 flex-wrap">
+              <span
+                className={`text-14px font-black px-2.5 py-1 rounded-full capitalize ${statusClass[selected.status] ?? 'bg-gray-100 text-gray-600'}`}
+              >
                 {selected.status}
               </span>
-              <span className="text-[11px] text-gray-400 ml-auto">{selected.messages} messages</span>
+              <div className="ml-auto flex items-center gap-2">
+                <span className="text-14px text-gray-400">{messages.length} messages</span>
+                {selected.status === 'escalated' &&
+                  (confirmClose ? (
+                    <>
+                      <button
+                        onClick={() => void markClosed()}
+                        disabled={closing}
+                        className="inline-flex items-center gap-1 text-xs font-black text-white bg-red-600 hover:bg-red-700 px-2.5 py-1.5 rounded-lg cursor-pointer disabled:opacity-50"
+                      >
+                        {closing ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          t('adminEscalations.confirm')
+                        )}
+                      </button>
+                      <button
+                        onClick={() => setConfirmClose(false)}
+                        className="text-xs font-black text-gray-500 hover:text-gray-700 cursor-pointer"
+                      >
+                        {t('adminEscalations.cancel')}
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      onClick={() => {
+                        setCloseError(null);
+                        setConfirmClose(true);
+                      }}
+                      disabled={closing}
+                      className="text-sm font-black text-gray-600 hover:text-gray-900 cursor-pointer whitespace-nowrap disabled:opacity-50"
+                    >
+                      {t('adminEscalations.markClosed')}
+                    </button>
+                  ))}
+              </div>
             </div>
 
+            {closeError && (
+              <p className="px-5 py-2 text-xs text-red-500 bg-red-50 border-b border-red-100 flex-shrink-0">
+                {closeError}
+              </p>
+            )}
+
             <div className="flex-1 overflow-y-auto px-4 py-4 bg-gray-50 space-y-3">
-              {selected.transcript.map((m, idx) =>
+              {loadingThread && (
+                <p className="text-center text-xs text-gray-400 py-6">
+                  <Loader2 className="w-4 h-4 animate-spin inline" />
+                </p>
+              )}
+              {!loadingThread && messages.length === 0 && (
+                <p className="text-center text-xs text-gray-400 py-6">No messages yet.</p>
+              )}
+              {messages.map((m, idx) =>
                 m.role === 'user' ? (
                   <div key={idx} className="flex justify-end">
                     <div className="max-w-[85%] bg-gray-900 text-white text-sm leading-relaxed px-4 py-2.5 rounded-2xl rounded-br-sm whitespace-pre-wrap break-words">
                       {m.content}
-                      <p className="text-[10px] text-white/50 mt-1">{m.time}</p>
+                      <p className="text-13px text-white/50 mt-1">
+                        {fmtDateTime(m.created_at)}
+                      </p>
                     </div>
                   </div>
                 ) : (
                   <div key={idx} className="flex justify-start gap-2">
-                    <div className="w-6 h-6 rounded-full bg-[#00cfff] flex items-center justify-center flex-shrink-0 mt-0.5 text-black font-black text-xs">G</div>
+                    <div className="w-6 h-6 rounded-full bg-[#00cfff] flex items-center justify-center flex-shrink-0 mt-0.5 text-black font-black text-xs">
+                      G
+                    </div>
                     <div className="bg-white border border-gray-100 text-gray-900 text-sm leading-relaxed px-4 py-2.5 rounded-2xl rounded-bl-sm shadow-sm whitespace-pre-wrap break-words max-w-[85%]">
                       <MessageContent content={m.content} />
-                      <p className="text-[10px] text-gray-400 mt-1">{m.time}</p>
+                      <p className="text-13px text-gray-400 mt-1">
+                        {fmtDateTime(m.created_at)}
+                      </p>
                     </div>
                   </div>
                 )

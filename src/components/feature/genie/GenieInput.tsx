@@ -55,7 +55,7 @@ const GenieInput = ({ onSend, disabled = false }: GenieInputProps) => {
         </button>
       </div>
       {value.length >= MAX_INPUT_LENGTH - 200 && (
-        <p className="text-[10px] text-gray-400 text-right mt-1">
+        <p className="text-13px text-gray-400 text-right mt-1">
           {value.length}/{MAX_INPUT_LENGTH}
         </p>
       )}

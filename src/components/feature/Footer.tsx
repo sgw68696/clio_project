@@ -243,28 +243,28 @@ const Footer = () => {
 
       {/* Sitewide LDA Disclaimer — Required California Disclosure */}
       <div className="border-t border-white/10 px-6 lg:px-10 lg:pr-52 py-5 bg-white/5 relative z-20">
-        <p className="text-[12px] text-white/50 text-center leading-relaxed max-w-5xl mx-auto">
+        <p className="text-15px text-white/50 text-center leading-relaxed max-w-5xl mx-auto">
           The Legal Document Genie is a trade name of Los Angeles Legal Lab, Inc., a Registered and Bonded Legal Document Assistant (LDA #2018007072), Los Angeles County. We are not attorneys and cannot provide legal advice, legal representation, or legal strategy. We prepare legal documents only, based on information you provide. You are representing yourself.
         </p>
-        <p className="text-[12px] text-white/50 text-center leading-relaxed max-w-5xl mx-auto mt-2">
+        <p className="text-15px text-white/50 text-center leading-relaxed max-w-5xl mx-auto mt-2">
           Bonded through Travelers Casualty and Surety Company of America (LDA Bond No. E926492 | Unlawful Detainer Bond No. 108101294).
         </p>
       </div>
 
       {/* Bottom bar */}
       <div className="border-t border-white/10 px-6 lg:px-10 lg:pr-52 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 relative z-10">
-        <p className="text-[12px] text-white/40">&copy; 2026 Los Angeles Legal Lab, Inc. All rights reserved.</p>
+        <p className="text-15px text-white/40">&copy; 2026 Los Angeles Legal Lab, Inc. All rights reserved.</p>
         <div className="flex flex-wrap items-center justify-center sm:justify-end gap-x-4 gap-y-2">
-          <a href="/privacy-policy" onClick={(e) => handleNavClick(e, '/privacy-policy')} className="text-[12px] text-white/40 hover:text-[#00cfff] cursor-pointer whitespace-nowrap transition-colors">Privacy Policy</a>
-          <a href="/terms-and-conditions" onClick={(e) => handleNavClick(e, '/terms-and-conditions')} className="text-[12px] text-white/40 hover:text-[#00cfff] cursor-pointer whitespace-nowrap transition-colors">Terms &amp; Conditions</a>
-          <a href="/cookies-policy" onClick={(e) => handleNavClick(e, '/cookies-policy')} className="text-[12px] text-white/40 hover:text-[#00cfff] cursor-pointer whitespace-nowrap transition-colors">Cookies Policy</a>
-          <a href="/disclaimer" onClick={(e) => handleNavClick(e, '/disclaimer')} className="text-[12px] text-white/40 hover:text-[#00cfff] cursor-pointer whitespace-nowrap transition-colors">Disclaimer</a>
-          <a href="/contact-us" onClick={(e) => handleNavClick(e, '/contact-us')} className="text-[12px] text-white/40 hover:text-[#00cfff] cursor-pointer whitespace-nowrap transition-colors">Contact Us</a>
+          <a href="/privacy-policy" onClick={(e) => handleNavClick(e, '/privacy-policy')} className="text-15px text-white/40 hover:text-[#00cfff] cursor-pointer whitespace-nowrap transition-colors">Privacy Policy</a>
+          <a href="/terms-and-conditions" onClick={(e) => handleNavClick(e, '/terms-and-conditions')} className="text-15px text-white/40 hover:text-[#00cfff] cursor-pointer whitespace-nowrap transition-colors">Terms &amp; Conditions</a>
+          <a href="/cookies-policy" onClick={(e) => handleNavClick(e, '/cookies-policy')} className="text-15px text-white/40 hover:text-[#00cfff] cursor-pointer whitespace-nowrap transition-colors">Cookies Policy</a>
+          <a href="/disclaimer" onClick={(e) => handleNavClick(e, '/disclaimer')} className="text-15px text-white/40 hover:text-[#00cfff] cursor-pointer whitespace-nowrap transition-colors">Disclaimer</a>
+          <a href="/contact-us" onClick={(e) => handleNavClick(e, '/contact-us')} className="text-15px text-white/40 hover:text-[#00cfff] cursor-pointer whitespace-nowrap transition-colors">Contact Us</a>
           <button
             onClick={() => window.dispatchEvent(new Event('ldg:reset-cookie-consent'))}
-            className="text-[12px] text-white/40 hover:text-[#00cfff] cursor-pointer whitespace-nowrap transition-colors flex items-center gap-1 bg-transparent border-none p-0"
+            className="text-15px text-white/40 hover:text-[#00cfff] cursor-pointer whitespace-nowrap transition-colors flex items-center gap-1 bg-transparent border-none p-0"
           >
-            <i className="ri-settings-3-line text-[11px]"></i>
+            <i className="ri-settings-3-line text-14px"></i>
             Manage Cookie Preferences
           </button>
         </div>

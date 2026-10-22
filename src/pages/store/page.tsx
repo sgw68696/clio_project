@@ -273,8 +273,8 @@ const StorePage = () => {
                   </div>
                   <div>
                     <h3 className="text-sm font-black text-white leading-tight">{cat.label}</h3>
-                    <p className="text-white/70 text-[11px] mt-0.5 leading-snug">{cat.desc}</p>
-                    <span className="inline-flex items-center gap-1 mt-2 text-[10px] font-bold text-[#00cfff] group-hover:text-white transition-colors">
+                    <p className="text-white/70 text-14px mt-0.5 leading-snug">{cat.desc}</p>
+                    <span className="inline-flex items-center gap-1 mt-2 text-13px font-bold text-[#00cfff] group-hover:text-white transition-colors">
                       Browse <i className="ri-arrow-right-line text-xs"></i>
                     </span>
                   </div>
@@ -325,7 +325,7 @@ const StorePage = () => {
                   <div className="w-16 h-16 flex items-center justify-center rounded-full bg-[#e8faff] group-hover:bg-[#00cfff] transition-colors duration-300">
                     <i className={`${item.icon} text-2xl text-[#00cfff] group-hover:text-gray-900 transition-colors duration-300`}></i>
                   </div>
-                  <span className="absolute -top-1 -right-1 w-5 h-5 flex items-center justify-center bg-gray-900 text-white text-[10px] font-black rounded-full">{item.step}</span>
+                  <span className="absolute -top-1 -right-1 w-5 h-5 flex items-center justify-center bg-gray-900 text-white text-13px font-black rounded-full">{item.step}</span>
                 </div>
                 <h3 className="text-sm font-black text-gray-900 mb-1.5">{item.title}</h3>
                 <p className="text-xs text-gray-500 leading-relaxed">{item.desc}</p>

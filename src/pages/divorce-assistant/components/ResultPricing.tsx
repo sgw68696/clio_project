@@ -1,7 +1,16 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '@/hooks/useAuth';
+import { checkoutGenieIdGuard, handleCheckoutGuard, shopifyAuthHeaders } from '@/lib/genie-checkout';
 import type { PricingPlan, QuizAnswer, DocumentItem } from '../types';
 
 const SUPABASE_URL = import.meta.env.VITE_PUBLIC_SUPABASE_URL;
+
+const openShopifyProductWithGenie = (productUrl: string, genieId: string): void => {
+  const url = new URL(productUrl);
+  url.searchParams.set('genie_id', genieId);
+  window.open(url.toString(), '_blank');
+};
 
 interface ShopifyVariant {
   id: string;
@@ -101,6 +110,8 @@ const buildCartAttributes = (
 
 const ResultPricing = ({ plans, answers, documents }: ResultPricingProps) => {
   const popularPlan = plans.find((p) => p.popular);
+  const navigate = useNavigate();
+  const { user } = useAuth();
 
   const [shopifyProducts, setShopifyProducts] = useState<ShopifyProduct[]>([]);
   const [productsLoaded, setProductsLoaded] = useState(false);
@@ -154,24 +165,54 @@ const ResultPricing = ({ plans, answers, documents }: ResultPricingProps) => {
 
   const handleBuyNow = async (plan: PricingPlan) => {
     setBuyNowError(null);
+    setBuyingNow(plan.name);
+
+    // Path 2 gate: checkout requires a fully verified (aal2) Genie account so the
+    // order carries a unique genie_id. Anonymous buyers go to signup and aal1
+    // buyers get routed to the MFA gate first. This runs BEFORE any fallback so
+    // even a direct product link is gated.
+    const currentUrl = window.location.pathname + window.location.search;
+    const guard = await checkoutGenieIdGuard(user, currentUrl);
+    if (guard.ok === false) {
+      if (handleCheckoutGuard(guard, currentUrl, navigate)) {
+        return;
+      }
+      setBuyNowError('Your account is not fully set up yet. Please contact us before checkout.');
+      setBuyingNow(null);
+      return;
+    }
+    const genieId = guard.genieId;
+
     const match = findVariant(plan);
 
-    // No Shopify product found — open Shopify product page directly
+    // No Shopify product found — open Shopify product page directly.
+    // (genie_id is attached to the URL as best-effort traceability; the only
+    // reliable way to carry it into the order is via createCart below.)
     if (!match) {
       if (plan.shopifyProductUrl) {
-        window.open(plan.shopifyProductUrl, '_blank');
+        openShopifyProductWithGenie(plan.shopifyProductUrl, genieId);
       }
+      setBuyingNow(null);
       return;
     }
 
     const { variant } = match;
-    setBuyingNow(plan.name);
 
     // Build the clean Case Summary text (line item property)
     const caseSummary = buildCaseSummary(answers, documents);
 
     // Build cart-level attributes (order attributes visible in Shopify + Clio)
     const attributes = buildCartAttributes(answers, documents, plan.name);
+
+    // Genie ID rides both at cart level and on the line item so Make/Clio
+    // can always tie the order to the correct Genie account.
+    attributes.unshift({ key: 'genie_id', value: guard.genieId });
+    const lineAttributes = [
+      { key: 'Case Summary', value: caseSummary },
+      { key: 'Case Type', value: 'Divorce' },
+      { key: 'Selected Forms', value: documents.filter((d) => d.selected).map((d) => d.code).join(', ') },
+      { key: 'genie_id', value: guard.genieId },
+    ];
 
     // Save to sessionStorage for the confirmation page
     try {
@@ -195,18 +236,14 @@ const ResultPricing = ({ plans, answers, documents }: ResultPricingProps) => {
         `${SUPABASE_URL}/functions/v1/shopify-store-products?action=createCart`,
         {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', ...await shopifyAuthHeaders() },
           body: JSON.stringify({
             lines: [
               {
                 merchandiseId: variant.id,
                 quantity: 1,
                 // Line item properties — appear directly on the order line in Shopify/Clio
-                attributes: [
-                  { key: 'Case Summary', value: caseSummary },
-                  { key: 'Case Type', value: 'Divorce' },
-                  { key: 'Selected Forms', value: documents.filter((d) => d.selected).map((d) => d.code).join(', ') },
-                ],
+                attributes: lineAttributes,
               },
             ],
             // Cart-level attributes — appear in order notes section
@@ -225,7 +262,7 @@ const ResultPricing = ({ plans, answers, documents }: ResultPricingProps) => {
       const checkoutUrl = data.cart?.checkoutUrl;
       if (!checkoutUrl) {
         if (plan.shopifyProductUrl) {
-          window.open(plan.shopifyProductUrl, '_blank');
+          openShopifyProductWithGenie(plan.shopifyProductUrl, genieId);
         }
         return;
       }
@@ -233,7 +270,7 @@ const ResultPricing = ({ plans, answers, documents }: ResultPricingProps) => {
       window.open(checkoutUrl, '_blank');
     } catch {
       if (plan.shopifyProductUrl) {
-        window.open(plan.shopifyProductUrl, '_blank');
+        openShopifyProductWithGenie(plan.shopifyProductUrl, genieId);
       }
     } finally {
       setBuyingNow(null);
@@ -317,7 +354,7 @@ const ResultPricing = ({ plans, answers, documents }: ResultPricingProps) => {
         {plans.map((plan) => (
           <div
             key={plan.name}
-            className={`relative rounded-2xl flex flex-col ${
+            className={`relative rounded-2xl flex flex-col md:min-h-[27rem] ${
               plan.popular
                 ? 'bg-gray-900 text-white border-2 border-[#00cfff] md:scale-105'
                 : 'bg-white text-gray-900 border border-gray-100'

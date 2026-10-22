@@ -1,59 +1,122 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Phone, CheckCircle, ArrowLeft } from 'lucide-react';
+import { Phone, CheckCircle, ArrowLeft, AlertTriangle, Clock, ChevronRight, Loader2 } from 'lucide-react';
+import { useAuth } from '@/hooks/useAuth';
+import { useClientJourney } from '@/hooks/useClientJourney';
+import { logCallbackRequest, fetchClientCallbackRequests, type ClientCallbackRequestRow } from '@/lib/client-journey';
 
-/* ── Mock data ───────────────────────────────────────────────────── */
-const defaultFormData = {
-  name: 'Maria Torres',
-  phone: '',
-  preferredDate: '',
-  preferredTime: '',
-  reason: '',
+/* ── Helpers ─────────────────────────────────────────────────────── */
+const STATUS_META: Record<ClientCallbackRequestRow['status'], { label: string; classes: string }> = {
+  open:        { label: 'Open',        classes: 'bg-amber-50 text-amber-700' },
+  in_progress: { label: 'In Progress', classes: 'bg-blue-50 text-blue-700' },
+  completed:   { label: 'Completed',   classes: 'bg-emerald-50 text-emerald-700' },
+};
+
+const timeAgo = (iso: string): string => {
+  const mins = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
+  if (mins < 1) return 'just now';
+  if (mins < 60) return `${mins}m ago`;
+  const h = Math.floor(mins / 60);
+  if (h < 24) return `${h}h ago`;
+  const d = Math.floor(h / 24);
+  return `${d}d ago`;
 };
 
 /* ── Component ───────────────────────────────────────────────────── */
 const ClientCallback = () => {
   const navigate = useNavigate();
-  const [form, setForm] = useState(defaultFormData);
-  const [submitted, setSubmitted] = useState(false);
+  const { user } = useAuth();
+  const { profile, activeMatter } = useClientJourney();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const displayName =
+    profile?.display_name || [profile?.first_name, profile?.last_name].filter(Boolean).join(' ') || '';
+
+  const [form, setForm] = useState({
+    name: displayName,
+    phone: profile?.phone ?? '',
+    preferredDate: '',
+    preferredTime: '',
+    reason: '',
+  });
+  const [submitted, setSubmitted] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // ── History list ──────────────────────────────────────────────────
+  const [requests, setRequests] = useState<ClientCallbackRequestRow[]>([]);
+  const [loadingHistory, setLoadingHistory] = useState(true);
+
+  const loadHistory = async () => {
+    setLoadingHistory(true);
+    const rows = await fetchClientCallbackRequests();
+    setRequests(rows);
+    setLoadingHistory(false);
+  };
+
+  useEffect(() => {
+    void loadHistory();
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    if (!user) return;
+    setBusy(true);
+    setError(null);
+    const ok = await logCallbackRequest(user.id, activeMatter?.id, form);
+    if (ok) {
+      setBusy(false);
+      setSubmitted(true);
+      void loadHistory(); // refresh list in background
+    } else {
+      setBusy(false);
+      setError("Couldn't submit your request. Please try again.");
+    }
   };
 
   if (submitted) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh]">
-        <div className="bg-white border border-gray-100 rounded-xl shadow-sm p-8 text-center max-w-md">
+      <div className="grid w-full grid-cols-1 gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <div className="min-w-0 bg-white border border-gray-100 rounded-xl shadow-sm p-8 text-center">
           <span className="w-16 h-16 rounded-2xl bg-emerald-100 flex items-center justify-center mx-auto mb-4">
             <CheckCircle className="w-8 h-8 text-emerald-600" />
           </span>
           <h1 className="text-lg font-black text-gray-900 mb-2">Callback Requested</h1>
           <p className="text-sm text-gray-500 mb-6">
-            Your callback has been requested. Our team will reach out within 1 business day.
+            Your callback has been requested and sent to your Care Team. We will reach out within 1 business day.
           </p>
-          <button
-            onClick={() => navigate('/client/dashboard')}
-            className="inline-flex items-center gap-2 bg-[#00cfff] text-black text-sm font-black px-5 py-3 rounded-lg hover:bg-[#00b8e6] transition-colors cursor-pointer"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to Dashboard
-          </button>
+          <div className="flex flex-col sm:flex-row gap-2 justify-center">
+            <button
+              onClick={() => setSubmitted(false)}
+              className="inline-flex items-center justify-center gap-2 bg-[#00cfff] text-black text-sm font-black px-5 py-3 rounded-lg hover:bg-[#00b8e6] transition-colors cursor-pointer"
+            >
+              <ChevronRight className="w-4 h-4" />
+              View My Requests
+            </button>
+            <button
+              onClick={() => navigate('/client/dashboard')}
+              className="inline-flex items-center justify-center gap-2 bg-gray-100 text-gray-700 text-sm font-black px-5 py-3 rounded-lg hover:bg-gray-200 transition-colors cursor-pointer"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Back to Dashboard
+            </button>
+          </div>
         </div>
+
+        {/* Show refreshed history right on the success screen */}
+        <RequestHistory rows={requests} loading={loadingHistory} />
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-6 max-w-lg">
-      <div>
+    <div className="grid w-full grid-cols-1 gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className="xl:col-span-2">
         <h1 className="text-lg font-black text-gray-900">Request a Callback</h1>
         <p className="text-xs text-gray-500">Fill in the form below and our team will call you back.</p>
       </div>
 
-      <div className="bg-white border border-gray-100 rounded-xl shadow-sm overflow-hidden">
-        <div className="px-5 py-4 border-b border-gray-100 flex items-center gap-2">
+      <div className="min-w-0 bg-white border border-gray-100 rounded-xl shadow-sm overflow-hidden">
+        <div className="px-4 py-3 border-b border-gray-100 flex items-center gap-2">
           <Phone className="w-4 h-4 text-[#00cfff]" />
           <h2 className="text-sm font-black text-gray-900">Callback Details</h2>
         </div>
@@ -121,16 +184,96 @@ const ClientCallback = () => {
             />
           </label>
 
+          {error && (
+            <div className="flex items-center gap-2 bg-red-50 border border-red-200 text-red-700 rounded-lg px-3 py-2.5 text-sm">
+              <AlertTriangle className="w-4 h-4 flex-shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
+
           <button
             type="submit"
-            className="bg-[#00cfff] text-black text-sm font-black px-4 py-3 rounded-lg cursor-pointer hover:bg-[#00b8e6] transition-colors mt-1"
+            disabled={busy}
+            className="bg-[#00cfff] text-black text-sm font-black px-4 py-3 rounded-lg cursor-pointer hover:bg-[#00b8e6] transition-colors mt-1 disabled:opacity-50"
           >
-            Request Callback
+            {busy ? 'Submitting...' : 'Request Callback'}
           </button>
         </form>
       </div>
+
+      {/* Previous / open requests */}
+      <RequestHistory rows={requests} loading={loadingHistory} />
     </div>
   );
 };
 
-export default ClientCallback;
+/* ── Request history sub-component ──────────────────────────────── */
+const RequestHistory = ({
+  rows,
+  loading,
+}: {
+  rows: ClientCallbackRequestRow[];
+  loading: boolean;
+}) => {
+  if (!loading && rows.length === 0) return null;
+
+  return (
+    <div className="min-w-0 bg-white border border-gray-100 rounded-xl shadow-sm overflow-hidden xl:max-h-[calc(100vh-6rem)] xl:flex xl:flex-col">
+      <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
+        <h2 className="text-sm font-black text-gray-900">Your Requests</h2>
+        {!loading && (
+          <span className="text-xs text-gray-400">{rows.length} total</span>
+        )}
+      </div>
+
+      {loading ? (
+        <div className="px-5 py-6 flex justify-center">
+          <Loader2 className="w-4 h-4 animate-spin text-gray-400" />
+        </div>
+      ) : (
+        <ul className="divide-y divide-gray-50 xl:min-h-0 xl:flex-1 xl:overflow-y-auto">
+          {rows.map((r) => {
+            const meta = STATUS_META[r.status];
+            return (
+              <li key={r.id} className="px-4 py-3 flex items-start gap-3">
+                {/* Status dot */}
+                <span className={`mt-0.5 w-2 h-2 rounded-full flex-shrink-0 ${
+                  r.status === 'open'        ? 'bg-amber-400'  :
+                  r.status === 'in_progress' ? 'bg-blue-400'   :
+                                               'bg-emerald-400'
+                }`} />
+
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className={`text-xs font-black px-2 py-0.5 rounded-full ${meta.classes}`}>
+                      {meta.label}
+                    </span>
+                    {r.preferred_date && (
+                      <span className="text-xs text-gray-500">{r.preferred_date}</span>
+                    )}
+                    {r.preferred_time && (
+                      <span className="text-xs text-gray-400">· {r.preferred_time}</span>
+                    )}
+                  </div>
+                  <p className="text-sm text-gray-700 mt-0.5 line-clamp-2">{r.summary}</p>
+                  {r.resolved_at && (
+                    <p className="text-xs text-emerald-600 mt-0.5">
+                      Resolved {new Date(r.resolved_at).toLocaleDateString()}
+                    </p>
+                  )}
+                </div>
+
+                <div className="flex-shrink-0 flex items-center gap-1 text-xs text-gray-400 mt-0.5">
+                  <Clock className="w-3 h-3" />
+                  {timeAgo(r.created_at)}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+};
+
+export default ClientCallback;

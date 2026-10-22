@@ -1,11 +1,15 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '@/hooks/useAuth';
+import { checkoutGenieIdGuard, createGenieCart, handleCheckoutGuard } from '@/lib/genie-checkout';
 
 const SUPABASE_URL = import.meta.env.VITE_PUBLIC_SUPABASE_URL;
 
 const SmallClaimsUpsellPage = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [buying, setBuying] = useState(false);
+  const [buyError, setBuyError] = useState('');
   const [declined, setDeclined] = useState(false);
 
   useEffect(() => {
@@ -14,6 +18,9 @@ const SmallClaimsUpsellPage = () => {
 
   const handleAccept = async () => {
     setBuying(true);
+    setBuyError('');
+    const currentUrl = window.location.pathname + window.location.search;
+
     try {
       // Fetch products and find Get Paid ($449) product
       const productsRes = await fetch(`${SUPABASE_URL}/functions/v1/shopify-store-products`);
@@ -38,27 +45,56 @@ const SmallClaimsUpsellPage = () => {
         );
       });
 
-      if (target) {
-        const variantId = target.variants?.edges?.[0]?.node?.id;
-        if (variantId) {
-          const cartRes = await fetch(`${SUPABASE_URL}/functions/v1/shopify-store-products?action=createCart`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ lines: [{ merchandiseId: variantId, quantity: 1 }] }),
-          });
-          const cartData = await cartRes.json();
-          const checkoutUrl = cartData?.cart?.checkoutUrl;
-          if (checkoutUrl) {
-            window.location.href = checkoutUrl;
-            return;
-          }
+      const variantId = target?.variants?.edges?.[0]?.node?.id;
+
+      if (variantId) {
+        const result = await createGenieCart({
+          user,
+          currentUrl,
+          lines: [
+            {
+              merchandiseId: variantId,
+              attributes: [{ key: 'Case Type', value: 'Small Claims' }],
+            },
+          ],
+          attributes: [
+            { key: 'Case Type', value: 'Small Claims' },
+            { key: 'Selected Package', value: 'Get Paid (After You Win)' },
+          ],
+        });
+        if (result.ok === true) {
+          window.location.href = result.checkoutUrl;
+          return;
         }
+        if (result.reason === 'login') {
+          navigate('/client/signup', { replace: true });
+          return;
+        }
+        if (result.reason === 'mfa-required') {
+          const mfaPath = result.gate === 'setup' ? 'setup' : 'verify';
+          navigate(`/client/mfa/${mfaPath}?next=${encodeURIComponent(currentUrl)}`, { replace: true });
+          return;
+        }
+        if (result.reason === 'no-genie-id') {
+          setBuyError('Your account is not fully set up yet. Please contact us before completing checkout.');
+          return;
+        }
+        setBuyError(result.message);
+        return;
       }
 
-      // Fallback to collection
-      window.location.href = 'https://puzzfn-jt.myshopify.com/collections/small-claims';
+      // No matching product — gate, then best-effort fallback to the store.
+      const guard = await checkoutGenieIdGuard(user, currentUrl);
+      if (guard.ok === false) {
+        if (handleCheckoutGuard(guard, currentUrl, navigate)) {
+          return;
+        }
+        setBuyError('Your account is not fully set up yet. Please contact us before completing checkout.');
+        return;
+      }
+      window.location.href = `https://puzzfn-jt.myshopify.com/collections/small-claims?genie_id=${guard.genieId}`;
     } catch {
-      window.location.href = 'https://puzzfn-jt.myshopify.com/collections/small-claims';
+      setBuyError('Something went wrong. Please try again.');
     } finally {
       setBuying(false);
     }
@@ -176,6 +212,9 @@ const SmallClaimsUpsellPage = () => {
                       'Yes — Help Me Collect My Money →'
                     )}
                   </button>
+                  {buyError && (
+                    <p className="text-xs text-red-400 text-center mt-2">{buyError}</p>
+                  )}
                   <p className="text-xs text-white/40 text-center mt-2">
                     No need to re-enter your payment info
                   </p>

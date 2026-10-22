@@ -1,9 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
+import { useSearchParams, Link, useNavigate } from 'react-router-dom';
 import Navbar from '@/components/feature/Navbar';
 import Footer from '@/components/feature/Footer';
 import TalkToHuman from '@/pages/checkout/components/TalkToHuman';
 import CheckoutFaq from '@/pages/checkout/components/CheckoutFaq';
+import { useAuth } from '@/hooks/useAuth';
+import { checkoutGenieIdGuard, handleCheckoutGuard, shopifyAuthHeaders } from '@/lib/genie-checkout';
 
 interface QuizAnswer { question: string; answer: string; }
 interface QuizResult { entity: string; title: string; }
@@ -196,12 +198,12 @@ const BFOrderSummary = ({
         <ul className="flex flex-col gap-2 mb-4">
           {quizAnswers.map((qa, i) => (
             <li key={i} className="flex flex-col gap-0.5">
-              <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide leading-tight">{qa.question}</span>
+              <span className="text-13px font-semibold text-gray-400 uppercase tracking-wide leading-tight">{qa.question}</span>
               <span className="text-xs text-gray-700 font-semibold">{qa.answer}</span>
             </li>
           ))}
         </ul>
-        <p className="text-[10px] text-gray-400 leading-relaxed pb-3 border-b border-gray-100">
+        <p className="text-13px text-gray-400 leading-relaxed pb-3 border-b border-gray-100">
           These responses are for reference only. The Legal Document Genie (LDA #2018007072) does not provide legal or tax advice. All decisions are your responsibility.
         </p>
       </div>
@@ -263,6 +265,8 @@ const BFOrderSummary = ({
 );
 
 const BusinessFormationCheckoutPage = () => {
+  const navigate = useNavigate();
+  const { user } = useAuth();
   const [searchParams] = useSearchParams();
   const planParam = searchParams.get('plan') ?? '';
   const entityParam = searchParams.get('entity') ?? '';
@@ -362,6 +366,22 @@ const BusinessFormationCheckoutPage = () => {
     setErrorMsg('');
 
     try {
+      // Path 2 gate: the purchase must be tied to a Genie account so the
+      // order carries a unique genie_id. Anonymous buyers go to signup/log in
+      // first and are returned here afterwards.
+      const currentUrl = window.location.pathname + window.location.search;
+      const guard = await checkoutGenieIdGuard(user, currentUrl);
+      if (guard.ok === false) {
+        if (handleCheckoutGuard(guard, currentUrl, navigate)) {
+          return;
+        }
+        setSubmitState('idle');
+        setErrorMsg(
+          'Your account is not fully set up yet. Please contact us before completing checkout.'
+        );
+        return;
+      }
+
       // Find the matching Shopify product by keyword — same pattern as divorce page
       const keyword = BF_PLAN_KEYWORDS[selectedPlanId] ?? selectedPlanId;
       const matchedProduct =
@@ -386,6 +406,7 @@ const BusinessFormationCheckoutPage = () => {
 
       // Build cart-level attributes (show on Shopify order)
       const cartAttributes: { key: string; value: string }[] = [
+        { key: 'genie_id', value: guard.genieId },
         { key: 'Customer Name', value: customerName },
         { key: 'Email', value: customerEmail },
         { key: 'Package', value: selectedPlan.name },
@@ -418,7 +439,7 @@ const BusinessFormationCheckoutPage = () => {
         `${SUPABASE_URL}/functions/v1/shopify-store-products?action=createCart`,
         {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', ...await shopifyAuthHeaders() },
           body: JSON.stringify({
             lines: [{ merchandiseId: variantId, quantity: 1, attributes: lineAttributes }],
             attributes: [
@@ -498,12 +519,12 @@ const BusinessFormationCheckoutPage = () => {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {quizAnswers.map((qa, i) => (
                         <div key={i} className="bg-white rounded-lg px-3 py-2 border border-[#00cfff]/20">
-                          <p className="text-[10px] text-gray-400 font-semibold uppercase tracking-wide leading-tight">{qa.question}</p>
+                          <p className="text-13px text-gray-400 font-semibold uppercase tracking-wide leading-tight">{qa.question}</p>
                           <p className="text-xs text-gray-800 font-semibold mt-0.5">{qa.answer}</p>
                         </div>
                       ))}
                     </div>
-                    <p className="text-[10px] text-gray-400 leading-relaxed">
+                    <p className="text-13px text-gray-400 leading-relaxed">
                       The Legal Document Genie (LDA #2018007072) does not provide legal, tax, or financial advice. All decisions are your responsibility.
                     </p>
                   </div>

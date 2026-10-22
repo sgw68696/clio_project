@@ -1,7 +1,10 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Navbar from '@/components/feature/Navbar';
 import StickyServiceCTA from '@/components/feature/StickyServiceCTA';
 import Footer from '@/components/feature/Footer';
+import { useAuth } from '@/hooks/useAuth';
+import { checkoutGenieIdGuard, createGenieCart, findShopifyVariantByHandle, openShopifyProductWithGenie, handleCheckoutGuard } from '@/lib/genie-checkout';
 
 const stats = [
   { value: '$499', label: 'Starting price' },
@@ -117,6 +120,75 @@ const faqs = [
 
 const MediationsPage = () => {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const [buyingTier, setBuyingTier] = useState<string | null>(null);
+  const [buyError, setBuyError] = useState('');
+
+  const handleBuy = async (tier: (typeof tiers)[number]) => {
+    setBuyingTier(tier.name);
+    setBuyError('');
+    const currentUrl = window.location.pathname + window.location.search;
+    const handle = tier.shopifyUrl.split('/products/')[1];
+
+    const variantId = handle ? await findShopifyVariantByHandle(handle) : null;
+
+    if (!variantId) {
+      const guard = await checkoutGenieIdGuard(user, currentUrl);
+      setBuyingTier(null);
+      if (guard.ok === false) {
+        if (handleCheckoutGuard(guard, currentUrl, navigate)) {
+          return;
+        }
+        setBuyError('Your account is not fully set up yet. Please contact us before completing checkout.');
+        return;
+      }
+      openShopifyProductWithGenie(tier.shopifyUrl, guard.genieId);
+      return;
+    }
+
+    const result = await createGenieCart({
+      user,
+      currentUrl,
+      lines: [
+        {
+          merchandiseId: variantId,
+          attributes: [
+            { key: 'Case Type', value: 'Mediation' },
+            { key: 'Selected Package', value: tier.name },
+          ],
+        },
+      ],
+      attributes: [
+        { key: 'Case Type', value: 'Mediation' },
+        { key: 'Selected Package', value: tier.name },
+      ],
+    });
+    setBuyingTier(null);
+
+    if (result.ok === true) {
+      window.location.href = result.checkoutUrl;
+      return;
+    }
+    if (result.reason === 'login') {
+      navigate('/client/signup', { replace: true });
+      return;
+    }
+    if (result.reason === 'mfa-required') {
+      const mfaPath = result.gate === 'setup' ? 'setup' : 'verify';
+      navigate(`/client/mfa/${mfaPath}?next=${encodeURIComponent(currentUrl)}`, { replace: true });
+      return;
+    }
+    if (result.reason === 'no-genie-id') {
+      setBuyError('Your account is not fully set up yet. Please contact us before completing checkout.');
+      return;
+    }
+    if (result.genieId) {
+      openShopifyProductWithGenie(tier.shopifyUrl, result.genieId);
+      return;
+    }
+    setBuyError(result.message || 'Something went wrong. Please try again.');
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-[#00cfff]">
@@ -427,10 +499,26 @@ const MediationsPage = () => {
                   <div className="text-xs font-bold text-green-600">{tier.savings}</div>
                 </div>
                 <div className="p-7">
-                  <a href={tier.shopifyUrl} target="_blank" rel="noopener noreferrer" className={`block text-center py-4 text-sm font-black whitespace-nowrap cursor-pointer transition-colors ${tier.ctaClass}`} style={{ borderRadius: '0' }}>
-                    {tier.ctaLabel} &rarr;
-                  </a>
+                  <button
+                    type="button"
+                    onClick={() => handleBuy(tier)}
+                    disabled={buyingTier === tier.name}
+                    className={`block w-full text-center py-4 text-sm font-black whitespace-nowrap cursor-pointer transition-colors disabled:opacity-60 ${tier.ctaClass}`}
+                    style={{ borderRadius: '0' }}
+                  >
+                    {buyingTier === tier.name ? (
+                      <span className="inline-flex items-center justify-center gap-2">
+                        <i className="ri-loader-4-line animate-spin"></i>
+                        Opening Checkout...
+                      </span>
+                    ) : (
+                      <>{tier.ctaLabel} &rarr;</>
+                    )}
+                  </button>
                   <p className="text-center text-xs text-gray-400 mt-2">Secure checkout via Shopify</p>
+                  {buyError && (
+                    <p className="text-center text-xs text-red-500 mt-2">{buyError}</p>
+                  )}
                 </div>
               </div>
             ))}

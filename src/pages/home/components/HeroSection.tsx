@@ -75,7 +75,7 @@ const HeroSection = () => {
           <p className="text-xs sm:text-sm text-gray-800 font-semibold">
             Most people finish in under 2 minutes
           </p>
-          <p className="text-[11px] text-gray-600 font-normal -mt-1">
+          <p className="text-14px text-gray-600 font-normal -mt-1">
             No commitment required &mdash; see how it works first
           </p>
           <a

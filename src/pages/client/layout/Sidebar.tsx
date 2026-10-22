@@ -1,9 +1,10 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
+import { useAuth } from '@/hooks/useAuth';
 import {
   LayoutDashboard,
   Route,
+  Scale,
   FileText,
-  Users,
   MessageSquare,
   Phone,
   Settings,
@@ -11,16 +12,22 @@ import {
   LogOut,
   X,
 } from 'lucide-react';
-import { clearClientSession, type ClientUser } from '../lib/session';
+import type { ClientUser } from '../lib/client-user';
 
 const MAIN = [
   { to: '/client/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/client/journey', label: 'My Journey', icon: Route },
+  { to: '/client/matters', label: 'My Services', icon: Scale },
   { to: '/client/documents', label: 'Documents', icon: FileText },
+  // `/client/intake-forms` was removed from here when the questionnaire moved
+  // to Clio Draft. The route and page were deleted but this link was left
+  // behind, so it navigated to a path that no longer resolved.
 ];
 
 const SUPPORT = [
-  { to: '/client/care-team', label: 'Care Team', icon: Users },
+  // `/client/care-team` was removed here along with its route and page. It was
+  // the only client surface that read the `staff` table, which is now
+  // staff-only. The three entries below are how a client reaches their team.
   { to: '/client/genie', label: 'Ask the Genie', icon: MessageSquare },
   { to: '/client/callback', label: 'Callback Requests', icon: Phone },
 ];
@@ -37,10 +44,13 @@ interface SidebarProps {
 }
 
 const Sidebar = ({ user, open, onClose, onNavigate }: SidebarProps) => {
-  const handleLogout = () => {
-    clearClientSession();
+  const navigate = useNavigate();
+  const { signOut } = useAuth();
+
+  const handleLogout = async () => {
+    await signOut();
     onNavigate();
-    window.location.href = '/client/login';
+    navigate('/client/login', { replace: true });
   };
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
@@ -52,7 +62,7 @@ const Sidebar = ({ user, open, onClose, onNavigate }: SidebarProps) => {
 
   const group = (title: string, items: typeof MAIN) => (
     <div className="flex flex-col gap-1">
-      <p className="px-3 pt-4 pb-1 text-[11px] font-black uppercase tracking-widest text-gray-500">
+      <p className="px-3 pt-4 pb-1 text-14px font-black uppercase tracking-widest text-gray-500">
         {title}
       </p>
       {items.map((item) => (
@@ -94,7 +104,7 @@ const Sidebar = ({ user, open, onClose, onNavigate }: SidebarProps) => {
             </span>
             <div>
               <p className="text-white font-black text-sm leading-none">Genie Client</p>
-              <p className="text-gray-500 text-[11px] leading-tight mt-0.5">Client Portal</p>
+              <p className="text-gray-500 text-14px leading-tight mt-0.5">Client Portal</p>
             </div>
           </div>
           <button
@@ -106,7 +116,7 @@ const Sidebar = ({ user, open, onClose, onNavigate }: SidebarProps) => {
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-3 py-4 flex flex-col gap-2">
+        <nav className="sidebar-scrollbar flex-1 overflow-y-auto px-3 py-4 flex flex-col gap-2">
           {group('Main', MAIN)}
           {group('Support', SUPPORT)}
           {group('Account', ACCOUNT)}
@@ -123,13 +133,15 @@ const Sidebar = ({ user, open, onClose, onNavigate }: SidebarProps) => {
             View Live Site
           </a>
 
+          {/* Service tier is shown here and in the dashboard. The TopBar pill
+              and a third copy as a stat card were removed as duplicates. */}
           <div className="flex items-center gap-3 px-3 py-3 mt-1 rounded-lg bg-white/5">
             <span className="w-9 h-9 rounded-full bg-gray-700 flex items-center justify-center text-white font-black text-sm flex-shrink-0">
               {user.name.charAt(0).toUpperCase()}
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-white text-sm font-bold truncate leading-tight">{user.name}</p>
-              <p className="text-gray-500 text-[11px] leading-tight">{user.serviceTier}</p>
+              <p className="text-white text-sm font-bold leading-tight">{user.name}</p>
+              <p className="text-gray-500 text-14px leading-tight">{user.serviceTier}</p>
             </div>
           </div>
 

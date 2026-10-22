@@ -1,11 +1,15 @@
-import { getSession } from '../lib/session';
+import AALUGuard from '@/lib/aal-guard';
 
 const RequireAdmin = ({ children }: { children: React.ReactNode }) => {
-  const user = getSession();
-  if (!user) {
-    return <Navigate to="/admin/login" replace />;
-  }
-  return <>{children}</>;
+  return (
+    <AALUGuard
+      loginPath="/admin/login"
+      defaultNext="/admin/dashboard"
+      adminOnly
+    >
+      {children}
+    </AALUGuard>
+  );
 };
 
 export default RequireAdmin;

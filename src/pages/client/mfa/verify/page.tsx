@@ -3,6 +3,19 @@ import { useNavigate } from 'react-router-dom';
 import { Shield, ArrowLeft, RefreshCw } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 
+function fallbackNext(): string {
+  return window.location.pathname.startsWith('/admin')
+    ? '/admin/dashboard'
+    : '/client/dashboard';
+}
+
+function safeNext(raw: string | null): string {
+  const fallback = fallbackNext();
+  if (!raw) return fallback;
+  if (raw.startsWith('/') && !raw.startsWith('//') && !raw.includes('://')) return raw;
+  return fallback;
+}
+
 const MFAVerify = () => {
   const navigate = useNavigate();
   const { user, mfaVerified, aalLevel, verifyTOTP, listMFAMethods, loading: authLoading } = useAuth();
@@ -12,17 +25,23 @@ const MFAVerify = () => {
   const [factorId, setFactorId] = useState('');
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
+  const isAdminFlow = window.location.pathname.startsWith('/admin');
+  const LOGIN_PATH = isAdminFlow ? '/admin/login' : '/client/login';
+  const SETUP_PATH = isAdminFlow ? '/admin/mfa/setup' : '/client/mfa/setup';
+
+  const next = safeNext(new URLSearchParams(window.location.search).get('next'));
+
   useEffect(() => {
     if (!authLoading && !user) {
-      navigate('/client/login', { replace: true });
+      navigate(LOGIN_PATH, { replace: true });
     }
-  }, [user, authLoading, navigate]);
+  }, [user, authLoading, navigate, LOGIN_PATH]);
 
   useEffect(() => {
     if (!authLoading && user && mfaVerified && aalLevel === 'aal2') {
-      navigate('/client/dashboard', { replace: true });
+      navigate(next, { replace: true });
     }
-  }, [user, authLoading, mfaVerified, aalLevel, navigate]);
+  }, [user, authLoading, mfaVerified, aalLevel, navigate, next]);
 
   useEffect(() => {
     if (!authLoading && user) {
@@ -32,11 +51,11 @@ const MFAVerify = () => {
         if (totp) {
           setFactorId(totp.id);
         } else {
-          navigate('/client/mfa/setup', { replace: true });
+          navigate(`${SETUP_PATH}?next=${encodeURIComponent(next)}`, { replace: true });
         }
       });
     }
-  }, [authLoading, user, listMFAMethods, navigate]);
+  }, [authLoading, user, listMFAMethods, navigate, next, SETUP_PATH]);
 
   const handleChange = (index: number, value: string) => {
     if (!/^\d*$/.test(value)) return;
@@ -49,10 +68,6 @@ const MFAVerify = () => {
     if (value && index < 5) {
       inputRefs.current[index + 1]?.focus();
     }
-
-    if (newCode.every((digit) => digit !== '')) {
-      handleVerify(newCode.join(''));
-    }
   };
 
   const handleKeyDown = (index: number, e: React.KeyboardEvent) => {
@@ -64,16 +79,13 @@ const MFAVerify = () => {
   const handlePaste = (e: React.ClipboardEvent) => {
     e.preventDefault();
     const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
-    if (pasted.length === 6) {
-      const newCode = pasted.split('');
-      setCode(newCode);
-      setError('');
-      handleVerify(pasted);
-    }
+    if (!pasted) return;
+    setCode(pasted.split(''));
+    setError('');
   };
 
   const handleVerify = async (codeStr: string) => {
-    if (codeStr.length !== 6) return;
+    if (codeStr.length !== 6 || !factorId) return;
 
     setLoading(true);
     const { error: verifyError } = await verifyTOTP(factorId, codeStr);
@@ -83,7 +95,7 @@ const MFAVerify = () => {
       setCode(['', '', '', '', '', '']);
       inputRefs.current[0]?.focus();
     } else {
-      navigate('/client/dashboard', { replace: true });
+      navigate(next, { replace: true });
     }
     setLoading(false);
   };
@@ -109,7 +121,7 @@ const MFAVerify = () => {
 
       <div className="w-full max-w-md relative">
         <button
-          onClick={() => navigate('/client/login')}
+          onClick={() => navigate(LOGIN_PATH)}
           className="flex items-center gap-2 text-gray-400 hover:text-white text-sm font-semibold cursor-pointer transition-colors mb-8"
         >
           <ArrowLeft className="w-4 h-4" />
@@ -156,7 +168,7 @@ const MFAVerify = () => {
 
             <button
               type="submit"
-              disabled={loading || code.some((d) => d === '')}
+              disabled={loading || code.some((d) => d === '') || !factorId}
               className="bg-[#00cfff] text-black text-sm font-black px-4 py-3 rounded-lg whitespace-nowrap cursor-pointer hover:bg-[#00b8e6] transition-colors disabled:opacity-60 mt-1"
             >
               {loading ? 'Verifying...' : 'Verify'}

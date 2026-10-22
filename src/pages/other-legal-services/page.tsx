@@ -105,7 +105,7 @@ const OtherLegalServicesPage = () => {
                       <div className="flex items-center gap-2 mb-2">
                         <h2 className="text-base font-black text-gray-900">{service.title}</h2>
                         {isUrgent && (
-                          <span className="text-[10px] font-black bg-red-500 text-white px-2 py-0.5 rounded-full whitespace-nowrap uppercase tracking-wide">
+                          <span className="text-13px font-black bg-red-500 text-white px-2 py-0.5 rounded-full whitespace-nowrap uppercase tracking-wide">
                             Urgent
                           </span>
                         )}

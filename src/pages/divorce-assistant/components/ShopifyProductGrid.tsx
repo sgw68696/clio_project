@@ -86,6 +86,10 @@ const ProductCard = ({ product }: { product: ShopifyProduct }) => {
       price: firstVariant.price.amount,
       currencyCode: firstVariant.price.currencyCode,
       imageUrl: product.featuredImage?.url || '',
+      attributes: [
+        { key: 'Case Type', value: 'Divorce' },
+        { key: 'Selected Package', value: product.title },
+      ],
     });
     setAdded(true);
     setTimeout(() => setAdded(false), 2000);
@@ -105,7 +109,7 @@ const ProductCard = ({ product }: { product: ShopifyProduct }) => {
       </Link>
       <div className="p-4 flex flex-col flex-1">
         {product.productType && (
-          <span className="text-[10px] font-semibold text-[#00cfff] uppercase tracking-wide mb-1">
+          <span className="text-13px font-semibold text-[#00cfff] uppercase tracking-wide mb-1">
             {product.productType}
           </span>
         )}
@@ -115,7 +119,7 @@ const ProductCard = ({ product }: { product: ShopifyProduct }) => {
           </h3>
         </Link>
         {product.description && (
-          <p className="text-[11px] text-gray-400 mb-3 line-clamp-2">{product.description}</p>
+          <p className="text-14px text-gray-400 mb-3 line-clamp-2">{product.description}</p>
         )}
         <div className="flex items-center justify-between mb-3">
           <div>
@@ -123,13 +127,13 @@ const ProductCard = ({ product }: { product: ShopifyProduct }) => {
               {formatPrice(price.amount, price.currencyCode)}
             </span>
             {hasRange && (
-              <span className="text-[11px] text-gray-400 ml-0.5">
+              <span className="text-14px text-gray-400 ml-0.5">
                 – {formatPrice(maxPrice.amount, maxPrice.currencyCode)}
               </span>
             )}
           </div>
           {!product.availableForSale && (
-            <span className="text-[10px] font-semibold text-red-500 bg-red-50 px-1.5 py-0.5 rounded-full whitespace-nowrap">
+            <span className="text-13px font-semibold text-red-500 bg-red-50 px-1.5 py-0.5 rounded-full whitespace-nowrap">
               Sold Out
             </span>
           )}
@@ -137,7 +141,7 @@ const ProductCard = ({ product }: { product: ShopifyProduct }) => {
         <button
           onClick={handleAddToCart}
           disabled={!product.availableForSale}
-          className={`w-full py-2 text-[11px] font-bold whitespace-nowrap cursor-pointer transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed ${
+          className={`w-full py-2 text-14px font-bold whitespace-nowrap cursor-pointer transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed ${
             added
               ? 'bg-[#00cfff] text-gray-900'
               : 'bg-gray-900 text-white hover:bg-black'

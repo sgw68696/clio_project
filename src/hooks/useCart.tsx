@@ -1,4 +1,10 @@
-import { createContext, useContext, useState, useCallback, ReactNode } from 'react';
+import { createContext, useContext, useState, useCallback, useEffect, useRef, ReactNode } from 'react';
+import { useAuth } from './useAuth';
+
+export interface CartAttribute {
+  key: string;
+  value: string;
+}
 
 export interface CartItem {
   variantId: string;
@@ -9,6 +15,10 @@ export interface CartItem {
   currencyCode: string;
   imageUrl: string;
   quantity: number;
+  // Optional Shopify cart/line attributes (e.g. Case Type, Selected Package)
+  // forwarded to the order at checkout. Opt-in: items without them produce
+  // the same payload as before.
+  attributes?: CartAttribute[];
 }
 
 interface CartContextValue {
@@ -26,9 +36,55 @@ interface CartContextValue {
 
 const CartContext = createContext<CartContextValue | null>(null);
 
+const CART_STORAGE_KEY = 'genie_cart';
+
+function loadCartFromStorage(): CartItem[] {
+  try {
+    const raw = localStorage.getItem(CART_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (i) => i && typeof i.variantId === 'string' && typeof i.productId === 'string'
+    ) as CartItem[];
+  } catch {
+    return [];
+  }
+}
+
 export const CartProvider = ({ children }: { children: ReactNode }) => {
-  const [items, setItems] = useState<CartItem[]>([]);
+  const [items, setItems] = useState<CartItem[]>(() => loadCartFromStorage());
   const [isOpen, setIsOpen] = useState(false);
+  const { user, loading } = useAuth();
+  const hasUserRef = useRef<boolean | null>(null);
+
+  // Wipe the in-memory cart the moment a real session ends (user transitions
+  // non-null → null after hydrate). Never during the initial auth check
+  // (loading) so a logged-in user who refreshes keeps their cart, and never
+  // for guests who never had a session — their cart is meant to persist so
+  // the signup/MFA flow can resume it (kind: 'cart'). The setItems([]) also
+  // rewrites the persisted key via the effect below, so storage clears too.
+  useEffect(() => {
+    if (loading) return;
+    if (user) {
+      hasUserRef.current = true;
+    } else if (hasUserRef.current) {
+      hasUserRef.current = false;
+      setItems([]);
+    } else {
+      hasUserRef.current = false;
+    }
+  }, [loading, user]);
+
+  // Persist across SPA navigation so an in-progress checkout survives the
+  // signup/login/MFA flow (and the email-confirmation new tab).
+  useEffect(() => {
+    try {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+    } catch {
+      /* storage unavailable — non-blocking */
+    }
+  }, [items]);
 
   const openCart = useCallback(() => setIsOpen(true), []);
   const closeCart = useCallback(() => setIsOpen(false), []);

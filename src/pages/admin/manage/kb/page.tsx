@@ -35,7 +35,7 @@ const AdminKB = () => {
               <p className="text-sm font-black text-gray-900 font-mono">{t.name}</p>
             </div>
             <p className="text-xs text-gray-500 leading-relaxed">{t.desc}</p>
-            <p className="text-[11px] text-gray-400 font-bold mt-auto pt-2">≈ {t.tokens} tokens</p>
+            <p className="text-14px text-gray-400 font-bold mt-auto pt-2">≈ {t.tokens} tokens</p>
           </div>
         ))}
       </div>

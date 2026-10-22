@@ -1,8 +1,11 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Navbar from '@/components/feature/Navbar';
 import StickyServiceCTA from '@/components/feature/StickyServiceCTA';
 import Footer from '@/components/feature/Footer';
 import SCQuizModal from '@/pages/small-claims/components/SCQuizModal';
+import { useAuth } from '@/hooks/useAuth';
+import { createGenieCart } from '@/lib/genie-checkout';
 
 const stats = [
   { value: '$199', label: 'Starting price' },
@@ -130,15 +133,84 @@ const SHOPIFY_CART_URLS: Record<string, string> = {
 };
 
 const TierCTA = ({ tier, tierKey }: { tier: typeof tiers[0]; tierKey: string }) => {
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const [buying, setBuying] = useState(false);
+  const [buyError, setBuyError] = useState('');
+
   const cartUrl = SHOPIFY_CART_URLS[tierKey];
+  const variantId = cartUrl.match(/\/cart\/(\d+)/)?.[1];
+
+  const handleBuy = async () => {
+    if (!variantId) {
+      setBuyError('This package is temporarily unavailable. Please contact us.');
+      return;
+    }
+    setBuying(true);
+    setBuyError('');
+    const currentUrl = window.location.pathname + window.location.search;
+
+    const result = await createGenieCart({
+      user,
+      currentUrl,
+      lines: [
+        {
+          merchandiseId: `gid://shopify/ProductVariant/${variantId}`,
+          attributes: [
+            { key: 'Case Type', value: 'Small Claims' },
+            { key: 'Selected Package', value: tier.name },
+          ],
+        },
+      ],
+      attributes: [
+        { key: 'Case Type', value: 'Small Claims' },
+        { key: 'Selected Package', value: tier.name },
+      ],
+    });
+    setBuying(false);
+
+    if (result.ok === true) {
+      window.location.href = result.checkoutUrl;
+      return;
+    }
+    if (result.reason === 'login') {
+      navigate('/client/signup', { replace: true });
+      return;
+    }
+    if (result.reason === 'mfa-required') {
+      const mfaPath = result.gate === 'setup' ? 'setup' : 'verify';
+      navigate(`/client/mfa/${mfaPath}?next=${encodeURIComponent(currentUrl)}`, { replace: true });
+      return;
+    }
+    if (result.reason === 'no-genie-id') {
+      setBuyError('Your account is not fully set up yet. Please contact us before completing checkout.');
+      return;
+    }
+    setBuyError(result.message || 'Something went wrong. Please try again.');
+  };
+
   return (
-    <a
-      href={cartUrl}
-      className={`block text-center py-4 text-sm font-black whitespace-nowrap cursor-pointer transition-colors ${tier.ctaClass}`}
-      style={{ borderRadius: '0' }}
-    >
-      {tier.ctaLabel} &rarr;
-    </a>
+    <>
+      <button
+        type="button"
+        onClick={handleBuy}
+        disabled={buying}
+        className={`block w-full text-center py-4 text-sm font-black whitespace-nowrap cursor-pointer transition-colors disabled:opacity-60 ${tier.ctaClass}`}
+        style={{ borderRadius: '0' }}
+      >
+        {buying ? (
+          <span className="inline-flex items-center justify-center gap-2">
+            <i className="ri-loader-4-line animate-spin"></i>
+            Opening Checkout...
+          </span>
+        ) : (
+          <>{tier.ctaLabel} &rarr;</>
+        )}
+      </button>
+      {buyError && (
+        <p className="text-center text-xs text-red-500 mt-2">{buyError}</p>
+      )}
+    </>
   );
 };
 
@@ -438,17 +510,17 @@ const SmallClaimsPage = () => {
           <div className="flex flex-col items-center gap-2 mb-6 sm:mb-8 mt-4">
             <div className="flex items-center gap-2 flex-wrap justify-center text-xs font-black text-black/70">
               <span className="flex items-center gap-1.5 bg-black/10 px-3 py-1.5 rounded-full">
-                <span className="w-4 h-4 flex items-center justify-center rounded-full bg-black text-white text-[10px] font-black">1</span>
+                <span className="w-4 h-4 flex items-center justify-center rounded-full bg-black text-white text-13px font-black">1</span>
                 File your case
               </span>
               <i className="ri-arrow-right-line text-black/30"></i>
               <span className="flex items-center gap-1.5 bg-black/10 px-3 py-1.5 rounded-full">
-                <span className="w-4 h-4 flex items-center justify-center rounded-full bg-black text-white text-[10px] font-black">2</span>
+                <span className="w-4 h-4 flex items-center justify-center rounded-full bg-black text-white text-13px font-black">2</span>
                 Win your case
               </span>
               <i className="ri-arrow-right-line text-black/30"></i>
               <span className="flex items-center gap-1.5 bg-black/10 px-3 py-1.5 rounded-full">
-                <span className="w-4 h-4 flex items-center justify-center rounded-full bg-black text-white text-[10px] font-black">3</span>
+                <span className="w-4 h-4 flex items-center justify-center rounded-full bg-black text-white text-13px font-black">3</span>
                 Collect your money
               </span>
             </div>
@@ -523,7 +595,7 @@ const SmallClaimsPage = () => {
                 <div className="w-20 h-20 flex items-center justify-center rounded-full border-4 border-emerald-500 bg-white">
                   <div className="flex flex-col items-center">
                     <i className="ri-medal-line text-emerald-500 text-2xl"></i>
-                    <span className="text-[9px] font-black text-emerald-600 leading-tight text-center">100%<br/>SATISFIED</span>
+                    <span className="text-12px font-black text-emerald-600 leading-tight text-center">100%<br/>SATISFIED</span>
                   </div>
                 </div>
               </div>

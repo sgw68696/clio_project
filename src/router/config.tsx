@@ -1,4 +1,4 @@
-import type { RouteObject } from "react-router-dom";
+import { Navigate, type RouteObject } from "react-router-dom";
 import NotFound from "../pages/NotFound";
 import Home from "../pages/home/page";
 import ContactPage from "../pages/contact/page";
@@ -42,19 +42,22 @@ import AdminLogin from "../pages/admin/login/page";
 import AdminDashboard from "../pages/admin/dashboard/page";
 import AdminChat from "../pages/admin/chat/page";
 import AdminConversations from "../pages/admin/conversations/page";
-import AdminAnalytics from "../pages/admin/analytics/page";
 import AdminEscalations from "../pages/admin/escalations/page";
-import AdminKB from "../pages/admin/manage/kb/page";
 import AdminSettings from "../pages/admin/settings/page";
 import AdminClients from "../pages/admin/clients/page";
 import AdminCallbacks from "../pages/admin/callbacks/page";
+import AdminJourney from "../pages/admin/journey/page";
 import ClientLayout from "../pages/client/layout/ClientLayout";
 import RequireClient from "../pages/client/layout/RequireClient";
 import ClientLogin from "../pages/client/login/page";
+import ClientSignUp from "../pages/client/signup/page";
+import ClientForgotPassword from "../pages/client/forgot-password/page";
+import ClientResetPassword from "../pages/client/reset-password/page";
 import ClientDashboard from "../pages/client/dashboard/page";
 import ClientJourney from "../pages/client/journey/page";
 import ClientDocuments from "../pages/client/documents/page";
-import ClientCareTeam from "../pages/client/care-team/page";
+import ClientMatters from "../pages/client/matters/page";
+import ClientMatterDetail from "../pages/client/matters/[matterId]/page";
 import ClientGenie from "../pages/client/genie/page";
 import ClientMessages from "../pages/client/messages/page";
 import ClientCallback from "../pages/client/callback/page";
@@ -213,6 +216,18 @@ const routes: RouteObject[] = [
     element: <AdminLogin />,
   },
   {
+    path: "/admin/mfa/setup",
+    element: <ClientMFASetup />,
+  },
+  {
+    path: "/admin/mfa/verify",
+    element: <ClientMFAVerify />,
+  },
+  {
+    path: "/admin/mfa/recovery",
+    element: <ClientMFARecovery />,
+  },
+  {
     path: "/admin",
     element: (
       <RequireAdmin>
@@ -224,17 +239,28 @@ const routes: RouteObject[] = [
       { path: "dashboard", element: <AdminDashboard /> },
       { path: "chat", element: <AdminChat /> },
       { path: "conversations", element: <AdminConversations /> },
-      { path: "analytics", element: <AdminAnalytics /> },
       { path: "escalations", element: <AdminEscalations /> },
       { path: "clients", element: <AdminClients /> },
       { path: "callbacks", element: <AdminCallbacks /> },
-      { path: "manage/kb", element: <AdminKB /> },
+      { path: "journey", element: <AdminJourney /> },
       { path: "settings", element: <AdminSettings /> },
     ],
   },
   {
     path: "/client/login",
     element: <ClientLogin />,
+  },
+  {
+    path: "/client/signup",
+    element: <ClientSignUp />,
+  },
+  {
+    path: "/client/forgot-password",
+    element: <ClientForgotPassword />,
+  },
+  {
+    path: "/client/reset-password",
+    element: <ClientResetPassword />,
   },
   {
     path: "/client/mfa/setup",
@@ -259,8 +285,15 @@ const routes: RouteObject[] = [
       { index: true, element: <Navigate to="/client/dashboard" replace /> },
       { path: "dashboard", element: <ClientDashboard /> },
       { path: "journey", element: <ClientJourney /> },
+      // List of purchased services + one service in full. The detail route is
+      // URL-driven so a service can be deep-linked; it also writes the id into
+      // the shared selection so the other pages follow.
+      { path: "matters", element: <ClientMatters /> },
+      { path: "matters/:matterId", element: <ClientMatterDetail /> },
       { path: "documents", element: <ClientDocuments /> },
-      { path: "care-team", element: <ClientCareTeam /> },
+      // `care-team` was removed along with its page: there is no client-read
+      // policy on `staff`, so there is nothing for it to render. Clients reach
+      // their team through `genie`, `messages` and `callback` instead.
       { path: "genie", element: <ClientGenie /> },
       { path: "messages", element: <ClientMessages /> },
       { path: "callback", element: <ClientCallback /> },

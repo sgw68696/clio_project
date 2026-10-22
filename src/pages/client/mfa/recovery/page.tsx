@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { Shield, ArrowLeft, Key, AlertTriangle, Mail } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 
@@ -9,11 +9,15 @@ const MFARecovery = () => {
   const [mfaMethods, setMfaMethods] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const isAdminFlow = window.location.pathname.startsWith('/admin');
+  const LOGIN_PATH = isAdminFlow ? '/admin/login' : '/client/login';
+  const VERIFY_PATH = isAdminFlow ? '/admin/mfa/verify' : '/client/mfa/verify';
+
   useEffect(() => {
     if (!authLoading && !user) {
-      navigate('/client/login', { replace: true });
+      navigate(LOGIN_PATH, { replace: true });
     }
-  }, [user, authLoading, navigate]);
+  }, [user, authLoading, navigate, LOGIN_PATH]);
 
   useEffect(() => {
     const loadMethods = async () => {
@@ -39,7 +43,7 @@ const MFARecovery = () => {
 
       <div className="w-full max-w-md relative">
         <button
-          onClick={() => navigate('/client/mfa/verify')}
+          onClick={() => navigate(VERIFY_PATH)}
           className="flex items-center gap-2 text-gray-400 hover:text-white text-sm font-semibold cursor-pointer transition-colors mb-8"
         >
           <ArrowLeft className="w-4 h-4" />
@@ -59,6 +63,7 @@ const MFARecovery = () => {
 
           <div className="flex flex-col gap-3">
             {/* Option 1: Backup codes */}
+            {isAdminFlow && (
             <div className="border border-gray-200 rounded-xl p-4">
               <div className="flex items-center gap-3 mb-2">
                 <Key className="w-5 h-5 text-[#00cfff]" />
@@ -68,12 +73,13 @@ const MFARecovery = () => {
                 If you saved backup codes during setup, you can use one to verify your identity.
               </p>
               <button
-                onClick={() => navigate('/client/mfa/verify')}
+                onClick={() => navigate(VERIFY_PATH)}
                 className="text-sm font-bold text-[#00cfff] hover:text-[#00b8e6] transition-colors cursor-pointer"
               >
                 Use backup code →
               </button>
             </div>
+            )}
 
             {/* Option 2: Another authenticator */}
             {mfaMethods.length > 1 && (
@@ -86,7 +92,7 @@ const MFARecovery = () => {
                   If you have another device with your authenticator app, use it to get a code.
                 </p>
                 <button
-                  onClick={() => navigate('/client/mfa/verify')}
+                  onClick={() => navigate(VERIFY_PATH)}
                   className="text-sm font-bold text-[#00cfff] hover:text-[#00b8e6] transition-colors cursor-pointer"
                 >
                   Try another device →
@@ -104,12 +110,21 @@ const MFARecovery = () => {
                 If you've lost access to all authenticator devices, our Care Team can help with a
                 controlled recovery process. You will need to verify your identity.
               </p>
-              <a
-                href="mailto:support@thelegaldocumentgenie.com?subject=MFA%20Recovery%20Request"
-                className="text-sm font-bold text-[#00cfff] hover:text-[#00b8e6] transition-colors"
-              >
-                Contact Care Team →
-              </a>
+              {isAdminFlow ? (
+                <a
+                  href="mailto:support@thelegaldocumentgenie.com?subject=MFA%20Recovery%20Request"
+                  className="text-sm font-bold text-[#00cfff] hover:text-[#00b8e6] transition-colors"
+                >
+                  Contact Care Team →
+                </a>
+              ) : (
+                <Link
+                  to="/contact-us"
+                  className="text-sm font-bold text-[#00cfff] hover:text-[#00b8e6] transition-colors cursor-pointer"
+                >
+                  Contact Care Team →
+                </Link>
+              )}
             </div>
           </div>
 

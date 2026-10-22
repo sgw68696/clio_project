@@ -356,12 +356,12 @@ const DisclaimerBanner = ({ compact = false }: { compact?: boolean }) => (
     <div className="flex flex-col gap-1">
       <p className="text-xs font-black text-amber-800 uppercase tracking-wide">Strictly Educational — Not Legal or Tax Advice</p>
       {!compact && (
-        <p className="text-[11px] text-amber-700 leading-relaxed">
+        <p className="text-14px text-amber-700 leading-relaxed">
           All information on this page is provided for general educational purposes only. It does not constitute legal, tax, or financial advice and should not be relied upon as such. The Legal Document Genie is a Registered Legal Document Assistant (LDA #2018007072) — we prepare documents based on the option you select. We do not recommend, advise, or determine which business structure is appropriate for your situation. All decisions are solely your responsibility. Please consult a licensed attorney and/or CPA before making any business structure decisions.
         </p>
       )}
       {compact && (
-        <p className="text-[11px] text-amber-700 leading-relaxed">
+        <p className="text-14px text-amber-700 leading-relaxed">
           General educational information only — not legal, tax, or financial advice. The Legal Document Genie (LDA #2018007072) does not advise on structure selection. Consult a licensed attorney or CPA.
         </p>
       )}
@@ -386,21 +386,21 @@ const CompareTable = () => {
           <i className="ri-bar-chart-grouped-line text-[#00cfff] text-sm"></i>
         </div>
         <p className="text-xs font-black text-white uppercase tracking-widest">Side-by-Side Comparison</p>
-        <span className="ml-auto text-[10px] text-white/40 font-semibold">For educational purposes only</span>
+        <span className="ml-auto text-13px text-white/40 font-semibold">For educational purposes only</span>
       </div>
       {/* Table */}
       <div className="overflow-x-auto">
         <table className="w-full min-w-[580px] text-left border-collapse">
           <thead>
             <tr className="border-b border-gray-100 bg-gray-50">
-              <th className="px-4 py-3 text-[10px] font-black text-gray-400 uppercase tracking-widest w-[28%]">Category</th>
+              <th className="px-4 py-3 text-13px font-black text-gray-400 uppercase tracking-widest w-[28%]">Category</th>
               {cols.map((c) => (
                 <th key={c.key} className="px-3 py-3 text-center">
                   <div className="flex flex-col items-center gap-1">
                     <div className="w-7 h-7 flex items-center justify-center rounded-lg bg-white border border-gray-100">
                       <i className={`${c.icon} text-sm ${c.color}`}></i>
                     </div>
-                    <span className="text-[11px] font-black text-gray-700">{c.label}</span>
+                    <span className="text-14px font-black text-gray-700">{c.label}</span>
                   </div>
                 </th>
               ))}
@@ -410,7 +410,7 @@ const CompareTable = () => {
             {COMPARE_ROWS.map((row) => (
               <tr key={row.label} className={row.highlight ? 'bg-[#00cfff]/5' : 'bg-white hover:bg-gray-50/50 transition-colors'}>
                 <td className="px-4 py-3">
-                  <span className={`text-[11px] font-black ${row.highlight ? 'text-black' : 'text-gray-600'}`}>{row.label}</span>
+                  <span className={`text-14px font-black ${row.highlight ? 'text-black' : 'text-gray-600'}`}>{row.label}</span>
                 </td>
                 {cols.map((c) => {
                   const val = row[c.key];
@@ -418,7 +418,7 @@ const CompareTable = () => {
                   const isYes = val === 'Yes' || val.startsWith('Yes');
                   return (
                     <td key={c.key} className="px-3 py-3 text-center">
-                      <span className={`text-[11px] leading-snug ${
+                      <span className={`text-14px leading-snug ${
                         row.highlight && val === 'Yes'
                           ? 'font-black text-emerald-700'
                           : row.highlight && (val === 'Not at this time')
@@ -440,7 +440,7 @@ const CompareTable = () => {
         </table>
       </div>
       <div className="px-5 py-3 bg-gray-50 border-t border-gray-100">
-        <p className="text-[10px] text-gray-400 leading-relaxed">
+        <p className="text-13px text-gray-400 leading-relaxed">
           This comparison is for general educational purposes only and does not constitute legal, tax, or financial advice. Information is generalized — your actual situation may differ. The Legal Document Genie (LDA #2018007072) does not advise on which structure to select. Consult a licensed attorney or CPA.
         </p>
       </div>
@@ -470,12 +470,12 @@ const EntityEducationPanel = ({ activeTab, onTabChange }: { activeTab: EduEntity
               <div className={`w-7 h-7 flex items-center justify-center rounded-lg ${isActive ? 'bg-black' : 'bg-gray-100'}`}>
                 <i className={`${ent.icon} text-sm ${isActive ? 'text-[#00cfff]' : 'text-gray-400'}`}></i>
               </div>
-              <span className={`text-[11px] font-black leading-tight ${isActive ? 'text-black' : 'text-gray-400'}`}>{ent.shortName}</span>
+              <span className={`text-14px font-black leading-tight ${isActive ? 'text-black' : 'text-gray-400'}`}>{ent.shortName}</span>
               {isActive && (
-                <span className={`text-[9px] font-semibold px-1.5 py-0.5 rounded-full ${ent.badgeColor}`}>{ent.tagline}</span>
+                <span className={`text-12px font-semibold px-1.5 py-0.5 rounded-full ${ent.badgeColor}`}>{ent.tagline}</span>
               )}
               {!ent.weOffer && (
-                <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-400">Info only</span>
+                <span className="text-12px font-semibold px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-400">Info only</span>
               )}
             </button>
           );
@@ -493,27 +493,27 @@ const EntityEducationPanel = ({ activeTab, onTabChange }: { activeTab: EduEntity
         {/* Two-col: key facts + considerations */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="flex flex-col gap-2">
-            <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Key Facts</p>
+            <p className="text-13px font-black uppercase tracking-widest text-gray-400">Key Facts</p>
             <ul className="flex flex-col gap-2">
               {active.keyFacts.map((f) => (
                 <li key={f.text} className="flex items-start gap-2">
                   <div className="w-4 h-4 flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <i className={`${f.icon} text-[11px] ${active.iconColor}`}></i>
+                    <i className={`${f.icon} text-14px ${active.iconColor}`}></i>
                   </div>
-                  <span className="text-[11px] text-gray-700 leading-snug">{f.text}</span>
+                  <span className="text-14px text-gray-700 leading-snug">{f.text}</span>
                 </li>
               ))}
             </ul>
           </div>
           <div className="flex flex-col gap-2">
-            <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Things to Know</p>
+            <p className="text-13px font-black uppercase tracking-widest text-gray-400">Things to Know</p>
             <ul className="flex flex-col gap-2">
               {active.considerations.map((c) => (
                 <li key={c.text} className="flex items-start gap-2">
                   <div className="w-4 h-4 flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <i className={`${c.icon} text-[11px] ${c.color}`}></i>
+                    <i className={`${c.icon} text-14px ${c.color}`}></i>
                   </div>
-                  <span className="text-[11px] text-gray-600 leading-snug">{c.text}</span>
+                  <span className="text-14px text-gray-600 leading-snug">{c.text}</span>
                 </li>
               ))}
             </ul>
@@ -522,10 +522,10 @@ const EntityEducationPanel = ({ activeTab, onTabChange }: { activeTab: EduEntity
 
         {/* Common uses */}
         <div>
-          <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-2">Commonly Used By</p>
+          <p className="text-13px font-black uppercase tracking-widest text-gray-400 mb-2">Commonly Used By</p>
           <div className="flex flex-wrap gap-1.5">
             {active.commonUses.map((u) => (
-              <span key={u} className={`text-[11px] font-semibold px-3 py-1 rounded-full border ${active.color}`}>{u}</span>
+              <span key={u} className={`text-14px font-semibold px-3 py-1 rounded-full border ${active.color}`}>{u}</span>
             ))}
           </div>
         </div>
@@ -546,7 +546,7 @@ const ResultDeepDive = ({ entity }: { entity: EntityType }) => {
           <i className="ri-book-open-line text-[#00cfff] text-sm"></i>
         </div>
         <p className="text-xs font-black text-white tracking-wide uppercase">Deep Dive — How This Structure Works</p>
-        <span className="ml-auto text-[10px] text-white/40 font-semibold">Educational only</span>
+        <span className="ml-auto text-13px text-white/40 font-semibold">Educational only</span>
       </div>
       <div className="divide-y divide-gray-100 bg-white">
         {sections.map((s, i) => (
@@ -713,7 +713,7 @@ const EntityQuiz = ({ onSelectEntity }: EntityQuizProps) => {
                       <div className="w-4 h-4 flex items-center justify-center">
                         <i className="ri-book-2-line text-[#00cfff] text-xs"></i>
                       </div>
-                      <span className="text-[11px] font-black text-white tracking-widest uppercase">Structure Education</span>
+                      <span className="text-14px font-black text-white tracking-widest uppercase">Structure Education</span>
                     </div>
                     <div className="flex-1 border-t border-gray-100"></div>
                   </div>
@@ -731,7 +731,7 @@ const EntityQuiz = ({ onSelectEntity }: EntityQuizProps) => {
                       <div className="w-4 h-4 flex items-center justify-center">
                         <i className="ri-bar-chart-grouped-line text-[#00cfff] text-xs"></i>
                       </div>
-                      <span className="text-[11px] font-black text-white tracking-widest uppercase">Side-by-Side Comparison</span>
+                      <span className="text-14px font-black text-white tracking-widest uppercase">Side-by-Side Comparison</span>
                     </div>
                     <div className="flex-1 border-t border-gray-100"></div>
                   </div>

@@ -181,7 +181,7 @@ const EvictionPricingSection = () => {
                 <div className="w-20 h-20 flex items-center justify-center rounded-full border-4 border-emerald-500 bg-white">
                   <div className="flex flex-col items-center">
                     <i className="ri-medal-line text-emerald-500 text-2xl"></i>
-                    <span className="text-[9px] font-black text-emerald-600 leading-tight text-center">100%<br/>SATISFIED</span>
+                    <span className="text-12px font-black text-emerald-600 leading-tight text-center">100%<br/>SATISFIED</span>
                   </div>
                 </div>
               </div>

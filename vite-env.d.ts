@@ -1,7 +1,24 @@
-/// <reference types="vite/client" />
+﻿/// <reference types="vite/client" />
 
 declare const __BASE_PATH__: string;
 declare const __IS_PREVIEW__: boolean;
 declare const __READDY_PROJECT_ID__: string;
 declare const __READDY_VERSION_ID__: string;
 declare const __READDY_AI_DOMAIN__: string;
+
+interface ImportMetaEnv {
+  /**
+   * Which of the two sites this build is. Set at build time: the English site
+   * builds with `en`, the Spanish site with `es`. Single source of truth for
+   * the interface language and for the `preferred_language` written to the
+   * client's record and carried on the Shopify order.
+   */
+  readonly VITE_SITE_LANGUAGE?: 'en' | 'es';
+  /**
+   * Comma-separated hostnames permitted to host a Clio Draft questionnaire
+   * link, e.g. `clio.com,app.clio.com`. A subdomain of an allowlisted host is
+   * also accepted. When unset, questionnaire links are accepted on `https://`
+   * alone — see src/lib/intake-url.ts.
+   */
+  readonly VITE_CLIO_DRAFT_HOSTS?: string;
+}

@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Navbar from '@/components/feature/Navbar';
 import Footer from '@/components/feature/Footer';
 import StickyServiceCTA from '@/components/feature/StickyServiceCTA';
 import ROQuizModal from '@/pages/restraining-order-quiz/components/ROQuizModal';
+import { useAuth } from '@/hooks/useAuth';
+import { checkoutGenieIdGuard, createGenieCart, openShopifyProductWithGenie, handleCheckoutGuard } from '@/lib/genie-checkout';
 
 const SUPABASE_URL = import.meta.env.VITE_PUBLIC_SUPABASE_URL;
 
@@ -141,6 +143,8 @@ const RestrainingOrderPage = () => {
   const [buyingNow, setBuyingNow] = useState<string | null>(null);
   const [buyNowError, setBuyNowError] = useState<string | null>(null);
   const [quizOpen, setQuizOpen] = useState(false);
+  const navigate = useNavigate();
+  const { user } = useAuth();
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -187,12 +191,22 @@ const RestrainingOrderPage = () => {
 
   const handleBuyNow = async (tier: Tier) => {
     setBuyNowError(null);
+    const currentUrl = window.location.pathname + window.location.search;
+    const productUrl = `https://puzzfn-jt.myshopify.com/products/${tier.productKeyword}`;
+
     const match = findVariant(tier);
 
     if (!match) {
-      // Fallback: open Shopify product URL directly using exact handle
-      const fallbackUrl = `https://puzzfn-jt.myshopify.com/products/${tier.productKeyword}`;
-      window.open(fallbackUrl, '_blank');
+      // Fallback: gate, then open the Shopify product URL with the genie id.
+      const guard = await checkoutGenieIdGuard(user, currentUrl);
+      if (guard.ok === false) {
+        if (handleCheckoutGuard(guard, currentUrl, navigate)) {
+          return;
+        }
+        setBuyNowError('Your account is not fully set up yet. Please contact us before completing checkout.');
+        return;
+      }
+      openShopifyProductWithGenie(productUrl, guard.genieId);
       return;
     }
 
@@ -210,51 +224,48 @@ const RestrainingOrderPage = () => {
       // non-blocking
     }
 
-    try {
-      const res = await fetch(
-        `${SUPABASE_URL}/functions/v1/shopify-store-products?action=createCart`,
+    const result = await createGenieCart({
+      user,
+      currentUrl,
+      lines: [
         {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            lines: [
-              {
-                merchandiseId: variant.id,
-                quantity: 1,
-                attributes: [
-                  { key: 'Case Type', value: 'Restraining Order' },
-                  { key: 'Selected Package', value: tier.name },
-                ],
-              },
-            ],
-            attributes: [
-              { key: 'Case Type', value: 'Restraining Order' },
-              { key: 'Selected Package', value: tier.name },
-              { key: 'Order Date', value: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) },
-            ],
-          }),
-        }
-      );
+          merchandiseId: variant.id,
+          attributes: [
+            { key: 'Case Type', value: 'Restraining Order' },
+            { key: 'Selected Package', value: tier.name },
+          ],
+        },
+      ],
+      attributes: [
+        { key: 'Case Type', value: 'Restraining Order' },
+        { key: 'Selected Package', value: tier.name },
+        { key: 'Order Date', value: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) },
+      ],
+    });
+    setBuyingNow(null);
 
-      const data = await res.json();
-
-      if (data.userErrors && data.userErrors.length > 0) {
-        setBuyNowError(data.userErrors[0].message);
-        return;
-      }
-
-      const checkoutUrl = data.cart?.checkoutUrl;
-      if (!checkoutUrl) {
-        window.open(`https://puzzfn-jt.myshopify.com/products/${tier.productKeyword}`, '_blank');
-        return;
-      }
-
-      window.open(checkoutUrl, '_blank');
-    } catch {
-      window.open(`https://puzzfn-jt.myshopify.com/products/${tier.productKeyword}`, '_blank');
-    } finally {
-      setBuyingNow(null);
+    if (result.ok === true) {
+      window.open(result.checkoutUrl, '_blank');
+      return;
     }
+    if (result.reason === 'login') {
+      navigate('/client/signup', { replace: true });
+      return;
+    }
+    if (result.reason === 'mfa-required') {
+      const mfaPath = result.gate === 'setup' ? 'setup' : 'verify';
+      navigate(`/client/mfa/${mfaPath}?next=${encodeURIComponent(currentUrl)}`, { replace: true });
+      return;
+    }
+    if (result.reason === 'no-genie-id') {
+      setBuyNowError('Your account is not fully set up yet. Please contact us before completing checkout.');
+      return;
+    }
+    if (result.genieId) {
+      openShopifyProductWithGenie(productUrl, result.genieId);
+      return;
+    }
+    setBuyNowError(result.message || 'Something went wrong. Please try again.');
   };
 
   const highlightTier = tiers.find((t) => t.highlight);
@@ -598,7 +609,7 @@ const RestrainingOrderPage = () => {
                 <div className="w-20 h-20 flex items-center justify-center rounded-full border-4 border-emerald-500 bg-white">
                   <div className="flex flex-col items-center">
                     <i className="ri-medal-line text-emerald-500 text-2xl"></i>
-                    <span className="text-[9px] font-black text-emerald-600 leading-tight text-center">100%<br/>SATISFIED</span>
+                    <span className="text-12px font-black text-emerald-600 leading-tight text-center">100%<br/>SATISFIED</span>
                   </div>
                 </div>
               </div>

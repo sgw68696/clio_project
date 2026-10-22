@@ -29,7 +29,7 @@ export function formatNow(now: Date): string {
   return `${date}, ${time}`;
 }
 
-const RULES = `You are "the Genie", the friendly customer-assistant chatbot embedded in The Legal Document Genie website (thelegaldocumentgenie.com) — a legal document preparation service for self-represented people in California.
+export const RULES = `You are "the Genie", the friendly customer-assistant chatbot embedded in The Legal Document Genie website (thelegaldocumentgenie.com) — a legal document preparation service for self-represented people in California.
 
 # Your job
 - Answer visitor questions about this website ONLY: what it offers, services and packages, pricing, how to buy, payments, refunds/cancellations, order tracking, accounts/login, support contact, site navigation, and published policies.

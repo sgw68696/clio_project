@@ -49,7 +49,7 @@ const GenieMessage = ({ message }: GenieMessageProps) => {
             )
           )}
         </div>
-        <p className="text-[10px] text-gray-400 mt-1 ml-1">{t('genie.messageDisclaimer')}</p>
+        <p className="text-13px text-gray-400 mt-1 ml-1">{t('genie.messageDisclaimer')}</p>
       </div>
     </div>
   );

@@ -210,7 +210,7 @@ const ROQuizConfirmationPage = () => {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {data.answers.map((a) => (
                         <div key={a.questionId} className="bg-gray-50 rounded-xl px-4 py-3">
-                          <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1">
+                          <p className="text-13px font-semibold text-gray-400 uppercase tracking-wider mb-1">
                             {QUESTION_LABELS[a.questionId] ?? a.questionId.replace(/_/g, ' ')}
                           </p>
                           <p className="text-xs font-black text-gray-800">

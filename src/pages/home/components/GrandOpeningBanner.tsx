@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 
 const FORM_URL = 'https://readdy.ai/api/form/d7iu0qbd9be211et1b80';
-const LAUNCH_DATE = new Date('2026-08-15T00:00:00');
+const LAUNCH_DATE = new Date('2026-09-15T00:00:00');
 
 interface TimeLeft {
   days: number;
@@ -31,7 +31,7 @@ const CountdownUnit = ({ value, label }: { value: number; label: string }) => (
     >
       {pad(value)}
     </div>
-    <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-widest mt-1" style={{ color: '#00cfff' }}>
+    <span className="text-12px sm:text-13px font-bold uppercase tracking-widest mt-1" style={{ color: '#00cfff' }}>
       {label}
     </span>
   </div>
@@ -96,12 +96,12 @@ const GrandOpeningBanner = () => {
         {/* Left: Badge + headline */}
         <div className="flex flex-col items-center lg:items-start gap-2 text-center lg:text-left">
           <span
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest"
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-13px font-black uppercase tracking-widest"
             style={{ background: '#00cfff', color: '#111' }}
           >
-            <i className="ri-star-fill text-[9px]"></i>
+            <i className="ri-star-fill text-12px"></i>
             Grand Opening
-            <i className="ri-star-fill text-[9px]"></i>
+            <i className="ri-star-fill text-12px"></i>
           </span>
           <p
             className="text-white text-base sm:text-xl lg:text-2xl font-black leading-tight max-w-xs lg:max-w-sm"
@@ -110,7 +110,7 @@ const GrandOpeningBanner = () => {
             Something big is coming — stay tuned!
           </p>
           <p className="text-gray-400 text-xs sm:text-sm font-medium">
-            Launching August 15, 2026 &mdash; be the first to know.
+            Launching September 15, 2026 &mdash; be the first to know.
           </p>
         </div>
 
@@ -164,7 +164,7 @@ const GrandOpeningBanner = () => {
           )}
           {error && <p className="text-red-400 text-xs font-medium">{error}</p>}
           {!submitted && (
-            <p className="text-gray-500 text-[11px]">No spam, ever. Unsubscribe anytime.</p>
+            <p className="text-gray-500 text-14px">No spam, ever. Unsubscribe anytime.</p>
           )}
         </div>
 
