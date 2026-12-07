@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
-import { getMFAGateState, type MFAGateState } from './auth';
+import { getMFAGateState, isMFAEnabled, type MFAGateState } from './auth';
 
 interface AALUGuardProps {
   loginPath: string;
@@ -17,6 +17,7 @@ interface AALUGuardProps {
  * - session at aal1 with no verified factor → MFA setup (TOTP is mandatory)
  * - session at aal2 (or no factors required yet) → render protected content
  * Admin routes additionally require app_metadata.role === 'admin' | 'staff'.
+ * When VITE_MFA_ENABLED=false, the MFA gate is skipped (auth/role still enforced).
  */
 const AALUGuard = ({
   loginPath,
@@ -28,6 +29,10 @@ const AALUGuard = ({
   const [gate, setGate] = useState<MFAGateState | null>(null);
 
   useEffect(() => {
+    if (!isMFAEnabled()) {
+      setGate('ok');
+      return;
+    }
     let active = true;
     getMFAGateState().then((state) => {
       if (active) setGate(state);

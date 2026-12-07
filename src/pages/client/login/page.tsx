@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Navigate, useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { Mail, Lock, ArrowLeft, Shield, Eye, EyeOff, CheckCircle2, Star, TimerReset } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
-import { getMFAGateState } from '@/lib/auth';
+import { getMFAGateState, isMFAEnabled } from '@/lib/auth';
 import { isAdminUser } from '@/pages/admin/lib/admin-user';
 import { postAuthTarget } from '@/lib/genie-checkout';
 
@@ -26,6 +26,10 @@ const ClientLogin = () => {
     if (authLoading) return;
     if (!user) {
       setRedirectTarget(null);
+      return;
+    }
+    if (!isMFAEnabled()) {
+      setRedirectTarget(isAdmin ? '/admin/dashboard' : postAuthTarget());
       return;
     }
     let active = true;
@@ -127,10 +131,12 @@ const ClientLogin = () => {
                 <CheckCircle2 className="w-4 h-4 text-gray-900 shrink-0 mt-0.5" />
                 Track case status and documents in real time
               </li>
-              <li className="flex items-start gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-gray-900 shrink-0 mt-0.5" />
-                Secured with two-factor authentication
-              </li>
+              {isMFAEnabled() && (
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-gray-900 shrink-0 mt-0.5" />
+                  Secured with two-factor authentication
+                </li>
+              )}
             </ul>
 
             <div className="mt-3 rounded-2xl border border-white/30 bg-white/15 p-4">
@@ -258,12 +264,14 @@ const ClientLogin = () => {
             Create an account
           </Link>
 
-          <div className="mt-6 pt-6 border-t border-black/15">
-            <div className="flex items-center justify-center gap-2 text-gray-700">
-              <Shield className="w-3.5 h-3.5" />
-              <span className="text-14px font-semibold">Protected by Multi-Factor Authentication</span>
+          {isMFAEnabled() && (
+            <div className="mt-6 pt-6 border-t border-black/15">
+              <div className="flex items-center justify-center gap-2 text-gray-700">
+                <Shield className="w-3.5 h-3.5" />
+                <span className="text-14px font-semibold">Protected by Multi-Factor Authentication</span>
+              </div>
             </div>
-          </div>
+          )}
         </main>
       </div>
     </div>

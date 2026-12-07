@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Shield, ArrowLeft, Check, Copy, Smartphone } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useAuth } from '@/hooks/useAuth';
+import { isMFAEnabled } from '@/lib/auth';
 
 function fallbackNext(): string {
   return window.location.pathname.startsWith('/admin')
@@ -19,7 +20,7 @@ function safeNext(raw: string | null): string {
 
 const MFASetup = () => {
   const navigate = useNavigate();
-  const { user, enrollTOTP, verifyTOTP, loading: authLoading } = useAuth();
+  const { user, enrollTOTP, verifyTOTP, signOut, loading: authLoading } = useAuth();
   const [step, setStep] = useState<'intro' | 'qr' | 'verify' | 'done'>('intro');
   const [qrUri, setQrUri] = useState('');
   const [secret, setSecret] = useState('');
@@ -35,10 +36,14 @@ const MFASetup = () => {
   const LOGIN_PATH = isAdminFlow ? '/admin/login' : '/client/login';
 
   useEffect(() => {
+    if (!isMFAEnabled()) {
+      navigate(next, { replace: true });
+      return;
+    }
     if (!authLoading && !user) {
       navigate(LOGIN_PATH, { replace: true });
     }
-  }, [user, authLoading, navigate, LOGIN_PATH]);
+  }, [user, authLoading, navigate, LOGIN_PATH, next]);
 
   const handleEnroll = async () => {
     setLoading(true);
@@ -123,18 +128,18 @@ const MFASetup = () => {
       <div className="absolute bottom-0 left-0 w-64 h-64 rounded-full bg-[#00cfff]/5 translate-y-1/2 -translate-x-1/4 pointer-events-none"></div>
 
       <div className="w-full max-w-md relative">
-        {step !== 'intro' && (
-          <button
-            onClick={() => {
-              if (step === 'qr') setStep('intro');
-              else if (step === 'verify') setStep('qr');
-            }}
-            className="flex items-center gap-2 text-gray-400 hover:text-white text-sm font-semibold cursor-pointer transition-colors mb-8"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back
-          </button>
-        )}
+        <button
+          onClick={async () => {
+            if (step === 'qr') { setStep('intro'); return; }
+            if (step === 'verify') { setStep('qr'); return; }
+            await signOut();
+            navigate(LOGIN_PATH, { replace: true });
+          }}
+          className="flex items-center gap-2 text-gray-400 hover:text-white text-sm font-semibold cursor-pointer transition-colors mb-8"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          {step === 'intro' ? 'Back to login' : 'Back'}
+        </button>
 
         <div className="bg-white rounded-2xl shadow-2xl p-8">
           {/* Step: Intro */}

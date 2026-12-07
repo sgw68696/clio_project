@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Shield, ArrowLeft, Key, AlertTriangle, Mail } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import { isMFAEnabled } from '@/lib/auth';
 
 const MFARecovery = () => {
   const navigate = useNavigate();
@@ -14,6 +15,10 @@ const MFARecovery = () => {
   const VERIFY_PATH = isAdminFlow ? '/admin/mfa/verify' : '/client/mfa/verify';
 
   useEffect(() => {
+    if (!isMFAEnabled()) {
+      navigate(LOGIN_PATH, { replace: true });
+      return;
+    }
     if (!authLoading && !user) {
       navigate(LOGIN_PATH, { replace: true });
     }

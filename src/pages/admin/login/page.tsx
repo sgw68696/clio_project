@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { Mail, Lock, ArrowLeft, Shield, Eye, EyeOff, CheckCircle2, TimerReset } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
-import { getMFAGateState } from '@/lib/auth';
+import { getMFAGateState, isMFAEnabled } from '@/lib/auth';
 import { isAdminUser } from '../lib/admin-user';
 
 const GENIE_IMG = `${import.meta.env.BASE_URL}genie.webp`;
@@ -27,6 +27,10 @@ const AdminLogin = () => {
       return;
     }
     if (!isAdminUser(user)) return;
+    if (!isMFAEnabled()) {
+      setRedirectTarget('/admin/dashboard');
+      return;
+    }
     let active = true;
     getMFAGateState().then((gate) => {
       if (!active) return;
@@ -122,10 +126,12 @@ const AdminLogin = () => {
                 <CheckCircle2 className="w-4 h-4 text-gray-900 shrink-0 mt-0.5" />
                 Monitor conversations and escalations
               </li>
-              <li className="flex items-start gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-gray-900 shrink-0 mt-0.5" />
-                Secured with two-factor authentication
-              </li>
+              {isMFAEnabled() && (
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-gray-900 shrink-0 mt-0.5" />
+                  Secured with two-factor authentication
+                </li>
+              )}
             </ul>
           </div>
         </aside>
@@ -220,12 +226,14 @@ const AdminLogin = () => {
             </button>
           </form>
 
-          <div className="mt-6 pt-6 border-t border-black/15">
-            <div className="flex items-center justify-center gap-2 text-gray-700">
-              <Shield className="w-3.5 h-3.5" />
-              <span className="text-14px font-semibold">Protected by Multi-Factor Authentication</span>
+          {isMFAEnabled() && (
+            <div className="mt-6 pt-6 border-t border-black/15">
+              <div className="flex items-center justify-center gap-2 text-gray-700">
+                <Shield className="w-3.5 h-3.5" />
+                <span className="text-14px font-semibold">Protected by Multi-Factor Authentication</span>
+              </div>
             </div>
-          </div>
+          )}
         </main>
       </div>
     </div>
