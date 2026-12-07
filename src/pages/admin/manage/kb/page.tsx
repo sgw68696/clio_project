@@ -8,7 +8,7 @@ const TOPICS = [
   { name: 'faq', desc: '16 Q&As across 5 categories', tokens: '~700' },
   { name: 'purchase_flow', desc: 'Buying journey and post-checkout', tokens: '~300' },
   { name: 'payments', desc: 'Payment methods, tracking, refunds', tokens: '~250' },
-  { name: 'accounts', desc: 'Accounts, login, Clio portal', tokens: '~120' },
+    { name: 'accounts', desc: 'Accounts, login, client portal', tokens: '~120' },
   { name: 'support', desc: 'Contact info, hours, escalation rules', tokens: '~150' },
   { name: 'policies', desc: 'Published policy summaries', tokens: '~300' },
   { name: 'navigation', desc: 'Question-type to page mapping', tokens: '~150' },
@@ -35,7 +35,7 @@ const AdminKB = () => {
               <p className="text-sm font-black text-gray-900 font-mono">{t.name}</p>
             </div>
             <p className="text-xs text-gray-500 leading-relaxed">{t.desc}</p>
-            <p className="text-[11px] text-gray-400 font-bold mt-auto pt-2">≈ {t.tokens} tokens</p>
+            <p className="text-14px text-gray-400 font-bold mt-auto pt-2">≈ {t.tokens} tokens</p>
           </div>
         ))}
       </div>

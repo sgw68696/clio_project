@@ -4,11 +4,12 @@ import {
   useEffect,
   useState,
   useCallback,
+  useRef,
   type ReactNode,
 } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
+import { supabase } from './supabase';
 import {
-  supabase,
   signInWithEmail as _signInWithEmail,
   signUpWithEmail as _signUpWithEmail,
   signOut as _signOut,
@@ -20,8 +21,18 @@ import {
   unenrollMFA as _unenrollMFA,
   getAALLevel as _getAALLevel,
   type MFAFactor,
-} from './supabase';
+} from './auth';
 import * as authHelpers from './auth';
+import {
+  clearPendingCheckout,
+  clearPersistedCart,
+} from './genie-checkout';
+import {
+  recordSessionStart,
+  getSessionAgeStatus,
+  clearSessionStart,
+  SESSION_CHECK_INTERVAL_MS,
+} from './session-timeout';
 
 interface AuthContextType {
   session: Session | null;
@@ -45,6 +56,15 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+function getAALFromToken(accessToken: string): string {
+  try {
+    const payload = JSON.parse(atob(accessToken.split('.')[1]));
+    return (payload.aal as string) || 'aal1';
+  } catch {
+    return 'aal1';
+  }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [user, setUser] = useState<User | null>(null);
@@ -52,6 +72,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [mfaVerified, setMfaVerified] = useState(false);
   const [aalLevel, setAalLevel] = useState<string>('aal1');
   const [mfaFactors, setMfaFactors] = useState<MFAFactor[]>([]);
+  const userIdRef = useRef<string | null>(null);
+  const expiryInProgressRef = useRef(false);
 
   const checkMFAStatus = useCallback(async (currentSession: Session | null) => {
     if (!currentSession) {
@@ -60,7 +82,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    const aal = currentSession.app_metadata?.aal || 'aal1';
+    const aal = getAALFromToken(currentSession.access_token);
     setAalLevel(aal);
     setMfaVerified(aal === 'aal2');
   }, []);
@@ -107,6 +129,82 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [checkMFAStatus]);
 
+  useEffect(() => {
+    if (!user) return;
+
+    userIdRef.current = user.id;
+
+    if (getSessionAgeStatus(user.id) === 'invalid') {
+      recordSessionStart(user.id, user.app_metadata?.role as string | undefined);
+    }
+
+    const forceExpiredLogout = async () => {
+      const currentUserId = userIdRef.current;
+      if (expiryInProgressRef.current) return;
+      if (!currentUserId) return;
+
+      const status = getSessionAgeStatus(currentUserId);
+      if (status === 'valid') return;
+
+      if (status === 'invalid') {
+        // Missing or untrustworthy local timestamp. The Supabase session is the
+        // authoritative proof of authentication, so restart the age clock
+        // instead of logging out — this avoids false logouts (cleared storage,
+        // a new tab) and cannot create a redirect loop.
+        recordSessionStart(
+          currentUserId,
+          user.app_metadata?.role as string | undefined
+        );
+        return;
+      }
+
+      // status === 'expired' → genuine maximum-session-age breach.
+      expiryInProgressRef.current = true;
+
+      const isAdmin =
+        user.app_metadata?.role === 'admin' ||
+        user.app_metadata?.role === 'staff';
+
+      await authHelpers.signOut();
+      clearSessionStart(currentUserId);
+      clearPendingCheckout();
+      clearPersistedCart();
+      userIdRef.current = null;
+      setSession(null);
+      setUser(null);
+      setMfaVerified(false);
+      setAalLevel('aal1');
+      setMfaFactors([]);
+
+      const base =
+        __BASE_PATH__ && __BASE_PATH__ !== '/' ? __BASE_PATH__ : '';
+      const loginPath = isAdmin ? `${base}/admin/login` : `${base}/client/login`;
+      window.location.assign(`${loginPath}?expired=1`);
+    };
+
+    void forceExpiredLogout();
+
+    const checkInterval = setInterval(() => {
+      void forceExpiredLogout();
+    }, SESSION_CHECK_INTERVAL_MS);
+
+    const handleVisibility = () => {
+      if (!document.hidden) void forceExpiredLogout();
+    };
+    const handleFocus = () => {
+      void forceExpiredLogout();
+    };
+
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('focus', handleFocus);
+
+    return () => {
+      clearInterval(checkInterval);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('focus', handleFocus);
+    };
+  }, [user]);
+
   const signIn = useCallback(
     async (email: string, password: string) => {
       const result = await authHelpers.signInWithEmail(email, password);
@@ -127,7 +225,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const signOut = useCallback(async () => {
+    if (userIdRef.current) {
+      clearSessionStart(userIdRef.current);
+      userIdRef.current = null;
+    }
     const result = await authHelpers.signOut();
+    clearPendingCheckout();
+    clearPersistedCart();
     setSession(null);
     setUser(null);
     setMfaVerified(false);

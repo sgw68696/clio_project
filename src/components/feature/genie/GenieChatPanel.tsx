@@ -76,7 +76,7 @@ const GenieChatPanel = ({ open, onClose }: GenieChatPanelProps) => {
           </div>
           <div>
             <h2 className="text-sm font-black text-gray-900 leading-tight">{t('genie.title')}</h2>
-            <p className="text-[11px] font-semibold text-gray-900/70 leading-tight">{t('genie.subtitle')}</p>
+            <p className="text-[14px] font-semibold text-gray-900/70 leading-tight">{t('genie.subtitle')}</p>
           </div>
         </div>
         <button
@@ -89,7 +89,7 @@ const GenieChatPanel = ({ open, onClose }: GenieChatPanelProps) => {
       </div>
 
       <div className="px-4 py-1.5 bg-gray-50 border-b border-gray-100 flex-shrink-0">
-        <p className="text-[10px] text-gray-500 text-center">
+        <p className="text-[12px] text-gray-500 text-center">
           {t('genie.disclaimerTop')}
         </p>
       </div>
@@ -101,7 +101,7 @@ const GenieChatPanel = ({ open, onClose }: GenieChatPanelProps) => {
               <div className="w-6 h-6 rounded-full bg-[#00cfff] flex items-center justify-center flex-shrink-0 mt-0.5">
                 <i className="ri-sparkling-2-line text-xs text-gray-900"></i>
               </div>
-              <div className="bg-white border border-gray-100 text-gray-900 text-sm leading-relaxed px-4 py-2.5 rounded-2xl rounded-bl-sm shadow-sm">
+              <div className="bg-white border border-gray-100 text-[14px] leading-5 text-gray-900 px-4 py-2.5 rounded-2xl rounded-bl-sm shadow-sm">
                 {t('genie.welcome')}
               </div>
             </div>
@@ -147,7 +147,7 @@ const GenieChatPanel = ({ open, onClose }: GenieChatPanelProps) => {
 
       <GenieInput onSend={handleSend} disabled={pending} />
 
-      <p className="px-4 py-2 border-t border-gray-100 bg-white text-[10px] text-gray-400 text-center flex-shrink-0">
+      <p className="px-4 py-2 border-t border-gray-100 bg-white text-[14px] leading-5 text-gray-400 text-center flex-shrink-0">
         {t('genie.footerNote')}
       </p>
     </div>

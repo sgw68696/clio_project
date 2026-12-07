@@ -1,3 +1,10 @@
 .env
 .env.*
 supabase/functions/.env
+/node_modules
+/doc
+/docs
+Intake_Form_Mapping
+supabase/functions/generate-document
+/Clandly+Deepgram
+Genie 2.0

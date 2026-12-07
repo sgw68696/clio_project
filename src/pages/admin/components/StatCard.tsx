@@ -10,11 +10,14 @@ interface StatCardProps {
 }
 
 const StatCard = ({ label, value, change, trend = 'neutral', icon: Icon, accent = 'bg-[#00cfff]' }: StatCardProps) => {
+  // Shared by the admin dashboard and the client dashboard. Density was reduced
+  // (p-5 -> p-4, gap-3 -> gap-2) because the client portal reads five of these
+  // in a row and the taller card pushed real content below the fold.
   return (
-    <div className="bg-white border border-gray-100 rounded-xl p-5 shadow-sm flex flex-col gap-3">
+    <div className="bg-white border border-gray-100 rounded-xl p-4 shadow-sm flex flex-col gap-2">
       <div className="flex items-center justify-between">
-        <span className={`w-10 h-10 flex items-center justify-center rounded-lg ${accent} text-black flex-shrink-0`}>
-          <Icon className="w-5 h-5" />
+        <span className={`w-8 h-8 flex items-center justify-center rounded-lg ${accent} text-black flex-shrink-0`}>
+          <Icon className="w-4 h-4" />
         </span>
         {change && (
           <span
@@ -27,8 +30,8 @@ const StatCard = ({ label, value, change, trend = 'neutral', icon: Icon, accent 
         )}
       </div>
       <div>
-        <p className="text-3xl font-black text-gray-900 leading-none">{value}</p>
-        <p className="text-xs font-bold uppercase tracking-wider text-gray-500 mt-1.5">{label}</p>
+        <p className="text-2xl font-black text-gray-900 leading-none">{value}</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-gray-500 mt-1">{label}</p>
       </div>
     </div>
   );

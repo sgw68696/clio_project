@@ -11,7 +11,7 @@ const services = [
     hook: 'Your marriage is over. Your paperwork shouldn\'t take months.',
     problem: 'Attorneys charge $3,000–$15,000 for the same forms we prepare. Most divorces are uncontested. You don\'t need a lawyer. You need the right documents — done right.',
     outcome: 'We prepare every divorce form, correctly, in 48 hours. Flat fee.',
-    priceFrom: 'From $1,299',
+    priceFrom: 'From $1,799',
     includes: [
       'Divorce Petition & Summons',
       'Marital Settlement Agreement',
@@ -361,7 +361,7 @@ const WhatWeDoPage = () => (
             ['Communication', 'Secure portal, direct messaging', 'Phone tag, billed per call'],
             ['Delivery', 'Secure portal download', 'Mailed or picked up, extra fees'],
             ['Ongoing Support', 'Always available in your portal', 'New retainer required'],
-            ['Total Cost', '$149 – $1,299 flat', '$3,000 – $15,000+'],
+            ['Total Cost', 'Phase 1 packages: $1,799–$3,997', '$3,000 – $15,000+'],
           ].map(([step, us, them], i) => (
             <>
               <div key={`step-${i}`} className={`p-5 border-b border-gray-100 text-sm font-bold text-gray-700 ${i % 2 === 0 ? 'bg-white' : 'bg-gray-50/50'}`}>{step}</div>

@@ -1,15 +1,21 @@
 import { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Navbar from '@/components/feature/Navbar';
 import Footer from '@/components/feature/Footer';
 import TalkToHuman from '@/pages/checkout/components/TalkToHuman';
 import CheckoutFaq from '@/pages/checkout/components/CheckoutFaq';
+import { useAuth } from '@/hooks/useAuth';
+import { checkoutGenieIdGuard, handleCheckoutGuard, shopifyAuthHeaders } from '@/lib/genie-checkout';
 
-const SHOPIFY_CART_URL = 'https://puzzfn-jt.myshopify.com/cart/52711107625279:1';
+const SUPABASE_URL = import.meta.env.VITE_PUBLIC_SUPABASE_URL as string;
+
+const SMALL_CLAIMS_VARIANT_ID = 'gid://shopify/ProductVariant/52711107625279';
 
 type SubmitState = 'idle' | 'submitting' | 'error';
 
 const SmallClaimsCheckoutPage = () => {
+  const navigate = useNavigate();
+  const { user } = useAuth();
   const [agreed, setAgreed] = useState(false);
   const [submitState, setSubmitState] = useState<SubmitState>('idle');
   const [errorMsg, setErrorMsg] = useState('');
@@ -21,12 +27,13 @@ const SmallClaimsCheckoutPage = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!agreed) return;
 
     const name = nameRef.current?.value?.trim() ?? '';
     const email = emailRef.current?.value?.trim() ?? '';
+    const phone = phoneRef.current?.value?.trim() ?? '';
 
     if (!name || !email) {
       setErrorMsg('Please fill in your name and email.');
@@ -36,8 +43,60 @@ const SmallClaimsCheckoutPage = () => {
     setSubmitState('submitting');
     setErrorMsg('');
 
-    // Redirect directly to Shopify cart URL
-    window.location.href = SHOPIFY_CART_URL;
+    try {
+      // Path 2 gate: the purchase must be tied to a Genie account at aal2 so
+      // the order carries a unique genie_id. Anonymous buyers go to signup/log
+      // in first and aal1 buyers go through the MFA gate; then they are
+      // returned here afterwards.
+      const currentUrl = window.location.pathname + window.location.search;
+      const guard = await checkoutGenieIdGuard(user, currentUrl);
+      if (guard.ok === false) {
+        if (handleCheckoutGuard(guard, currentUrl, navigate)) {
+          return;
+        }
+        setSubmitState('idle');
+        setErrorMsg(
+          'Your account is not fully set up yet. Please contact us before completing checkout.'
+        );
+        return;
+      }
+
+      const attributes = [
+        { key: 'genie_id', value: guard.genieId },
+        { key: 'Customer Name', value: name },
+        { key: 'Email', value: email },
+      ];
+      if (phone) attributes.push({ key: 'Phone', value: phone });
+
+      const res = await fetch(
+        `${SUPABASE_URL}/functions/v1/shopify-store-products?action=createCart`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', ...await shopifyAuthHeaders() },
+          body: JSON.stringify({
+            lines: [
+              {
+                merchandiseId: SMALL_CLAIMS_VARIANT_ID,
+                quantity: 1,
+                attributes,
+              },
+            ],
+            attributes,
+          }),
+        }
+      );
+
+      const data = await res.json();
+      const checkoutUrl = data?.cart?.checkoutUrl;
+
+      if (!checkoutUrl) throw new Error('Could not create Shopify checkout. Please try again.');
+
+      window.location.href = checkoutUrl;
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Something went wrong. Please try again.';
+      setErrorMsg(msg);
+      setSubmitState('error');
+    }
   };
 
   return (
@@ -84,7 +143,7 @@ const SmallClaimsCheckoutPage = () => {
                 <div className="bg-gray-900 rounded-xl px-5 py-4 flex items-center justify-between gap-4">
                   <div>
                     <p className="text-xs font-black text-[#00cfff] uppercase tracking-widest mb-0.5">Selected Service</p>
-                    <p className="text-base font-black text-white">Done-For-You Case</p>
+                    <p className="text-base font-black text-white">Small Claims — Genie Take This Off My Hands</p>
                     <p className="text-xs text-white/50 mt-0.5">Complete document preparation &amp; filing</p>
                   </div>
                   <div className="text-right flex-shrink-0">
@@ -265,7 +324,7 @@ const SmallClaimsCheckoutPage = () => {
                 {/* Header */}
                 <div className="bg-gray-900 px-6 py-5">
                   <p className="text-xs font-semibold tracking-widest text-[#00cfff] uppercase mb-1">Order Summary</p>
-                  <h3 className="text-xl font-black text-white">Done-For-You Case</h3>
+                  <h3 className="text-xl font-black text-white">Small Claims — Genie Take This Off My Hands</h3>
                   <p className="text-sm text-white/60 mt-0.5">Complete document preparation &amp; filing</p>
                 </div>
 

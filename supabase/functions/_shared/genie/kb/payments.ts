@@ -10,14 +10,14 @@ export const PAYMENTS = {
   methods:
     "Major credit/debit cards via Shopify. Buy Now Pay Later may be available at checkout: Klarna, Shop Pay Installments, and Affirm.",
   security:
-    "Checkout is encrypted end-to-end. Case information is entered by you into the secure Clio client portal and is not stored on our own servers.",
+    "Checkout is encrypted end-to-end. Case information is entered by you into the secure client portal and is not stored on our own servers.",
 } as const;
 
 export const ORDER_TRACKING = {
   afterOrder:
     "You receive a confirmation email immediately after checkout. Within 1 business day your dedicated case coordinator contacts you with your intake form.",
   progressUpdates: "Your coordinator keeps you updated on progress along the way.",
-  portal: "Clients work through the secure Clio client portal (clients.clio.com/login) for intake, agreements, and document delivery.",
+  portal: "Clients work through the secure Genie client portal (thelegaldocumentgenie.com/client/login) for intake, agreements, and document delivery.",
 } as const;
 
 export const CANCELLATION = {

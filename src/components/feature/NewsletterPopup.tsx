@@ -112,12 +112,12 @@ const NewsletterPopup = () => {
           <>
             <div className="text-center mb-6">
               <span
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest mb-4"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-13px font-black uppercase tracking-widest mb-4"
                 style={{ background: '#00cfff', color: '#111' }}
               >
-                <i className="ri-star-fill text-[9px]"></i>
+                <i className="ri-star-fill text-12px"></i>
                 Grand Opening
-                <i className="ri-star-fill text-[9px]"></i>
+                <i className="ri-star-fill text-12px"></i>
               </span>
               <h2
                 className="text-white text-2xl sm:text-3xl font-black leading-tight mb-2"
@@ -139,7 +139,7 @@ const NewsletterPopup = () => {
                 >
                   45
                 </span>
-                <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: '#00cfff' }}>
+                <span className="text-13px font-bold uppercase tracking-wider" style={{ color: '#00cfff' }}>
                   Days
                 </span>
               </div>
@@ -183,7 +183,7 @@ const NewsletterPopup = () => {
               {error && <p className="text-red-400 text-xs text-center font-medium">{error}</p>}
             </form>
 
-            <p className="text-gray-500 text-[11px] text-center mt-4">
+            <p className="text-gray-500 text-14px text-center mt-4">
               No spam, ever. Unsubscribe anytime.
             </p>
           </>

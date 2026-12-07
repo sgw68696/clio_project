@@ -43,7 +43,7 @@ const GenieInput = ({ onSend, disabled = false }: GenieInputProps) => {
           placeholder={t('genie.placeholder')}
           maxLength={MAX_INPUT_LENGTH}
           aria-label={t('genie.messageAria')}
-          className="flex-1 resize-none overflow-hidden border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#00cfff] transition-colors"
+          className="flex-1 resize-none overflow-hidden border border-gray-200 rounded-xl px-3.5 py-2.5 text-[14px] leading-5 text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#00cfff] transition-colors"
         />
         <button
           onClick={handleSubmit}
@@ -55,7 +55,7 @@ const GenieInput = ({ onSend, disabled = false }: GenieInputProps) => {
         </button>
       </div>
       {value.length >= MAX_INPUT_LENGTH - 200 && (
-        <p className="text-[10px] text-gray-400 text-right mt-1">
+        <p className="text-13px text-gray-400 text-right mt-1">
           {value.length}/{MAX_INPUT_LENGTH}
         </p>
       )}

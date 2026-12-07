@@ -5,10 +5,11 @@ import ProgressBar from './components/ProgressBar';
 import IntroScreen from './components/IntroScreen';
 import QuestionStep from './components/QuestionStep';
 import ResultDocuments from './components/ResultDocuments';
+import ResultPricing from './components/ResultPricing';
 import ShopifyProductGrid from './components/ShopifyProductGrid';
 import MediationSuggestion from './components/MediationSuggestion';
 import SituationSummary from './components/SituationSummary';
-import { QUESTIONS, ALL_DOCUMENTS } from './data';
+import { QUESTIONS, ALL_DOCUMENTS, PRICING_PLANS } from './data';
 import type { DocumentItem, QuizAnswer } from './types';
 
 type Stage = 'intro' | 'questions' | 'result';
@@ -125,7 +126,11 @@ const DivorceAssistantPage = () => {
           </p>
         </div>
 
-        <div className="max-w-2xl mx-auto px-6 py-10 md:py-16">
+        <div
+          className={`max-w-2xl mx-auto px-6 pt-10 md:pt-16 ${
+            stage === 'result' ? '' : 'pb-10 md:pb-16'
+          }`}
+        >
 
           {/* Progress bar — shown during questions */}
           {stage === 'questions' && (
@@ -227,7 +232,18 @@ const DivorceAssistantPage = () => {
 
               {/* Mediation suggestion — shown only for cooperative/low-conflict answers */}
               <MediationSuggestion visible={isMediationCandidate(answers)} />
+            </div>
+          )}
+        </div>
 
+        {stage === 'result' && (
+          <>
+            {/* Main service packages — wider container so the 3 cards aren't congested */}
+            <div className="max-w-5xl mx-auto px-6 animate-fadeIn">
+              <ResultPricing plans={PRICING_PLANS} answers={answers} documents={documents} />
+            </div>
+
+            <div className="max-w-5xl mx-auto px-6 pb-10 md:pb-16 animate-fadeIn">
               {/* Product Grid — Shopify-connected document packages */}
               <ShopifyProductGrid />
 
@@ -241,8 +257,8 @@ const DivorceAssistantPage = () => {
                 </p>
               </div>
             </div>
-          )}
-        </div>
+          </>
+        )}
       </main>
 
       <Footer />

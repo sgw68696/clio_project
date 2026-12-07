@@ -1,8 +1,6 @@
 /**
- * Services — packages, inclusions, and process steps extracted from
- * /services, /divorces, /evictions, /eviction-assistant, /mediations,
- * /small-claims, /business-formation, /restraining-order,
- * /other-legal-services and /what-we-do.
+ * Services currently available to public website visitors.
+ * Other services are under development and must not be presented as available.
  */
 
 export interface ServicePackage {
@@ -31,10 +29,10 @@ export const SERVICES: Service[] = [
     name: "Divorce",
     path: "/divorces",
     assistantPath: "/divorce-assistant",
-    priceFrom: "$1,299",
+    priceFrom: "$1,799",
     attorneyComparison: "Attorneys typically charge $3,000–$15,000+",
     summary:
-      "Flat-fee uncontested divorce document preparation. A short quiz at /divorce-assistant identifies your forms and recommends the right package.",
+      "Flat-fee uncontested divorce document preparation. Visitors choose a support package and the documents they want prepared.",
     whoItsFor: "Self-represented spouses filing for divorce in California.",
     documentsIncluded: [
       "Divorce Petition & Summons (FL-100, FL-110)",
@@ -43,9 +41,9 @@ export const SERVICES: Service[] = [
       "Financial Disclosure Forms (preliminary/final)",
     ],
     packages: [
-      { name: "Starter", price: "$1,299", includes: "Core divorce documents, no kids" },
-      { name: "Confident", price: "$1,799", includes: "Full support plus property division" },
-      { name: "VIP", price: "$2,499", includes: "White-glove support plus court filing" },
+      { name: "Genie, Let's Get Started", price: "$1,799", includes: "Document preparation with standard support" },
+      { name: "Genie Take This Off My Hands", price: "$2,600", includes: "Document preparation with personalized human support" },
+      { name: "Genie VIP", price: "$3,400", includes: "Document preparation with dedicated priority support" },
     ],
     howItWorks: [
       "Pick a plan on the checkout page",
@@ -55,129 +53,38 @@ export const SERVICES: Service[] = [
     ],
   },
   {
-    name: "Eviction",
-    path: "/evictions",
-    assistantPath: "/eviction-assistant",
-    priceFrom: "$399",
-    attorneyComparison: "Attorneys typically charge $2,000–$5,000",
+    name: "Child Custody",
+    path: "/child-custody",
+    priceFrom: "$1,799",
+    attorneyComparison: "",
     summary:
-      "Eviction (unlawful detainer) document packages for both landlords and tenants, including notices, complaints, and answers.",
-    whoItsFor:
-      "Landlords removing a non-paying or violating tenant, and tenants responding to an unlawful detainer.",
+      "Customer-directed California child custody and visitation document preparation with human quality review and filing assistance.",
+    whoItsFor: "Self-represented parents preparing California child custody documents.",
     documentsIncluded: [
-      "3-Day / 30-Day / 60-Day Notices",
-      "Unlawful Detainer Complaint",
-      "Summons & Civil Case Cover Sheet",
-      "Tenant Answer & Defense Documents",
+      "Custody and visitation request documents",
+      "Parenting schedule attachments",
+      "Support-related forms when included in the selected scope",
     ],
     packages: [
-      { name: "Landlord Standard", price: "$499", includes: "Core landlord eviction package (flat rate)" },
-      { name: "Landlord Plus", price: "$899", includes: "Expanded landlord support" },
-      { name: "Landlord Full Service", price: "$1,499", includes: "End-to-end landlord eviction support" },
-      { name: "The Response", price: "$399", includes: "Tenant: respond to an unlawful detainer" },
-      { name: "The Defense", price: "$699", includes: "Tenant: fight with confidence" },
-      { name: "The Full Shield", price: "$999", includes: "Tenant: maximum support" },
-    ],
-    bulkPricing: [
-      "3 cases — $2,400 ($800 per case)",
-      "5 cases — $3,750 ($750 per case)",
+      { name: "Genie, Let's Get Started", price: "$1,799", includes: "Document preparation with standard support" },
+      { name: "Genie Take This Off My Hands", price: "$2,600", includes: "Document preparation with personalized human support" },
+      { name: "Genie VIP", price: "$3,400", includes: "Document preparation with dedicated priority support" },
     ],
     howItWorks: [
-      "Choose landlord or tenant package",
-      "Complete purchase and intake",
-      "Notices and court documents are prepared within 48 hours of completed intake",
-      "Receive filing-ready paperwork with instructions",
-    ],
-  },
-  {
-    name: "Mediation",
-    path: "/mediations",
-    priceFrom: "$499",
-    attorneyComparison: "Attorneys typically charge $3,000–$10,000",
-    summary:
-      "Settlement and mediation agreement packages that help resolve disputes without going to court.",
-    whoItsFor: "Parties who have agreed (or nearly agreed) on terms and need enforceable written agreements.",
-    documentsIncluded: [
-      "Mediation Settlement Agreement",
-      "Confidentiality Agreement",
-      "Parenting Plans & Asset Division",
-      "Stipulated Judgment Preparation",
-    ],
-    packages: [
-      { name: "The Agreement", price: "$499", includes: "Core settlement documents" },
-      { name: "Guided Mediation", price: "$799", includes: "Full mediation package" },
-      { name: "Full Resolution Support", price: "$1,297", includes: "Everything plus court filing" },
-    ],
-    howItWorks: [
-      "Choose the package matching where you are in your negotiation",
-      "Pay flat fee and complete intake",
-      "Agreements drafted from the terms both parties accept",
-      "Stipulated judgment prep available when court sign-off is needed",
-    ],
-  },
-  {
-    name: "Small Claims",
-    path: "/small-claims",
-    priceFrom: "$199",
-    attorneyComparison: "Attorneys typically charge $1,500–$3,000",
-    summary:
-      "Small claims filing and collection packages for claims up to $12,500, from demand letter through judgment enforcement.",
-    whoItsFor: "Anyone suing (or owed money from) a small claims judgment in California.",
-    documentsIncluded: [
-      "Plaintiff's Claim (SC-100)",
-      "Proof of Service (POS-020)",
-      "Pre-filing Demand Letter",
-      "Judgment Enforcement Documents",
-    ],
-    packages: [
-      { name: "The Claim", price: "$199", includes: "SC-100 plus demand letter" },
-      { name: "The Full Case", price: "$349", includes: "Everything plus court filing" },
-      { name: "The Judgment", price: "$449", includes: "Full case plus enforcement documents" },
-    ],
-    upsell:
-      "After The Full Case, a 'Get Paid' collection add-on ($449) can be added during checkout.",
-    howItWorks: [
-      "Take the quick quiz on /small-claims if unsure which package fits",
-      "Checkout on /small-claims/checkout",
-      "Demand letter and claim prepared after intake",
-      "Optional collection add-on offered before confirmation",
-    ],
-  },
-  {
-    name: "Business Formation",
-    path: "/business-formation",
-    priceFrom: "$149",
-    attorneyComparison: "Attorneys typically charge $1,500–$3,000",
-    summary:
-      "LLC, S-Corp, C-Corp, and DBA formation document packages, guided by an entity-selection quiz.",
-    whoItsFor: "Entrepreneurs forming or formalizing a California business.",
-    documentsIncluded: [
-      "Articles of Organization (LLC-1)",
-      "Operating Agreement or Corporate Bylaws",
-      "IRS Form 2553 S-Corp Election",
-      "DBA / Fictitious Business Name statement",
-    ],
-    packages: [
-      { name: "Foundation", price: "$399", includes: "LLC formation" },
-      { name: "Full Build", price: "$649", includes: "LLC plus filing service" },
-      { name: "Empire", price: "$999", includes: "S-Corp plus full package" },
-    ],
-    howItWorks: [
-      "Take the entity quiz on /business-formation (LLC vs S-Corp vs DBA)",
-      "Pick the recommended package",
-      "Formation documents prepared after intake",
-      "Filed-ready documents delivered with instructions",
+      "Choose the documents you want prepared",
+      "Complete the client intake",
+      "Review your prepared documents before filing",
     ],
   },
   {
     name: "Restraining Order",
     path: "/restraining-order",
     assistantPath: "/restraining-order-quiz",
-    priceFrom: "$699",
+    priceFrom: "$1,997",
     attorneyComparison: "",
     summary:
-      "Domestic violence and civil harassment restraining order document packages at three urgency levels.",
-    whoItsFor: "People seeking protective orders in California courts.",
+      "Domestic violence restraining order document preparation with three levels of personalized support.",
+    whoItsFor: "People seeking a California domestic violence restraining order.",
     documentsIncluded: [
       "Requesting party declaration and request forms (DV-100 series / CH-100 series)",
       "Notice of court hearing preparation",
@@ -185,9 +92,9 @@ export const SERVICES: Service[] = [
       "Supporting attachments organized per court requirements",
     ],
     packages: [
-      { name: "Basic Protection", price: "$699", includes: "Standard-preparation protective order documents" },
-      { name: "Urgent Protection", price: "$1,299", includes: "Priority preparation for urgent hearings" },
-      { name: "Emergency Protection", price: "$1,999", includes: "Fastest turnaround for emergency situations" },
+      { name: "Genie, Let's Get Started", price: "$1,997", includes: "Document preparation with standard support" },
+      { name: "Genie Take This Off My Hands", price: "$2,997", includes: "Document preparation with personalized human support" },
+      { name: "Genie VIP", price: "$3,997", includes: "Document preparation with dedicated priority support" },
     ],
     howItWorks: [
       "Choose your level of protection (package)",
@@ -198,22 +105,51 @@ export const SERVICES: Service[] = [
   },
 ];
 
+/*
+FUTURE SERVICE REFERENCE — retained for possible reactivation; not included in
+the active SERVICES array or sent to the public chatbot:
+
+Eviction (/evictions): landlord and tenant unlawful-detainer document packages,
+including notices, complaints, summons, and tenant answers. Landlord tiers were
+Standard $499, Plus $899, Full Service $1,499; tenant tiers were Response $399,
+Defense $699, Full Shield $999. Bulk: 3 cases $2,400; 5 cases $3,750.
+Mediation (/mediations): settlement agreements, confidentiality agreements,
+parenting plans, asset division, and stipulated judgments. The Agreement $499;
+Guided Mediation $799; Full Resolution Support $1,297.
+Small Claims (/small-claims): demand letters, SC-100 claims, proof of service,
+and judgment enforcement. The Claim $199; The Full Case $349; The Judgment
+$449; optional Get Paid collection add-on $449.
+Business Formation (/business-formation): LLC, S-Corp, C-Corp, and DBA packages.
+Foundation $399; Full Build $649; Empire $999. Earlier marketing also
+referenced a $149 starting price.
+Earlier roadmap copy listed Name Changes and Power of Attorney for Q4 2026,
+Guardianship & Conservatorship and Living Trusts & Wills for Q1 2027, plus
+early-access pricing up to 20% off. Those dates and promotions are historical
+reference only and are not current availability or pricing commitments.
+
+These are archived reference details only. Do not quote them or imply that
+these services are currently available unless restored to SERVICES.
+*/
+
+export const CURRENT_SERVICE_SCOPE =
+  "Currently available services: uncontested divorce, child custody, and restraining order document preparation. All other services are under development and are not currently available to purchase.";
+
 export const OTHER_SERVICES = {
-  path: "/other-legal-services",
-  description:
-    "Beyond the core services, we prepare many other California legal documents on request: Name Changes, Power of Attorney, Living Trusts, Guardianship, Estate Planning. If it requires a form, we can usually prepare it.",
+  path: "/coming-soon",
+  description: CURRENT_SERVICE_SCOPE,
 } as const;
 
 export const COMING_SOON = {
   path: "/coming-soon",
   items: [
-    { name: "Name Changes", eta: "Q4 2026" },
-    { name: "Power of Attorney", eta: "Q4 2026" },
-    { name: "Guardianship & Conservatorship", eta: "Q1 2027" },
-    { name: "Living Trusts & Wills", eta: "Q1 2027" },
+    { name: "Eviction document preparation", eta: "Under development" },
+    { name: "Mediation document preparation", eta: "Under development" },
+    { name: "Small claims document preparation", eta: "Under development" },
+    { name: "Business formation document preparation", eta: "Under development" },
+    { name: "Other legal document services", eta: "Under development" },
   ],
   perks:
-    "Early-access list members get launch notifications, early pricing up to 20% off, and priority scheduling — no commitment.",
+    "Availability and pricing for these services have not been announced. Do not quote prices or offer checkout for services under development.",
 } as const;
 
 export function findService(name: string): Service | undefined {

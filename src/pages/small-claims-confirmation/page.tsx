@@ -72,7 +72,7 @@ const SmallClaimsConfirmationPage = () => {
               <i className="ri-file-text-line text-[#00cfff] text-lg"></i>
               <div className="text-left">
                 <p className="text-xs text-white/50 uppercase tracking-wider">Package Ordered</p>
-                <p className="text-white font-black text-sm">Done-For-You Case — $349</p>
+                <p className="text-white font-black text-sm">Small Claims — Genie Take This Off My Hands — $349</p>
               </div>
               <span className="ml-2 text-xs font-semibold px-2.5 py-1 rounded-full whitespace-nowrap bg-[#00cfff]/20 text-[#00cfff]">
                 Small Claims

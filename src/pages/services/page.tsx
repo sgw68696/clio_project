@@ -8,22 +8,22 @@ const services = [
     title: 'Divorces',
     slug: '/divorces',
     icon: 'ri-heart-line',
-    priceFrom: '$1,299',
+    priceFrom: '$1,799',
     hook: 'Your marriage is over. Your paperwork shouldn\'t take months.',
     problem: 'Attorneys charge $3,000–$15,000 for the same forms we prepare. Most divorces are uncontested. You don\'t need a lawyer. You need the right documents — done right.',
     outcome: 'We prepare every California divorce form, correctly, in 48 hours.',
-    stats: [{ num: '$1,299', label: 'Starting price' }, { num: '48hrs', label: 'Turnaround' }, { num: '$0', label: 'Hidden fees' }],
+    stats: [{ num: '$1,799', label: 'Starting price' }, { num: '48hrs', label: 'Turnaround' }, { num: '$0', label: 'Hidden fees' }],
     includes: [
       'Divorce Petition (FL-100) & Summons (FL-110)',
       'Marital Settlement Agreement (MSA)',
       'Financial Disclosure forms (FL-140, FL-142, FL-150)',
       'Parenting Plan & Custody Agreement',
-      'Court filing service (VIP tier)',
+      'Court filing service (Genie VIP tier)',
     ],
     tiers: [
-      { name: 'Starter', price: '$1,299', desc: 'Core divorce docs, no kids' },
-      { name: 'Confident', price: '$1,799', desc: 'Full support + property division' },
-      { name: 'VIP', price: '$2,499', desc: 'White-glove + court filing' },
+      { name: "Genie, Let's Get Started", price: '$1,799', desc: 'Core divorce docs, no kids' },
+      { name: 'Genie Take This Off My Hands', price: '$2,600', desc: 'Full support + property division' },
+      { name: 'Genie VIP', price: '$3,400', desc: 'White-glove + court filing' },
     ],
     color: 'bg-[#00cfff]',
     image: 'https://readdy.ai/api/search-image?query=clean%20minimal%20flat%20lay%20of%20California%20divorce%20legal%20documents%20FL-100%20petition%20form%20on%20a%20white%20marble%20desk%20with%20a%20pen%20and%20wedding%20ring%20beside%20it%2C%20stark%20white%20background%2C%20professional%20overhead%20photography%2C%20high%20contrast%2C%20editorial%20style&width=700&height=500&seq=services-divorce-hormozi-1&orientation=landscape',
@@ -45,9 +45,9 @@ const services = [
       'Writ of Possession & Sheriff coordination docs',
     ],
     tiers: [
-      { name: 'The Response', price: '$399', desc: 'Tenant: respond to UD' },
-      { name: 'The Defense', price: '$699', desc: 'Tenant: fight with confidence' },
-      { name: 'The Full Shield', price: '$999', desc: 'Tenant: maximum support' },
+      { name: "Eviction — Genie, Let's Get Started", price: '$399', desc: 'Tenant: respond to UD' },
+      { name: 'Eviction — Genie Take This Off My Hands', price: '$699', desc: 'Tenant: fight with confidence' },
+      { name: 'Eviction — Genie VIP', price: '$999', desc: 'Tenant: maximum support' },
     ],
     color: 'bg-black',
     image: 'https://readdy.ai/api/search-image?query=California%20eviction%20notice%20legal%20document%20UD-100%20unlawful%20detainer%20form%20on%20a%20clean%20white%20desk%20with%20a%20key%20and%20envelope%2C%20minimal%20stark%20white%20background%2C%20professional%20overhead%20flat%20lay%20photography%2C%20high%20contrast%20editorial%20style&width=700&height=500&seq=services-eviction-hormozi-1&orientation=landscape',
@@ -89,13 +89,13 @@ const services = [
       'Plaintiff\'s Claim & Order (SC-100)',
       'Proof of Service form (POS-020)',
       'Demand letter (pre-filing)',
-      'Court filing service (Full Case tier)',
-      'Judgment enforcement docs (Judgment tier)',
+      'Court filing service (Small Claims — Genie Take This Off My Hands)',
+      'Judgment enforcement docs (Small Claims — Genie VIP)',
     ],
     tiers: [
-      { name: 'The Claim', price: '$199', desc: 'SC-100 + demand letter' },
-      { name: 'The Full Case', price: '$349', desc: 'Everything + court filing' },
-      { name: 'The Judgment', price: '$449', desc: 'Full case + enforcement docs' },
+      { name: "Small Claims — Genie, Let's Get Started", price: '$199', desc: 'SC-100 + demand letter' },
+      { name: 'Small Claims — Genie Take This Off My Hands', price: '$349', desc: 'Everything + court filing' },
+      { name: 'Small Claims — Genie VIP', price: '$449', desc: 'Full case + enforcement docs' },
     ],
     color: 'bg-black',
     image: 'https://readdy.ai/api/search-image?query=California%20small%20claims%20court%20SC-100%20form%20with%20a%20dollar%20bill%20and%20gavel%20on%20a%20clean%20white%20marble%20desk%2C%20minimal%20stark%20white%20background%2C%20professional%20overhead%20flat%20lay%20photography%2C%20high%20contrast%20editorial%20style%2C%20bold%20and%20direct%20composition&width=700&height=500&seq=services-smallclaims-hormozi-1&orientation=landscape',
@@ -117,9 +117,9 @@ const services = [
       'State filing service (select tiers)',
     ],
     tiers: [
-      { name: 'Foundation', price: '$399', desc: 'LLC formation' },
-      { name: 'Full Build', price: '$649', desc: 'LLC + filing service' },
-      { name: 'Empire', price: '$999', desc: 'S-Corp + full package' },
+      { name: "Business Formation — Genie, Let's Get Started", price: '$399', desc: 'LLC formation' },
+      { name: 'Business Formation — Genie Take This Off My Hands', price: '$649', desc: 'LLC + filing service' },
+      { name: 'Business Formation — Genie VIP', price: '$999', desc: 'S-Corp + full package' },
     ],
     color: 'bg-[#00cfff]',
     image: 'https://readdy.ai/api/search-image?query=California%20LLC%20Articles%20of%20Organization%20LLC-1%20formation%20document%20on%20a%20clean%20white%20desk%20with%20a%20business%20stamp%20and%20pen%2C%20minimal%20stark%20white%20background%2C%20professional%20overhead%20flat%20lay%20photography%2C%20high%20contrast%20editorial%20style%2C%20entrepreneur%20business%20paperwork&width=700&height=500&seq=services-bizformation-hormozi-1&orientation=landscape',
@@ -169,7 +169,7 @@ const ServicesPage = () => {
               {[
                 { num: '5', label: 'Core Services' },
                 { num: '48hrs', label: 'Turnaround' },
-                { num: '$1,299', label: 'Divorce Starting Price' },
+                { num: '$1,799', label: 'Divorce Starting Price' },
                 { num: '100%', label: 'Flat Fee' },
               ].map((s) => (
                 <div key={s.label} className="flex flex-col gap-0.5">
@@ -283,10 +283,10 @@ const ServicesPage = () => {
                         key={tier.name}
                         className={`border-2 p-3 rounded-lg flex flex-col gap-1 ${ti === 1 ? 'border-black bg-black text-white' : 'border-gray-200 bg-white text-black'}`}
                       >
-                        {ti === 1 && <span className="text-[10px] font-black text-[#00cfff] uppercase tracking-widest">Most Popular</span>}
+                        {ti === 1 && <span className="text-13px font-black text-[#00cfff] uppercase tracking-widest">Most Popular</span>}
                         <span className="text-xs font-black">{tier.name}</span>
                         <span className={`text-lg font-black ${ti === 1 ? 'text-[#00cfff]' : 'text-black'}`}>{tier.price}</span>
-                        <span className={`text-[11px] leading-tight ${ti === 1 ? 'text-white/60' : 'text-gray-400'}`}>{tier.desc}</span>
+                        <span className={`text-14px leading-tight ${ti === 1 ? 'text-white/60' : 'text-gray-400'}`}>{tier.desc}</span>
                       </div>
                     ))}
                   </div>
@@ -436,7 +436,7 @@ const ServicesPage = () => {
 
             {/* Us column */}
             <div className="border-2 border-black rounded-2xl p-8 flex flex-col gap-5 relative overflow-hidden">
-              <div className="absolute top-4 right-4 bg-[#00cfff] text-black text-[10px] font-black px-2 py-1 rounded-full uppercase tracking-widest">Smart Choice</div>
+              <div className="absolute top-4 right-4 bg-[#00cfff] text-black text-13px font-black px-2 py-1 rounded-full uppercase tracking-widest">Smart Choice</div>
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 flex items-center justify-center bg-black rounded-full">
                   <i className="ri-magic-line text-[#00cfff] text-lg"></i>
@@ -448,7 +448,7 @@ const ServicesPage = () => {
               </div>
               <div className="flex flex-col gap-3">
                 {[
-                  { label: 'Divorce', price: 'From $1,299' },
+                  { label: 'Divorce', price: 'From $1,799' },
                   { label: 'Eviction', price: 'From $399' },
                   { label: 'Mediation', price: 'From $499' },
                   { label: 'Small Claims', price: 'From $199' },
@@ -507,14 +507,14 @@ const ServicesPage = () => {
           </div>
 
           {/* 3 Pricing Tiers */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start max-w-5xl mx-auto">
-            {/* Basic Case Prep */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
+            {/* Small Claims — Genie, Let's Get Started */}
             <div className="border-2 border-gray-200 rounded-2xl overflow-hidden flex flex-col">
               <div className="p-7 flex flex-col gap-2">
                 <div className="w-10 h-10 flex items-center justify-center bg-gray-100 rounded-full mb-1">
                   <i className="ri-file-list-line text-gray-600 text-lg"></i>
                 </div>
-                <div className="text-lg font-black text-black">Basic Case Prep</div>
+                <div className="text-lg font-black text-black">Small Claims — Genie, Let's Get Started</div>
                 <div className="text-4xl font-black text-black leading-none mt-1">$399</div>
                 <div className="text-xs text-gray-400 mt-1">One-time flat fee</div>
               </div>
@@ -545,7 +545,7 @@ const ServicesPage = () => {
               </div>
             </div>
 
-            {/* Guided Case Prep — Most Popular */}
+            {/* Small Claims — Genie Take This Off My Hands — Most Popular */}
             <div className="border-2 border-black rounded-2xl overflow-hidden flex flex-col lg:scale-105">
               <div className="bg-black text-center py-2.5">
                 <span className="text-xs font-black text-[#00cfff] uppercase tracking-widest">Most Popular</span>
@@ -554,13 +554,13 @@ const ServicesPage = () => {
                 <div className="w-10 h-10 flex items-center justify-center bg-black rounded-full mb-1">
                   <i className="ri-scales-line text-[#00cfff] text-lg"></i>
                 </div>
-                <div className="text-lg font-black text-black">Guided Case Prep</div>
+                <div className="text-lg font-black text-black">Small Claims — Genie Take This Off My Hands</div>
                 <div className="text-4xl font-black text-black leading-none mt-1">$699</div>
                 <div className="text-xs text-gray-400 mt-1">One-time flat fee</div>
               </div>
               <div className="h-px bg-gray-100 mx-7"></div>
               <div className="p-7 flex-1 flex flex-col gap-3">
-                <p className="text-xs font-black text-gray-400 uppercase tracking-widest mb-1">Everything in Basic, plus</p>
+                <p className="text-xs font-black text-gray-400 uppercase tracking-widest mb-1">Everything in Small Claims — Genie, Let's Get Started, plus</p>
                 {[
                   'Demand letter (pre-filing)',
                   'Evidence organization checklist',
@@ -585,19 +585,19 @@ const ServicesPage = () => {
               </div>
             </div>
 
-            {/* Full Case Support */}
+            {/* Small Claims — Genie VIP */}
             <div className="border-2 border-gray-200 rounded-2xl overflow-hidden flex flex-col">
               <div className="p-7 flex flex-col gap-2">
                 <div className="w-10 h-10 flex items-center justify-center bg-gray-100 rounded-full mb-1">
                   <i className="ri-shield-check-line text-gray-600 text-lg"></i>
                 </div>
-                <div className="text-lg font-black text-black">Full Case Support</div>
+                <div className="text-lg font-black text-black">Small Claims — Genie VIP</div>
                 <div className="text-4xl font-black text-black leading-none mt-1">$1,099</div>
                 <div className="text-xs text-gray-400 mt-1">One-time flat fee</div>
               </div>
               <div className="h-px bg-gray-100 mx-7"></div>
               <div className="p-7 flex-1 flex flex-col gap-3">
-                <p className="text-xs font-black text-gray-400 uppercase tracking-widest mb-1">Everything in Guided, plus</p>
+                <p className="text-xs font-black text-gray-400 uppercase tracking-widest mb-1">Everything in Small Claims — Genie Take This Off My Hands, plus</p>
                 {[
                   'Abstract of Judgment (EJ-001)',
                   'Writ of Execution (EJ-130)',
@@ -642,7 +642,7 @@ const ServicesPage = () => {
               You Have Two Options.
             </h2>
             <p className="text-white/60 text-lg leading-relaxed">
-              Pay an attorney $3,000–$15,000 for the same documents we prepare for a flat fee. Or don\'t. Either way, the paperwork still needs to get done.
+              Pay an attorney $3,000–$15,000 for the same documents we prepare for a flat fee. Or don't. Either way, the paperwork still needs to get done.
             </p>
           </div>
 

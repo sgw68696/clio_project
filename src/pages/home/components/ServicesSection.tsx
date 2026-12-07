@@ -6,7 +6,7 @@ const services = [
     description: 'Divorce filing is never easy — but we make the paperwork simple. Every California divorce form, prepared correctly, at a fraction of attorney prices.',
     image: 'https://images.squarespace-cdn.com/content/v1/66831174ab4e9136c1c7a369/29407b5a-03f1-4402-b89d-e3179f68470e/Screenshot+2024-07-20+at+6.38.43%E2%80%AFPM.png',
     link: '/divorces',
-    priceFrom: 'From $1,299',
+    priceFrom: 'From $1,799',
     tag: 'Divorce',
     icon: 'ri-heart-line',
   },
@@ -51,7 +51,7 @@ const services = [
     description: 'Get your restraining order documents prepared quickly and correctly — without the cost of an attorney. Fast turnaround for urgent situations.',
     image: 'https://readdy.ai/api/search-image?query=calm%20determined%20woman%20sitting%20at%20a%20clean%20modern%20desk%20reviewing%20protective%20legal%20documents%20with%20quiet%20strength%20and%20resolve%2C%20soft%20natural%20light%2C%20minimal%20professional%20setting%2C%20warm%20neutral%20tones%2C%20hopeful%20empowered%20atmosphere%2C%20high%20quality%20photography&width=600&height=520&seq=home-ro-card-1&orientation=portrait',
     link: '/restraining-order',
-    priceFrom: 'From $699',
+    priceFrom: 'From $1,997',
     tag: 'Protection',
     icon: 'ri-shield-check-line',
   },
@@ -93,7 +93,7 @@ const ServicesSection = () => {
                   className="w-full h-full object-contain object-top group-hover:scale-105 transition-transform duration-500"
                 />
                 {/* Price badge */}
-                <div className="absolute top-3 right-3 bg-black text-white text-[10px] font-black px-2.5 py-1 rounded-full whitespace-nowrap">
+                <div className="absolute top-3 right-3 bg-black text-white text-13px font-black px-2.5 py-1 rounded-full whitespace-nowrap">
                   {service.priceFrom}
                 </div>
               </div>
@@ -120,7 +120,7 @@ const ServicesSection = () => {
               <p className="text-sm text-white/50 leading-relaxed">Name changes, power of attorney, guardianship, and living trusts — launching Q4 2026.</p>
               <div className="flex flex-wrap gap-1.5 mt-1">
                 {['Name Changes', 'Power of Attorney', 'Living Trusts', 'Guardianship'].map((tag) => (
-                  <span key={tag} className="text-[10px] bg-white/10 text-white/60 font-semibold px-2.5 py-1 rounded-full whitespace-nowrap">
+                  <span key={tag} className="text-13px bg-white/10 text-white/60 font-semibold px-2.5 py-1 rounded-full whitespace-nowrap">
                     {tag}
                   </span>
                 ))}

@@ -3,11 +3,11 @@ import { useState } from 'react';
 const faqs = [
   {
     q: 'Do I need a lawyer to get divorced in California?',
-    a: 'Not necessarily. If you and your spouse agree on the major issues — such as property division, spousal support, and child custody — you can represent yourself in court. This is called a "pro per" or self-represented divorce. We help you prepare all the required documents so you can file confidently without an attorney.',
+    a: 'Not necessarily. If you and your spouse agree on the major issues — such as property division, spousal support, and child custody — you can represent yourself in court. This is called a "pro per" or self-represented divorce. We prepare the documents you choose, at your direction, and help you file them confidently without an attorney.',
   },
   {
     q: 'What documents are used in a California divorce?',
-    a: 'California divorce uses standardized forms published by the California Courts. Common forms include the Petition (FL-100), Summons (FL-110), Declaration of Disclosure (FL-140), and the Judgment (FL-180), among others. The exact forms depend on your specific situation — whether you have children, property, or support agreements. We identify and prepare all the forms you need.',
+    a: 'California divorce uses standardized forms published by the California Courts. Common forms include the Petition (FL-100), Summons (FL-110), Declaration of Disclosure (FL-140), and the Judgment (FL-180), among others. You choose which forms you want prepared — or you can give us a list from an independent licensed attorney. We cannot tell you which forms apply to your situation, but free court resources are available if you are not sure.',
   },
   {
     q: 'Is this legal advice?',
@@ -23,7 +23,7 @@ const faqs = [
   },
   {
     q: 'How much does it cost compared to hiring an attorney?',
-    a: 'The average uncontested divorce handled by an attorney in California costs between $5,000 and $17,000. Our flat-rate packages start at $1,299 — a fraction of that cost — while still ensuring your documents are prepared correctly and completely.',
+    a: 'The average uncontested divorce handled by an attorney in California costs between $5,000 and $17,000. Our packages start at $1,799, and every package includes document preparation and human quality review.',
   },
 ];
 

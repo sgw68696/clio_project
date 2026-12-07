@@ -2,9 +2,9 @@ const ProcessSection = () => {
   const steps = [
     {
       number: '01',
-      icon: 'ri-questionnaire-line',
-      title: 'Answer a Few Questions',
-      body: 'We walk you through a simple, guided intake process. You answer questions about your situation — assets, children, agreements — in plain language. No legal jargon, no confusion.',
+      icon: 'ri-file-list-3-line',
+      title: 'Choose Your Forms',
+      body: 'Browse the California family law form library and check the forms you have decided to file. If you are not sure which forms you need, we point you to free court resources — we cannot select forms for you.',
       color: 'bg-[#00cfff]/10',
       iconColor: 'text-[#00cfff]',
     },
@@ -12,7 +12,7 @@ const ProcessSection = () => {
       number: '02',
       icon: 'ri-file-edit-line',
       title: 'We Prepare Your Documents',
-      body: 'Based on your answers, we prepare all the required California court forms — accurately and completely. Every field filled, every attachment included, every signature line flagged.',
+      body: 'We prepare the California court forms you selected — at your direction. Every field filled, every attachment included, every signature line flagged.',
       color: 'bg-amber-50',
       iconColor: 'text-amber-500',
     },
@@ -59,10 +59,10 @@ const ProcessSection = () => {
 
         <div className="mt-10 sm:mt-14 text-center">
           <a
-            href="/divorce-assistant"
+            href="/divorces"
             className="inline-block bg-gray-900 text-white font-black text-sm sm:text-base px-8 sm:px-10 py-3.5 sm:py-4 rounded-md whitespace-nowrap cursor-pointer hover:bg-gray-800 transition-colors"
           >
-            Start Your Divorce Assistant
+            Start Here
           </a>
           <p className="mt-4 text-xs text-gray-400">No commitment required. See how it works first.</p>
         </div>

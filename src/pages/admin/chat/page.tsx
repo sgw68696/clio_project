@@ -20,8 +20,8 @@ const INITIAL_THREADS: Thread[] = [
     title: 'Divorce pricing review',
     updated: '2 min ago',
     messages: [
-      { role: 'user', content: 'Verify the Confident divorce package is still $1,799' },
-      { role: 'assistant', content: 'Yes — the **Confident Divorce** package is **$1,799** and includes full support plus property division. See [/divorces] for details.' },
+      { role: 'user', content: 'What does Genie Take This Off My Hands cost for an uncontested divorce?' },
+      { role: 'assistant', content: '**Genie Take This Off My Hands** for an uncontested divorce is **$2,600**. See [/divorces] for details.' },
     ],
   },
   {
@@ -123,7 +123,7 @@ const AdminChat = () => {
               }`}
             >
               <p className="text-sm font-bold text-gray-900 truncate">{t.title}</p>
-              <p className="text-[11px] text-gray-400">{t.updated}</p>
+              <p className="text-14px text-gray-400">{t.updated}</p>
             </button>
           ))}
         </div>
@@ -133,7 +133,7 @@ const AdminChat = () => {
       <div className="flex-1 flex flex-col min-w-0">
         <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 flex-shrink-0">
           <div className="flex items-center gap-2.5">
-            <span className="px-2 py-0.5 bg-[#00cfff]/15 text-[#009ab8] text-[10px] font-black uppercase tracking-wider rounded-full">
+            <span className="px-2 py-0.5 bg-[#00cfff]/15 text-[#009ab8] text-13px font-black uppercase tracking-wider rounded-full">
               Internal
             </span>
             <h2 className="text-sm font-black text-gray-900">{active.title}</h2>
@@ -141,7 +141,7 @@ const AdminChat = () => {
         </div>
 
         <div className="flex items-center gap-2 px-4 py-1.5 bg-gray-50 border-b border-gray-100 flex-shrink-0">
-          <p className="text-[10px] text-gray-500">
+          <p className="text-13px text-gray-500">
             Private team bot — answers grounded in the knowledge base.
           </p>
         </div>

@@ -172,7 +172,7 @@ const CountdownUnit = ({ value, label }: { value: number; label: string }) => (
         {String(value).padStart(2, '0')}
       </span>
     </div>
-    <span className="text-[10px] font-black tracking-[0.15em] uppercase text-black/50">{label}</span>
+    <span className="text-13px font-black tracking-[0.15em] uppercase text-black/50">{label}</span>
   </div>
 );
 
@@ -310,7 +310,7 @@ const ComingSoonPage = () => {
               >
                 {/* ETA badge */}
                 <div className="absolute top-4 right-4">
-                  <span className="text-[10px] font-black bg-black/5 text-black/40 px-2.5 py-1 rounded-full uppercase tracking-wide whitespace-nowrap">
+                  <span className="text-13px font-black bg-black/5 text-black/40 px-2.5 py-1 rounded-full uppercase tracking-wide whitespace-nowrap">
                     {service.eta}
                   </span>
                 </div>
@@ -326,7 +326,7 @@ const ComingSoonPage = () => {
 
                 <div className="flex flex-wrap gap-1.5 mt-auto">
                   {service.tags.map((tag) => (
-                    <span key={tag} className="text-[10px] bg-black/5 text-black/60 font-semibold px-2.5 py-1 rounded-full whitespace-nowrap">
+                    <span key={tag} className="text-13px bg-black/5 text-black/60 font-semibold px-2.5 py-1 rounded-full whitespace-nowrap">
                       {tag}
                     </span>
                   ))}

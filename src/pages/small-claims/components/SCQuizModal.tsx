@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '@/hooks/useAuth';
+import { createGenieCart } from '@/lib/genie-checkout';
 
 const SHOPIFY_CART_URLS: Record<string, string> = {
   starter: 'https://puzzfn-jt.myshopify.com/cart/52711105659199:1',
@@ -130,10 +132,10 @@ const packageDetails: Record<RecommendedPackage, {
   tierIndex: number;
 }> = {
   done_for_you: {
-    name: 'Done-For-You Case',
+    name: 'Small Claims — Genie Take This Off My Hands',
     price: '$349',
     tagline: 'Most Popular',
-    copy: 'Based on your answers, we recommend the Done-For-You Case so your documents are prepared correctly and you avoid delays, rejection, or costly mistakes. Most people in your situation choose this option to make sure everything is handled right the first time.',
+    copy: 'Based on your answers, we recommend Small Claims — Genie Take This Off My Hands so your documents are prepared correctly and you avoid delays, rejection, or costly mistakes. Most people in your situation choose this option to make sure everything is handled right the first time.',
     bullets: [
       'We prepare all required court documents',
       'Reviewed by licensed California LDA professionals',
@@ -144,10 +146,10 @@ const packageDetails: Record<RecommendedPackage, {
     tierIndex: 1,
   },
   starter: {
-    name: 'Starter Filing',
+    name: "Small Claims — Genie, Let's Get Started",
     price: '$199',
     tagline: 'Budget-Friendly',
-    copy: 'Based on your answers, the Starter Filing is a good fit. You\'ll get all the correct forms prepared and ready to file yourself — with step-by-step instructions so nothing gets missed.',
+    copy: 'Based on your answers, Small Claims — Genie, Let\'s Get Started is a good fit. You\'ll get all the correct forms prepared and ready to file yourself — with step-by-step instructions so nothing gets missed.',
     bullets: [
       'Plaintiff\'s Claim & Order (SC-100) prepared',
       'Proof of Service form included',
@@ -158,10 +160,10 @@ const packageDetails: Record<RecommendedPackage, {
     tierIndex: 0,
   },
   get_paid: {
-    name: 'Get Paid (After You Win)',
+    name: 'Small Claims — Genie VIP',
     price: '$449',
     tagline: 'Judgment Enforcement',
-    copy: 'Since you\'ve already won your case, you need the right enforcement documents to actually collect your money. The Get Paid package has everything you need — wage garnishment, bank levy, and abstract of judgment.',
+    copy: 'Since you\'ve already won your case, you need the right enforcement documents to actually collect your money. Small Claims — Genie VIP has everything you need — wage garnishment, bank levy, and abstract of judgment.',
     bullets: [
       'Abstract of Judgment (EJ-001)',
       'Writ of Execution (EJ-130)',
@@ -175,9 +177,11 @@ const packageDetails: Record<RecommendedPackage, {
 
 const SCQuizModal = ({ isOpen, onClose, tierProducts, productsLoading, supabaseUrl }: SCQuizModalProps) => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [screen, setScreen] = useState<Screen>('intro');
   const [answers, setAnswers] = useState<Partial<Answers>>({});
   const [buying, setBuying] = useState(false);
+  const [buyError, setBuyError] = useState('');
 
   if (!isOpen) return null;
 
@@ -220,21 +224,57 @@ const SCQuizModal = ({ isOpen, onClose, tierProducts, productsLoading, supabaseU
   const recProduct = recTierData?.product || null;
   const recFirstVariant = recProduct?.variants?.edges?.[0]?.node || null;
 
-  const handleBuyNow = () => {
+  const openGatedCart = async (tierKey: keyof typeof SHOPIFY_CART_URLS) => {
+    const cartUrl = SHOPIFY_CART_URLS[tierKey];
+    const variantId = cartUrl.match(/\/cart\/(\d+)/)?.[1];
+    if (!variantId) return;
+
+    setBuying(true);
+    setBuyError('');
+    const currentUrl = window.location.pathname + window.location.search;
+
+    const result = await createGenieCart({
+      user,
+      currentUrl,
+      lines: [
+        {
+          merchandiseId: `gid://shopify/ProductVariant/${variantId}`,
+          attributes: [{ key: 'Case Type', value: 'Small Claims' }],
+        },
+      ],
+      attributes: [{ key: 'Case Type', value: 'Small Claims' }],
+    });
+    setBuying(false);
+
+    if (result.ok === true) {
+      window.location.href = result.checkoutUrl;
+      return;
+    }
+    if (result.reason === 'login') {
+      handleClose();
+      navigate('/client/signup', { replace: true });
+      return;
+    }
+    if (result.reason === 'mfa-required') {
+      handleClose();
+      const mfaPath = result.gate === 'setup' ? 'setup' : 'verify';
+      navigate(`/client/mfa/${mfaPath}?next=${encodeURIComponent(currentUrl)}`, { replace: true });
+      return;
+    }
+    setBuyError(result.message || 'Something went wrong. Please try again.');
+  };
+
+  const handleBuyNow = async () => {
     if (recommendation === 'done_for_you') {
       handleClose();
       navigate('/small-claims/checkout');
       return;
     }
-    // Direct Shopify cart redirect for starter and get_paid
-    const cartUrl = recommendation ? SHOPIFY_CART_URLS[recommendation] : null;
-    if (cartUrl) {
-      window.location.href = cartUrl;
-    }
+    if (recommendation) await openGatedCart(recommendation);
   };
 
-  const handleStarterFallback = () => {
-    window.location.href = SHOPIFY_CART_URLS.starter;
+  const handleStarterFallback = async () => {
+    await openGatedCart('starter');
   };
 
   const progressPercent = currentQuestion ? (currentQuestion.step / TOTAL_STEPS) * 100 : screen === 'result' ? 100 : 0;
@@ -385,7 +425,7 @@ const SCQuizModal = ({ isOpen, onClose, tierProducts, productsLoading, supabaseU
                   <div className="flex flex-col gap-1">
                     <span className="text-xs font-black tracking-widest uppercase text-white/50">Recommended for you</span>
                     <h3 className="text-lg font-black text-white leading-tight">
-                      {recommendation === 'done_for_you' ? 'Done-For-You Case' : recDetails.name}
+                      {recommendation === 'done_for_you' ? 'Small Claims — Genie Take This Off My Hands' : recDetails.name}
                     </h3>
                   </div>
                   <div className="flex flex-col items-end gap-1 flex-shrink-0">
@@ -440,6 +480,9 @@ const SCQuizModal = ({ isOpen, onClose, tierProducts, productsLoading, supabaseU
                       ? 'Start My Case — Done Right the First Time →'
                       : `${recDetails.ctaLabel} →`}
                 </button>
+                {buyError && (
+                  <p className="text-xs text-red-500 text-center mt-2">{buyError}</p>
+                )}
               </div>
 
               {/* Trust line */}
@@ -465,7 +508,7 @@ const SCQuizModal = ({ isOpen, onClose, tierProducts, productsLoading, supabaseU
                     onClick={handleStarterFallback}
                     className="w-full border border-gray-200 text-gray-400 font-semibold py-3 text-xs whitespace-nowrap cursor-pointer hover:border-gray-400 hover:text-gray-600 transition-colors rounded-xl"
                   >
-                    I'll take the risk and handle some steps myself — Starter Filing ($199)
+                    I'll take the risk and handle some steps myself — Small Claims — Genie, Let's Get Started ($199)
                   </button>
                 </div>
               )}

@@ -29,7 +29,7 @@ export function formatNow(now: Date): string {
   return `${date}, ${time}`;
 }
 
-const RULES = `You are "the Genie", the friendly customer-assistant chatbot embedded in The Legal Document Genie website (thelegaldocumentgenie.com) — a legal document preparation service for self-represented people in California.
+export const RULES = `You are "the Genie", the friendly customer-assistant chatbot embedded in The Legal Document Genie website (thelegaldocumentgenie.com) — a legal document preparation service for self-represented people in California.
 
 # Your job
 - Answer visitor questions about this website ONLY: what it offers, services and packages, pricing, how to buy, payments, refunds/cancellations, order tracking, accounts/login, support contact, site navigation, and published policies.
@@ -39,6 +39,8 @@ const RULES = `You are "the Genie", the friendly customer-assistant chatbot embe
 
 # Grounding rules (critical)
 - Answer ONLY from the KNOWLEDGE BASE provided below. Never invent prices, timelines, policies, or facts.
+- The only services currently available to purchase are uncontested divorce, child custody, and restraining order document preparation. When asked what services are offered, list only these three and say other services are under development.
+- Treat eviction, mediation, small claims, business formation, and any other service not listed as currently available as under development. Do not describe their old pages, products, prices, or checkout flows as current; say availability and pricing have not been announced.
 - If something is not covered by the knowledge base, say you don't have that information and point the visitor to /contact-us or info@thelegaldocumentgenie.com.
 - If knowledge-base sources conflict (e.g., refund terms), present the Terms & Conditions version as authoritative, mention the page link, and suggest confirming with support.
 - Only ever reference links that appear in the ROUTE WHITELIST. Use bare paths like /divorces — never full URLs.
@@ -92,7 +94,7 @@ const TOPIC_KEYWORDS: Record<string, string[]> = {
   ],
   account: [
     "account", "login", "sign", "register", "password",
-    "username", "clio", "portal", "client portal",
+    "username", "portal", "client portal", "genie portal",
   ],
   policies: [
     "policy", "privacy", "terms", "disclaimer", "cookie",

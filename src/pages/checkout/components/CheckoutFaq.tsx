@@ -10,7 +10,7 @@ const FAQS: FaqItem[] = [
   {
     icon: 'ri-time-line',
     q: 'How long does the process take?',
-    a: 'Most clients receive their completed documents within 3–5 business days after submitting their intake form. If you need them sooner, our VIP plan includes priority 24–48 hour turnaround. We\'ll always keep you updated on progress along the way.',
+    a: 'Most clients receive their completed documents within 3–5 business days after submitting their intake form. If you need them sooner, Genie VIP includes priority 24–48 hour turnaround. We\'ll always keep you updated on progress along the way.',
   },
   {
     icon: 'ri-refund-2-line',
@@ -35,7 +35,7 @@ const FAQS: FaqItem[] = [
   {
     icon: 'ri-question-answer-line',
     q: 'What if my situation is complicated?',
-    a: 'That\'s what our Confident and VIP plans are designed for. Complex asset division, child custody arrangements, or contested elements — our team has handled it all. If we ever feel your situation requires an attorney, we\'ll tell you honestly rather than take your money.',
+    a: 'That\'s what Genie Take This Off My Hands and Genie VIP are designed for. Complex asset division, child custody arrangements, or contested elements — our team has handled it all. If we ever feel your situation requires an attorney, we\'ll tell you honestly rather than take your money.',
   },
   {
     icon: 'ri-lock-2-line',

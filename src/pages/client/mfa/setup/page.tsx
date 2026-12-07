@@ -4,6 +4,19 @@ import { Shield, ArrowLeft, Check, Copy, Smartphone } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useAuth } from '@/hooks/useAuth';
 
+function fallbackNext(): string {
+  return window.location.pathname.startsWith('/admin')
+    ? '/admin/dashboard'
+    : '/client/dashboard';
+}
+
+function safeNext(raw: string | null): string {
+  const fallback = fallbackNext();
+  if (!raw) return fallback;
+  if (raw.startsWith('/') && !raw.startsWith('//') && !raw.includes('://')) return raw;
+  return fallback;
+}
+
 const MFASetup = () => {
   const navigate = useNavigate();
   const { user, enrollTOTP, verifyTOTP, loading: authLoading } = useAuth();
@@ -17,11 +30,15 @@ const MFASetup = () => {
   const [copied, setCopied] = useState(false);
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
+  const next = safeNext(new URLSearchParams(window.location.search).get('next'));
+  const isAdminFlow = window.location.pathname.startsWith('/admin');
+  const LOGIN_PATH = isAdminFlow ? '/admin/login' : '/client/login';
+
   useEffect(() => {
     if (!authLoading && !user) {
-      navigate('/client/login', { replace: true });
+      navigate(LOGIN_PATH, { replace: true });
     }
-  }, [user, authLoading, navigate]);
+  }, [user, authLoading, navigate, LOGIN_PATH]);
 
   const handleEnroll = async () => {
     setLoading(true);
@@ -60,10 +77,6 @@ const MFASetup = () => {
     if (value && index < 5) {
       inputRefs.current[index + 1]?.focus();
     }
-
-    if (newCode.every((d) => d !== '')) {
-      handleVerify(newCode.join(''));
-    }
   };
 
   const handleKeyDown = (index: number, e: React.KeyboardEvent) => {
@@ -75,10 +88,9 @@ const MFASetup = () => {
   const handlePaste = (e: React.ClipboardEvent) => {
     e.preventDefault();
     const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
-    if (pasted.length === 6) {
-      setCode(pasted.split(''));
-      handleVerify(pasted);
-    }
+    if (!pasted) return;
+    setCode(pasted.split(''));
+    setError('');
   };
 
   const handleVerify = async (codeStr: string) => {
@@ -275,10 +287,10 @@ const MFASetup = () => {
               </p>
 
               <button
-                onClick={() => navigate('/client/dashboard', { replace: true })}
+                onClick={() => navigate(next, { replace: true })}
                 className="w-full bg-[#00cfff] text-black text-sm font-black px-4 py-3 rounded-lg cursor-pointer hover:bg-[#00b8e6] transition-colors"
               >
-                Continue to Dashboard
+                Continue
               </button>
             </div>
           )}

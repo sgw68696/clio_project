@@ -210,7 +210,7 @@ const ROQuizConfirmationPage = () => {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {data.answers.map((a) => (
                         <div key={a.questionId} className="bg-gray-50 rounded-xl px-4 py-3">
-                          <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1">
+                          <p className="text-13px font-semibold text-gray-400 uppercase tracking-wider mb-1">
                             {QUESTION_LABELS[a.questionId] ?? a.questionId.replace(/_/g, ' ')}
                           </p>
                           <p className="text-xs font-black text-gray-800">
@@ -340,15 +340,13 @@ const ROQuizConfirmationPage = () => {
               Restraining Order Page
             </Link>
             <span className="hidden sm:block text-gray-200">·</span>
-            <a
-              href="https://clients.clio.com/login"
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              to="/client/login"
               className="flex items-center gap-2 text-sm font-semibold text-[#00cfff] hover:text-[#00b8e6] cursor-pointer transition-colors whitespace-nowrap"
             >
-              <i className="ri-external-link-line"></i>
+              <i className="ri-arrow-right-line"></i>
               Client Portal
-            </a>
+            </Link>
           </div>
 
         </div>

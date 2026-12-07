@@ -12,7 +12,7 @@ const ENTITY_OPTIONS = [
 const STATIC_PACKAGES = [
   {
     tier: 'foundation' as const,
-    name: 'Foundation',
+    name: "Business Formation — Genie, Let's Get Started",
     price: '$399',
     tagline: 'For simple setups',
     desc: 'Everything you need to get your business legally formed and ready to operate.',
@@ -30,12 +30,12 @@ const STATIC_PACKAGES = [
   },
   {
     tier: 'fullbuild' as const,
-    name: 'Full Build',
+    name: 'Business Formation — Genie Take This Off My Hands',
     price: '$649',
     tagline: 'Most popular — best value',
     desc: 'We prepare and file everything for you. Done correctly with no stress.',
     items: [
-      'Everything in Foundation',
+      "Everything in Business Formation — Genie, Let's Get Started",
       'State filing service — we file for you',
       'Statement of Information',
       'Banking & Initial Resolutions',
@@ -48,12 +48,12 @@ const STATIC_PACKAGES = [
   },
   {
     tier: 'empire' as const,
-    name: 'Empire',
+    name: 'Business Formation — Genie VIP',
     price: '$999',
     tagline: 'For advanced businesses',
     desc: 'For multi-member businesses, S-Corp elections, and complex structures that need everything done right.',
     items: [
-      'Everything in Full Build',
+      'Everything in Business Formation — Genie Take This Off My Hands',
       'S-Corp Election (Form 2553)',
       'Multi-member Operating Agreement',
       'Buy-Sell Agreement template',
@@ -125,7 +125,7 @@ const BFPackagesSection = ({ onStartQuiz, selectedTier }: BFPackagesSectionProps
           </p>
           <button
             onClick={onStartQuiz}
-            className="mx-auto mt-1 text-sm font-black text-black underline underline-offset-4 cursor-pointer hover:text-[#00cfff] transition-colors whitespace-nowrap"
+            className="mx-auto mt-1 mb-12 text-sm font-black text-black underline underline-offset-4 cursor-pointer hover:text-[#00cfff] transition-colors whitespace-nowrap"
           >
             Not sure which entity? Take the 60-sec quiz →
           </button>
@@ -145,7 +145,7 @@ const BFPackagesSection = ({ onStartQuiz, selectedTier }: BFPackagesSectionProps
           </div>
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
           {STATIC_PACKAGES.map((pkg) => {
             const isSuggested = selectedTier === pkg.tier;
             const selectedEntity = entitySelections[pkg.tier];
@@ -154,11 +154,11 @@ const BFPackagesSection = ({ onStartQuiz, selectedTier }: BFPackagesSectionProps
             return (
               <div
                 key={pkg.name}
-                className={`bg-white rounded-2xl overflow-hidden flex flex-col border-2 transition-all ${
+                className={`h-full bg-white rounded-2xl overflow-hidden flex flex-col border-2 transition-all ${
                   isSuggested
-                    ? 'border-[#00cfff] ring-4 ring-[#00cfff]/20 lg:scale-105'
+                    ? 'border-[#00cfff] ring-4 ring-[#00cfff]/20 lg:scale-y-105 lg:origin-bottom'
                     : pkg.highlight
-                    ? 'border-black lg:scale-105'
+                    ? 'border-black lg:scale-y-105 lg:origin-bottom'
                     : 'border-gray-100'
                 }`}
               >
@@ -206,11 +206,11 @@ const BFPackagesSection = ({ onStartQuiz, selectedTier }: BFPackagesSectionProps
                           <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all ${
                             isChosen ? 'border-[#00cfff] bg-[#00cfff]' : 'border-gray-300'
                           }`}>
-                            {isChosen && <i className="ri-check-line text-black text-[9px] font-black"></i>}
+                            {isChosen && <i className="ri-check-line text-black text-12px font-black"></i>}
                           </div>
                           <div>
                             <span className="font-black">{opt.label}</span>
-                            <span className={`ml-1.5 font-normal text-[11px] ${isChosen ? 'text-white/60' : 'text-gray-400'}`}>
+                            <span className={`ml-1.5 font-normal text-14px ${isChosen ? 'text-white/60' : 'text-gray-400'}`}>
                               {opt.desc}
                             </span>
                           </div>
@@ -290,7 +290,7 @@ const BFPackagesSection = ({ onStartQuiz, selectedTier }: BFPackagesSectionProps
               <div className="w-20 h-20 flex items-center justify-center rounded-full border-4 border-emerald-500 bg-white">
                 <div className="flex flex-col items-center">
                   <i className="ri-medal-line text-emerald-500 text-2xl"></i>
-                  <span className="text-[9px] font-black text-emerald-600 leading-tight text-center">100%<br/>SATISFIED</span>
+                  <span className="text-12px font-black text-emerald-600 leading-tight text-center">100%<br/>SATISFIED</span>
                 </div>
               </div>
             </div>

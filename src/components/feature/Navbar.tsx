@@ -41,7 +41,7 @@ const Navbar = () => {
   return (
     <header
       id="main-navbar"
-      className={`sticky top-0 left-0 w-full z-50 transition-all duration-300 ${
+      className={`navbar-font-scale sticky top-0 left-0 w-full z-50 transition-all duration-300 ${
         scrolled ? 'bg-white border-b border-gray-100' : 'bg-[#00cfff]'
       }`}
     >
@@ -75,16 +75,33 @@ const Navbar = () => {
               Services <i className="ri-arrow-down-s-line text-xs"></i>
             </button>
             {servicesOpen && (
-              <div className="absolute top-full left-0 pt-1 w-60">
+              <div className="absolute top-full left-0 pt-1 w-70">
                 <div className="bg-white border border-gray-100 rounded-xl py-2 shadow-sm">
                   <Link
-                    to="/divorce-assistant"
+                    to="/divorces"
                     className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-gray-900 cursor-pointer whitespace-nowrap font-semibold"
                     onClick={() => setServicesOpen(false)}
                   >
-                    <i className="ri-heart-line text-gray-400 text-sm"></i>
-                    Divorce Assistant
+                    <i className="ri-heart-line text-[#009ab8] text-sm"></i>
+                    Uncontested Divorce
                   </Link>
+                  <Link
+                    to="/child-custody"
+                    className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-gray-900 cursor-pointer whitespace-nowrap font-semibold"
+                    onClick={() => setServicesOpen(false)}
+                  >
+                    <i className="ri-parent-line text-[#009ab8] text-sm"></i>
+                    Child Custody &amp; Visitation
+                  </Link>
+                  <Link
+                    to="/restraining-order"
+                    className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-gray-900 cursor-pointer whitespace-nowrap font-semibold"
+                    onClick={() => setServicesOpen(false)}
+                  >
+                    <i className="ri-shield-check-line text-[#009ab8] text-sm"></i>
+                    Restraining Orders
+                  </Link>
+                  <div className="h-px bg-gray-100 my-1 mx-3"></div>
                   <Link
                     to="/eviction-assistant"
                     className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-gray-900 cursor-pointer whitespace-nowrap"
@@ -93,15 +110,6 @@ const Navbar = () => {
                     <i className="ri-building-line text-gray-400 text-sm"></i>
                     Eviction Services
                   </Link>
-                  <Link
-                    to="/restraining-order"
-                    className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 hover:text-red-700 cursor-pointer whitespace-nowrap font-semibold"
-                    onClick={() => setServicesOpen(false)}
-                  >
-                    <i className="ri-shield-check-line text-red-400 text-sm"></i>
-                    Restraining Orders
-                  </Link>
-                  <div className="h-px bg-gray-100 my-1 mx-3"></div>
                   <Link
                     to="/small-claims"
                     className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-gray-900 cursor-pointer whitespace-nowrap"
@@ -170,7 +178,7 @@ const Navbar = () => {
                   <Link to="/what-to-expect" className="block px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-gray-900 cursor-pointer whitespace-nowrap" onClick={() => setMoreOpen(false)}>What To Expect</Link>
                   <div className="h-px bg-gray-100 my-1" />
                   <Link to="/contact-us" className="block px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-gray-900 cursor-pointer whitespace-nowrap" onClick={() => setMoreOpen(false)}>Contact Us</Link>
-                  <a href="https://clients.clio.com/login" target="_blank" rel="noopener noreferrer" className="block px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-gray-900 cursor-pointer whitespace-nowrap">Login</a>
+                  <Link to="/client/login" className="block px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-gray-900 cursor-pointer whitespace-nowrap" onClick={() => setMoreOpen(false)}>Login</Link>
                   <a href="https://translate.google.com/translate?hl=es&sl=en&u=https://thelegaldocumentgenie.com" target="_blank" rel="noopener noreferrer" className="block px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-gray-900 cursor-pointer whitespace-nowrap">Español</a>
                 </div>
               </div>
@@ -200,7 +208,7 @@ const Navbar = () => {
           >
             <i className="ri-shopping-cart-2-line text-xl"></i>
             {totalCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 w-5 h-5 flex items-center justify-center bg-gray-900 text-white text-[10px] font-black rounded-full leading-none">
+              <span className="absolute -top-0.5 -right-0.5 w-5 h-5 flex items-center justify-center bg-gray-900 text-white text-13px font-black rounded-full leading-none">
                 {totalCount > 9 ? '9+' : totalCount}
               </span>
             )}
@@ -222,7 +230,7 @@ const Navbar = () => {
           >
             <i className="ri-shopping-cart-2-line text-xl"></i>
             {totalCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 w-4 h-4 flex items-center justify-center bg-gray-900 text-white text-[9px] font-black rounded-full leading-none">
+              <span className="absolute -top-0.5 -right-0.5 w-4 h-4 flex items-center justify-center bg-gray-900 text-white text-12px font-black rounded-full leading-none">
                 {totalCount > 9 ? '9+' : totalCount}
               </span>
             )}
@@ -243,36 +251,44 @@ const Navbar = () => {
           <div className="h-px bg-gray-100 my-1" />
           <p className="px-3 pt-1 pb-0.5 text-xs font-bold text-gray-400 uppercase tracking-wider">Services</p>
           <Link
-            to="/divorce-assistant"
-            className="px-3 py-2.5 rounded-md bg-gray-900 text-white font-black cursor-pointer whitespace-nowrap flex items-center gap-2"
+            to="/divorces"
+            className="px-3 py-2.5 rounded-md bg-gray-900 text-white text-sm font-black cursor-pointer whitespace-nowrap flex items-center gap-2"
             onClick={() => setMobileOpen(false)}
           >
-            <i className="ri-heart-line text-sm"></i> Divorce Assistant
+            <i className="ri-heart-line text-sm"></i> Uncontested Divorce
           </Link>
           <Link
+            to="/child-custody"
+            className="px-3 py-2.5 rounded-md hover:bg-gray-50 cursor-pointer whitespace-nowrap flex items-center gap-2 text-sm text-gray-700"
+            onClick={() => setMobileOpen(false)}
+          >
+            <i className="ri-parent-line text-sm text-[#009ab8]"></i> Child Custody &amp; Visitation
+          </Link>
+          <Link
+            to="/restraining-order"
+            className="px-3 py-2.5 rounded-md hover:bg-gray-50 cursor-pointer whitespace-nowrap flex items-center gap-2 text-sm text-gray-700 font-semibold"
+            onClick={() => setMobileOpen(false)}
+          >
+            <i className="ri-shield-check-line text-sm text-[#009ab8]"></i> Restraining Orders
+          </Link>
+          <div className="h-px bg-gray-100 my-1" />
+          <Link
             to="/eviction-assistant"
-            className="px-3 py-2.5 rounded-md hover:bg-gray-50 cursor-pointer whitespace-nowrap flex items-center gap-2"
+            className="px-3 py-2.5 rounded-md hover:bg-gray-50 cursor-pointer whitespace-nowrap flex items-center gap-2 text-sm text-gray-700"
             onClick={() => setMobileOpen(false)}
           >
             <i className="ri-building-line text-sm text-gray-400"></i> Eviction Services
           </Link>
           <Link
-            to="/restraining-order"
-            className="px-3 py-2.5 rounded-md bg-red-50 text-red-600 font-semibold cursor-pointer whitespace-nowrap flex items-center gap-2"
-            onClick={() => setMobileOpen(false)}
-          >
-            <i className="ri-shield-check-line text-sm"></i> Restraining Orders
-          </Link>
-          <Link
             to="/small-claims"
-            className="px-3 py-2.5 rounded-md hover:bg-gray-50 cursor-pointer whitespace-nowrap flex items-center gap-2 text-gray-700"
+            className="px-3 py-2.5 rounded-md hover:bg-gray-50 cursor-pointer whitespace-nowrap flex items-center gap-2 text-sm text-gray-700"
             onClick={() => setMobileOpen(false)}
           >
             <i className="ri-money-dollar-circle-line text-sm text-gray-400"></i> Small Claims Services
           </Link>
           <Link
             to="/business-formation"
-            className="px-3 py-2.5 rounded-md hover:bg-gray-50 cursor-pointer whitespace-nowrap flex items-center gap-2 text-gray-700"
+            className="px-3 py-2.5 rounded-md hover:bg-gray-50 cursor-pointer whitespace-nowrap flex items-center gap-2 text-sm text-gray-700"
             onClick={() => setMobileOpen(false)}
           >
             <i className="ri-building-2-line text-sm text-gray-400"></i> Business Formation
@@ -284,7 +300,7 @@ const Navbar = () => {
           <div className="h-px bg-gray-100 my-1" />
           <Link to="/about-us" className="px-3 py-2.5 rounded-md hover:bg-gray-50 cursor-pointer whitespace-nowrap" onClick={() => setMobileOpen(false)}>About Us</Link>
           <Link to="/contact-us" className="px-3 py-2.5 rounded-md hover:bg-gray-50 cursor-pointer whitespace-nowrap" onClick={() => setMobileOpen(false)}>Contact Us</Link>
-          <a href="https://clients.clio.com/login" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-md hover:bg-gray-50 cursor-pointer whitespace-nowrap">Login</a>
+          <Link to="/client/login" className="px-3 py-2.5 rounded-md hover:bg-gray-50 cursor-pointer whitespace-nowrap" onClick={() => setMobileOpen(false)}>Login</Link>
           <a href="https://translate.google.com/translate?hl=es&sl=en&u=https://thelegaldocumentgenie.com" target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 rounded-md hover:bg-gray-50 cursor-pointer whitespace-nowrap">Español</a>
           <div className="h-px bg-gray-100 my-1" />
           {/* Social icons */}

@@ -1,4 +1,7 @@
-export type GenieRole = 'user' | 'assistant';
+import { supabase } from '@/lib/supabase';
+import { FunctionsFetchError, FunctionsHttpError, FunctionsRelayError } from '@supabase/supabase-js';
+
+export type GenieRole = 'user' | 'assistant' | 'admin';
 
 export interface GenieChatMessage {
   role: GenieRole;
@@ -16,6 +19,39 @@ export class GenieServiceError extends Error {
   }
 }
 
+/** Error codes the personal-genie edge function can return (or the browser
+ *  detects on its behalf). Mirrors supabase/functions/personal-genie/index.ts. */
+export type PersonalGenieCode =
+  | 'unauthenticated'
+  | 'mfa_required'
+  | 'no_access'
+  | 'invalid_request'
+  | 'message_too_long'
+  | 'conversation_not_found'
+  | 'conversation_closed'
+  | 'rate_limited'
+  | 'ai_unavailable'
+  | 'server_error'
+  | 'network';
+
+export class PersonalGenieError extends Error {
+  code: PersonalGenieCode;
+  /** Present when the function already created a conversation for this send. */
+  conversationId?: string;
+
+  constructor(code: PersonalGenieCode, conversationId?: string) {
+    super(code);
+    this.code = code;
+    this.conversationId = conversationId;
+  }
+}
+
+export interface PersonalGenieResult {
+  conversationId: string;
+  reply: string;
+  escalated: boolean;
+}
+
 export const MAX_INPUT_LENGTH = 1000;
 export const MAX_HISTORY_MESSAGES = 10;
 
@@ -29,22 +65,12 @@ export interface GenieRoute {
 export const GENIE_ROUTES: GenieRoute[] = [
   { path: '/services', label: 'Services' },
   { path: '/divorces', label: 'Divorce Services' },
-  { path: '/evictions', label: 'Eviction Services' },
-  { path: '/mediations', label: 'Mediation Services' },
-  { path: '/small-claims', label: 'Small Claims' },
-  { path: '/business-formation', label: 'Business Formation' },
+  { path: '/child-custody', label: 'Child Custody' },
   { path: '/restraining-order', label: 'Restraining Order' },
-  { path: '/other-legal-services', label: 'Other Legal Services' },
   { path: '/divorce-assistant', label: 'Divorce Assistant' },
-  { path: '/eviction-assistant', label: 'Eviction Assistant' },
-  { path: '/eviction-quiz', label: 'Eviction Quiz' },
   { path: '/restraining-order-quiz', label: 'Restraining Order Quiz' },
   { path: '/store', label: 'Store' },
-  { path: '/store/evictions', label: 'Eviction Store' },
   { path: '/store/divorces', label: 'Divorce Store' },
-  { path: '/store/mediations', label: 'Mediation Store' },
-  { path: '/store/small-claims', label: 'Small Claims Store' },
-  { path: '/store/business-formation', label: 'Business Store' },
   { path: '/faqs', label: 'FAQs' },
   { path: '/contact-us', label: 'Contact Us' },
   { path: '/about-us', label: 'About Us' },
@@ -57,6 +83,10 @@ export const GENIE_ROUTES: GenieRoute[] = [
   { path: '/disclaimer', label: 'Disclaimer' },
   { path: '/cookies-policy', label: 'Cookies Policy' },
 ];
+
+// Archived chatbot-link targets retained for possible reactivation:
+// /evictions, /eviction-assistant, /eviction-quiz, /mediations, /small-claims,
+// /business-formation, /other-legal-services, and their store categories.
 
 const ROUTE_PATTERN = new RegExp(
   `\\[?(${GENIE_ROUTES.map((r) => r.path.replace(/\//g, '\\/')).sort((a, b) => b.length - a.length).join('|')})\\]?(?=$|[\\s.,!?;)\\]]|(?<=\\]))`,
@@ -160,4 +190,117 @@ export async function askGenie(history: GenieChatMessage[]): Promise<string> {
     }
     throw new GenieServiceError('server');
   }
+}
+
+/**
+ * Personal Genie (signed-in client chat). Goes through the existing browser
+ * Supabase client, which attaches the session token to the edge-function
+ * request. The function creates the conversation server-side on first send,
+ * so no conversation id is needed before the first round trip.
+ */
+export async function askPersonalGenie(
+  message: string,
+  conversationId: string | null = null
+): Promise<PersonalGenieResult> {
+  let response;
+  try {
+    response = await supabase.functions.invoke<{
+      conversation_id: string;
+      reply: string;
+      escalated: boolean;
+    }>('personal-genie', {
+      body: conversationId ? { message, conversation_id: conversationId } : { message },
+    });
+  } catch {
+    throw new PersonalGenieError('network');
+  }
+
+  if (response.error) {
+    const mapped = await mapPersonalGenieError(response.error);
+    throw new PersonalGenieError(mapped.code, mapped.conversationId);
+  }
+
+  const data = response.data;
+  if (
+    !data ||
+    typeof data.reply !== 'string' ||
+    data.reply.length === 0 ||
+    typeof data.conversation_id !== 'string'
+  ) {
+    throw new PersonalGenieError('server_error');
+  }
+
+  return {
+    conversationId: data.conversation_id,
+    reply: data.reply,
+    escalated: data.escalated === true,
+  };
+}
+
+/** Map an invoke() failure to a PersonalGenieCode without trusting raw text. */
+async function mapPersonalGenieError(
+  err: unknown
+): Promise<{ code: PersonalGenieCode; conversationId?: string }> {
+  if (err instanceof FunctionsHttpError) {
+    // The function returns `{ error: { code, message } }` on failure (see
+    // personal-genie/index.ts). err.context is the Response object. Once the
+    // function has created the conversation it also returns conversation_id so
+    // a retry can resume the same thread instead of creating a new one.
+    let code: string | undefined;
+    let conversationId: string | undefined;
+    try {
+      const body = (await err.context.json()) as {
+        error?: { code?: string };
+        conversation_id?: string;
+      };
+      code = body?.error?.code;
+      conversationId =
+        typeof body?.conversation_id === 'string' ? body.conversation_id : undefined;
+    } catch {
+      // Non-JSON or unreadable body — fall back to the status code below.
+    }
+    if (isPersonalGenieCode(code)) return { code, conversationId };
+    switch (err.context.status) {
+      case 401:
+        return { code: 'unauthenticated' };
+      case 403:
+        return { code: 'mfa_required' };
+      case 400:
+        return { code: 'invalid_request' };
+      case 404:
+        return { code: 'conversation_not_found' };
+      case 409:
+        return { code: 'conversation_closed' };
+      case 429:
+        return { code: 'rate_limited' };
+      case 502:
+        return { code: 'ai_unavailable' };
+      default:
+        return { code: 'server_error' };
+    }
+  }
+  if (err instanceof FunctionsRelayError) {
+    return { code: 'server_error' };
+  }
+  if (err instanceof FunctionsFetchError) {
+    return { code: 'network' };
+  }
+  return { code: 'network' };
+}
+
+const PERSONAL_GENIE_CODES: readonly PersonalGenieCode[] = [
+  'unauthenticated',
+  'mfa_required',
+  'no_access',
+  'invalid_request',
+  'message_too_long',
+  'conversation_not_found',
+  'conversation_closed',
+  'rate_limited',
+  'ai_unavailable',
+  'server_error',
+];
+
+function isPersonalGenieCode(value: string | undefined): value is PersonalGenieCode {
+  return !!value && (PERSONAL_GENIE_CODES as readonly string[]).includes(value);
 }

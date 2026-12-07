@@ -1,42 +1,165 @@
-const queues = [
-  { id: '#4818', user: 'D.L.', topic: 'Refund policy dispute', assignee: 'Unassigned', status: 'New', time: '1 hr ago' },
-  { id: '#4812', user: 'S.M.', topic: 'Complex custody case', assignee: 'Sarah', status: 'In Progress', time: '4 hrs ago' },
-  { id: '#4807', user: 'J.P.', topic: 'Order modification request', assignee: 'Sarah', status: 'In Progress', time: 'Yesterday' },
-  { id: '#4795', user: 'L.G.', topic: 'Payment issue', assignee: 'Unassigned', status: 'New', time: '2 days ago' },
-];
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { Loader2 } from 'lucide-react';
+import { closeGenieConversation, type AdminConversationRow } from '@/lib/admin-journey-actions';
+import { useAdminData } from '../context/AdminDataContext';
 
-const statusClass: Record<string, string> = {
-  New: 'bg-red-50 text-red-600',
-  'In Progress': 'bg-amber-50 text-amber-700',
-  Resolved: 'bg-emerald-50 text-emerald-700',
+/**
+ * Escalation queue.
+ *
+ * Real rows from `genie_conversations` where status = 'escalated' — the
+ * conversations the personal-genie function escalated for a human. Previously
+ * this page rendered a hardcoded mock of invented support tickets.
+ *
+ * The transcript lives on the conversations inbox, so each row links there
+ * with the conversation already opened (`?c=<id>`); closing is done here with
+ * the admin's own session client (RLS decides), not the service role.
+ */
+
+const timeAgo = (iso: string | null): string => {
+  if (!iso) return '—';
+  const then = new Date(iso).getTime();
+  if (Number.isNaN(then)) return '—';
+  const mins = Math.floor((Date.now() - then) / 60000);
+  if (mins < 1) return 'just now';
+  if (mins < 60) return `${mins} min ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours} hr${hours === 1 ? '' : 's'} ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 30) return `${days} day${days === 1 ? '' : 's'} ago`;
+  return `${Math.floor(days / 30)} mo ago`;
 };
 
+const EMPTY_CONVERSATIONS: AdminConversationRow[] = [];
+
 const AdminEscalations = () => {
+  const navigate = useNavigate();
+  const { t } = useTranslation();
+  const { conversations } = useAdminData();
+  const rows = (conversations.data ?? EMPTY_CONVERSATIONS).filter((row) => row.status === 'escalated');
+  const loading = conversations.loading;
+  const error = conversations.error;
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [closingId, setClosingId] = useState<string | null>(null);
+
+  const reasonOf = (c: AdminConversationRow): string => {
+    switch (c.escalationReason) {
+      case 'user_requested_human':
+        return t('adminEscalations.reason.userRequested');
+      case 'model_flagged':
+        return t('adminEscalations.reason.modelFlagged');
+      default:
+        return t('adminEscalations.reason.default');
+    }
+  };
+
+  const handleMarkClosed = async (id: string) => {
+    if (closingId) return;
+    setClosingId(id);
+    const ok = await closeGenieConversation(id);
+    setClosingId(null);
+    setConfirmId(null);
+    if (!ok) {
+      setActionError(t('adminEscalations.closeFailed'));
+      return;
+    }
+    setActionError(null);
+    await conversations.refetch(true);
+  };
+
   return (
     <div className="bg-white border border-gray-100 rounded-xl shadow-sm overflow-hidden">
-      <div className="px-5 py-4 border-b border-gray-100">
-        <h2 className="text-base font-black text-gray-900">Escalation Queue</h2>
-        <p className="text-xs text-gray-400">Conversations flagged as needing human support team review.</p>
+      <div className="px-4 py-3 border-b border-gray-100">
+        <h2 className="text-base font-black text-gray-900">{t('adminEscalations.title')}</h2>
+        <p className="text-xs text-gray-400">{t('adminEscalations.subtitle')}</p>
       </div>
+
+      {(actionError ?? error) && (
+        <p className="m-4 text-sm text-red-500 bg-red-50 border border-red-100 rounded-lg px-4 py-3">
+          {actionError ?? error}
+        </p>
+      )}
+
       <div className="divide-y divide-gray-50">
-        {queues.map((q) => (
-          <div key={q.id} className="flex items-center gap-4 px-5 py-4 hover:bg-gray-50 transition-colors">
-            <span className="w-10 h-10 rounded-full bg-gray-900 text-white flex items-center justify-center text-sm font-black flex-shrink-0">
-              {q.user.charAt(0)}
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-bold text-gray-900 truncate">{q.user}</p>
-              <p className="text-sm text-gray-500 truncate">{q.topic}</p>
+        {loading && (
+          <p className="px-5 py-10 text-center text-sm text-gray-400">
+            <Loader2 className="w-4 h-4 animate-spin inline" />
+          </p>
+        )}
+        {!loading && rows.length === 0 && (
+          <p className="px-5 py-10 text-center text-sm text-gray-400">
+            {t('adminEscalations.empty')}
+          </p>
+        )}
+        {rows.map((c) => {
+          const confirming = confirmId === c.id;
+          return (
+            <div
+              key={c.id}
+              className="flex items-center gap-4 px-4 py-3 hover:bg-gray-50 transition-colors"
+            >
+              <span className="w-10 h-10 rounded-full bg-gray-900 text-white flex items-center justify-center text-sm font-black flex-shrink-0">
+                {c.clientName.charAt(0).toUpperCase()}
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2">
+                  <p className="text-sm font-bold text-gray-900">{c.clientName}</p>
+                  <span className="text-13px font-black bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded uppercase">
+                    {c.language}
+                  </span>
+                </div>
+                <p className="text-sm text-gray-500 truncate">{c.title ?? 'Conversation'}</p>
+                <p className="text-xs text-gray-400 mt-0.5">
+                  {c.service ? `${c.service} · ` : ''}
+                  {timeAgo(c.updatedAt)}
+                </p>
+              </div>
+              <span className="text-14px font-black px-2.5 py-1 rounded-full whitespace-nowrap bg-red-50 text-red-600">
+                {reasonOf(c)}
+              </span>
+              <button
+                onClick={() => navigate(`/admin/conversations?c=${c.id}`)}
+                className="text-sm font-black text-[#009ab8] hover:underline cursor-pointer whitespace-nowrap"
+              >
+                {t('adminEscalations.viewTranscript')}
+              </button>
+              {confirming ? (
+                <div className="flex items-center gap-1.5 whitespace-nowrap">
+                  <span className="text-13px font-black text-gray-500">
+                    {t('adminEscalations.confirmBody')}
+                  </span>
+                  <button
+                    onClick={() => void handleMarkClosed(c.id)}
+                    disabled={closingId !== null}
+                    className="inline-flex items-center gap-1 text-xs font-black text-white bg-red-600 hover:bg-red-700 px-2.5 py-1.5 rounded-lg cursor-pointer disabled:opacity-50"
+                  >
+                    {closingId === c.id ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      t('adminEscalations.confirm')
+                    )}
+                  </button>
+                  <button
+                    onClick={() => setConfirmId(null)}
+                    className="text-xs font-black text-gray-500 hover:text-gray-700 cursor-pointer"
+                  >
+                    {t('adminEscalations.cancel')}
+                  </button>
+                </div>
+              ) : (
+                <button
+                  onClick={() => setConfirmId(c.id)}
+                  disabled={closingId !== null}
+                  className="text-sm font-black text-gray-600 hover:text-gray-900 cursor-pointer whitespace-nowrap disabled:opacity-50"
+                >
+                  {t('adminEscalations.markClosed')}
+                </button>
+              )}
             </div>
-            <span className={`text-[11px] font-black px-2.5 py-1 rounded-full whitespace-nowrap ${statusClass[q.status]}`}>
-              {q.status}
-            </span>
-            <div className="hidden md:block w-28 text-xs text-gray-500">
-              {q.assignee === 'Unassigned' ? <span className="text-gray-400">Unassigned</span> : q.assignee}
-            </div>
-            <span className="text-xs text-gray-400 whitespace-nowrap">{q.time}</span>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

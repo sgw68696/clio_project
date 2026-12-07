@@ -1,748 +1,484 @@
-import { useState, useEffect } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from '@/components/feature/Navbar';
 import Footer from '@/components/feature/Footer';
-import StickyServiceCTA from '@/components/feature/StickyServiceCTA';
-import ROQuizModal from '@/pages/restraining-order-quiz/components/ROQuizModal';
+import PackagePricingSection from '@/components/feature/family-law/PackagePricingSection';
+import JourneyStepsSection from '@/components/feature/family-law/JourneyStepsSection';
+import CheckoutProgress from '@/components/feature/family-law/CheckoutProgress';
+import FormLibrarySection from '@/components/feature/family-law/FormLibrarySection';
+import FormsChosenPanel from '@/components/feature/family-law/FormsChosenPanel';
+import CourtResourcesBlock from '@/components/feature/family-law/CourtResourcesBlock';
+import FormSelectionModal from '@/components/feature/family-law/FormSelectionModal';
+import ServiceEducationSection from '@/components/feature/family-law/ServiceEducationSection';
+import ServiceFaqSection from '@/components/feature/family-law/ServiceFaqSection';
+import ServiceIntroBand from '@/components/feature/family-law/ServiceIntroBand';
+import LdaDisclosureSection from '@/components/feature/family-law/LdaDisclosureSection';
+import StickyJourneyBar from '@/components/feature/family-law/StickyJourneyBar';
+import { FILING_FEES_STATEMENT, ADDITIONAL_FORMS_STATEMENT, RESTRAINING_ORDER_PACKAGE_NAMES } from '@/components/feature/family-law/packages';
+import { useFamilyLawProducts } from '@/hooks/useFamilyLawProducts';
+import { usePersistedState } from '@/hooks/usePersistedState';
+import { RO_FORMS, RO_STAGES, RO_EDUCATION, RO_FAQS } from '@/pages/restraining-order/data';
+import type { ChosenForm, FamilyForm, FamilyLawPackage } from '@/components/feature/family-law/types';
 
-const SUPABASE_URL = import.meta.env.VITE_PUBLIC_SUPABASE_URL;
-
-interface ShopifyVariant {
-  id: string;
-  title: string;
-  price: { amount: string; currencyCode: string };
-  availableForSale: boolean;
-}
-
-interface ShopifyProduct {
-  id: string;
-  title: string;
-  handle: string;
-  variants: { edges: { node: ShopifyVariant }[] };
-}
-
-const whoThisIsFor = [
-  { icon: 'ri-alert-line', text: "You're dealing with harassment, threats, or abuse" },
-  { icon: 'ri-time-line', text: 'You need to act quickly and can\'t afford delays' },
-  { icon: 'ri-money-dollar-circle-line', text: 'You want to avoid expensive attorney fees' },
-  { icon: 'ri-check-double-line', text: 'You want to make sure everything is done correctly the first time' },
-];
-
-const steps = [
-  { num: '01', title: 'Choose Your Level of Protection', desc: 'Select the package that fits your urgency and situation. Not sure? We\'ll help you decide.' },
-  { num: '02', title: 'Complete Your Purchase', desc: 'Secure flat-fee checkout. No hourly billing, no hidden costs. Pay once and we get to work.' },
-  { num: '03', title: 'We Guide You Through Intake & Prepare Your Documents', desc: 'After purchase, we walk you through a short intake. Then our specialists prepare your restraining order documents correctly and quickly.' },
-];
-
-interface Tier {
-  name: string;
-  price: string;
-  badge: string | null;
-  highlight: boolean;
-  cta: string;
-  subtext: string | null;
-  items: string[];
-  productKeyword: string;
-  borderClass: string;
-  ctaClass: string;
-  badgeBg: string;
-  icon: string;
-}
-
-const tiers: Tier[] = [
+const SUPPORT_PACKAGES: FamilyLawPackage[] = [
   {
-    name: 'Basic Protection',
-    price: '$699',
-    badge: null,
-    highlight: false,
-    cta: 'Start Basic Protection →',
-    subtext: 'Get your restraining order documents prepared correctly and ready to file.',
-    items: [
-      'Court-ready restraining order documents',
-      'Based on your situation',
-      'Filing instructions included',
+    id: 'ro-basic',
+    level: 'Level 1',
+    name: RESTRAINING_ORDER_PACKAGE_NAMES[0],
+    category: 'Standard',
+    price: '$1,997',
+    amount: 1997,
+    headline: 'Your documents prepared, correctly and completely',
+    summary:
+      'Complete preparation of the documents you choose, with human quality review and plain-language filing instructions.',
+    bestFor: 'Best for people who already know which documents they are filing.',
+    includes: [
+      'Customer-directed preparation of the documents you choose',
+      'Preparation using the information you provide',
+      'Human quality-control review',
+      'Plain-language filing instructions',
+      'Document status notifications',
       'Standard processing time',
     ],
-    productKeyword: 'basic-protection',
-    borderClass: 'border-black/20',
-    ctaClass: 'border-2 border-black text-black hover:bg-black hover:text-white',
-    badgeBg: '',
+    popular: false,
     icon: 'ri-shield-line',
+    shopifyHandle: 'basic-protection',
+    handleKeywords: ['basic-protection'],
   },
   {
-    name: 'Urgent Protection',
-    price: '$1,299',
-    badge: 'Most Chosen',
-    highlight: true,
-    cta: 'Start Urgent Protection →',
-    subtext: 'Fast-track your protection — without mistakes',
-    items: [
-      'Everything in Basic',
+    id: 'ro-urgent',
+    level: 'Level 2',
+    name: RESTRAINING_ORDER_PACKAGE_NAMES[1],
+    category: 'Priority',
+    price: '$2,997',
+    amount: 2997,
+    headline: 'Complete preparation with priority handling',
+    summary:
+      'Complete preparation with a scheduled intake call, priority handling and additional live support along the way.',
+    bestFor: 'Best for people who need their documents prepared quickly and want support along the way.',
+    highlightNote:
+      'When you are already frightened, waiting on paperwork is the hardest part. This package puts a real person on your file and moves it to the front of our queue.',
+    badge: 'BEST VALUE',
+    includes: [
+      `Everything in ${RESTRAINING_ORDER_PACKAGE_NAMES[0]}`,
       'Priority document preparation',
-      'Reviewed for accuracy',
-      '24–48 hour turnaround',
-      'Step-by-step guidance support',
+      'A scheduled intake appointment with a Genie specialist',
+      'Additional live assistance during preparation',
+      'Priority administrative support',
+      'Document status notifications',
     ],
-    productKeyword: 'fast-protection',
-    borderClass: 'border-black',
-    ctaClass: 'bg-black text-white hover:bg-gray-800',
-    badgeBg: 'bg-black text-white',
+    popular: true,
     icon: 'ri-shield-check-line',
+    shopifyHandle: 'urgent-protection',
+    handleKeywords: ['urgent-protection'],
   },
   {
-    name: 'Emergency Protection',
-    price: '$1,999',
-    badge: null,
-    highlight: false,
-    cta: 'Get Protected Now →',
-    subtext: 'Immediate support when you need protection NOW',
-    items: [
-      'Everything in Urgent',
-      'Same-day priority handling (when possible)',
-      'Direct support access',
-      'Fastest turnaround available',
-      'Ongoing document support',
+    id: 'ro-emergency',
+    level: 'Level 3',
+    name: RESTRAINING_ORDER_PACKAGE_NAMES[2],
+    category: 'Rush',
+    price: '$3,997',
+    amount: 3997,
+    headline: 'A dedicated Genie, with the fastest handling we offer',
+    summary:
+      'Everything in Level 2, plus a dedicated specialist, extended intake and rush internal handling.',
+    bestFor: 'Best for urgent situations where you want a single person coordinating everything.',
+    includes: [
+      `Everything in ${RESTRAINING_ORDER_PACKAGE_NAMES[1]}`,
+      'A dedicated human Genie specialist assigned to you',
+      'Extended intake appointment',
+      'Rush document processing when possible',
+      'Additional scheduled support calls',
+      'Proactive administrative updates',
     ],
-    productKeyword: 'urgent-protection',
-    borderClass: 'border-black/20',
-    ctaClass: 'border-2 border-black text-black hover:bg-black hover:text-white',
-    badgeBg: '',
+    popular: false,
     icon: 'ri-shield-flash-line',
-  },
-];
-
-const faqs = [
-  {
-    q: 'What is a restraining order?',
-    a: 'A restraining order (also called a protective order) is a court order that legally requires a person to stay away from you, your home, your workplace, or your children. In California, domestic violence restraining orders are handled by the family court.',
-  },
-  {
-    q: 'Do I need an attorney to get a restraining order?',
-    a: 'No. Many people successfully obtain restraining orders without an attorney. However, the paperwork must be completed correctly. We prepare all required California court forms accurately so your filing is accepted the first time.',
-  },
-  {
-    q: 'How quickly can I get my documents?',
-    a: 'With our Urgent Protection package, documents are ready within 24–48 hours of your completed intake. With Emergency Protection, we offer same-day / rush preparation for immediate situations.',
-  },
-  {
-    q: 'What forms do you prepare?',
-    a: 'We prepare the California Judicial Council forms required for a domestic violence restraining order, including DV-100 (Request for Domestic Violence Restraining Order), DV-109, DV-110, and supporting documents based on your situation.',
-  },
-  {
-    q: 'Are you attorneys?',
-    a: 'No. We are a licensed Legal Document Assistant (LDA #2018007072), licensed and bonded in California. We prepare documents based on your information. We do not provide legal advice or represent you in court.',
+    shopifyHandle: 'fast-protection',
+    handleKeywords: ['fast-protection'],
   },
 ];
 
 const RestrainingOrderPage = () => {
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
-  const [shopifyProducts, setShopifyProducts] = useState<ShopifyProduct[]>([]);
-  const [productsLoaded, setProductsLoaded] = useState(false);
-  const [buyingNow, setBuyingNow] = useState<string | null>(null);
-  const [buyNowError, setBuyNowError] = useState<string | null>(null);
-  const [quizOpen, setQuizOpen] = useState(false);
+  const { resolvePackage, loading, error, retry } = useFamilyLawProducts();
 
-  useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        const res = await fetch(`${SUPABASE_URL}/functions/v1/shopify-store-products`);
-        const data = await res.json();
-        if (data.products) setShopifyProducts(data.products);
-      } catch {
-        // silently fail — fallback to direct URL
-      } finally {
-        setProductsLoaded(true);
-      }
-    };
-    fetchProducts();
-  }, []);
+  const [checkedIds, setCheckedIds] = usePersistedState<string[]>('ldg-ro-documents', []);
+  const [customForms, setCustomForms] = usePersistedState<string[]>('ldg-ro-custom-forms', []);
+  const [selectedPackageId, setSelectedPackageId] = usePersistedState<string | null>(
+    'ldg-ro-package',
+    null
+  );
+  const [statementOpen, setStatementOpen] = useState(false);
 
-  const findVariant = (tier: Tier): { product: ShopifyProduct; variant: ShopifyVariant } | null => {
-    const keyword = tier.productKeyword.toLowerCase();
+  const selectedPackage = useMemo(
+    () => SUPPORT_PACKAGES.find((pkg) => pkg.id === selectedPackageId) ?? null,
+    [selectedPackageId]
+  );
 
-    // 1. Exact handle match
-    const handleMatch = shopifyProducts.find((p) =>
-      p.handle.toLowerCase() === keyword
+  const resolution = selectedPackage
+    ? resolvePackage(selectedPackage)
+    : ({ status: 'loading' } as const);
+
+  const chosenForms: ChosenForm[] = useMemo(() => {
+    const standard = RO_FORMS.filter((form) => checkedIds.includes(form.id)).map((form) => ({
+      id: form.id,
+      code: form.code,
+      name: form.name,
+    }));
+
+    const custom = customForms.map((value, index) => ({
+      id: `custom-${index}`,
+      code: 'Your form',
+      name: value,
+      isCustom: true,
+    }));
+
+    return [...standard, ...custom];
+  }, [checkedIds, customForms]);
+
+  const handleToggleForm = (form: FamilyForm) => {
+    setCheckedIds((prev) =>
+      prev.includes(form.id) ? prev.filter((id) => id !== form.id) : [...prev, form.id]
     );
-    // 2. Handle contains keyword
-    const handleContains = !handleMatch
-      ? shopifyProducts.find((p) => p.handle.toLowerCase().includes(keyword))
-      : null;
-    // 3. Title contains keyword words
-    const words = keyword.split('-').filter(Boolean);
-    const wordMatch = !handleMatch && !handleContains
-      ? shopifyProducts.find((p) => {
-          const t = p.title.toLowerCase();
-          const h = p.handle.toLowerCase();
-          return words.every((w) => t.includes(w) || h.includes(w));
-        })
-      : null;
-
-    const product = handleMatch || handleContains || wordMatch || null;
-    if (!product) return null;
-    const variant = product.variants.edges[0]?.node;
-    if (!variant) return null;
-    return { product, variant };
   };
 
-  const handleBuyNow = async (tier: Tier) => {
-    setBuyNowError(null);
-    const match = findVariant(tier);
-
-    if (!match) {
-      // Fallback: open Shopify product URL directly using exact handle
-      const fallbackUrl = `https://puzzfn-jt.myshopify.com/products/${tier.productKeyword}`;
-      window.open(fallbackUrl, '_blank');
+  const handleRemoveChosen = (id: string) => {
+    if (id.startsWith('custom-')) {
+      const index = Number(id.replace('custom-', ''));
+      setCustomForms((prev) => prev.filter((_, i) => i !== index));
       return;
     }
-
-    const { variant } = match;
-    setBuyingNow(tier.name);
-
-    // Save to sessionStorage for confirmation page
-    try {
-      sessionStorage.setItem('ro_order', JSON.stringify({
-        packageName: tier.name,
-        packagePrice: tier.price,
-        completedAt: new Date().toISOString(),
-      }));
-    } catch {
-      // non-blocking
-    }
-
-    try {
-      const res = await fetch(
-        `${SUPABASE_URL}/functions/v1/shopify-store-products?action=createCart`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            lines: [
-              {
-                merchandiseId: variant.id,
-                quantity: 1,
-                attributes: [
-                  { key: 'Case Type', value: 'Restraining Order' },
-                  { key: 'Selected Package', value: tier.name },
-                ],
-              },
-            ],
-            attributes: [
-              { key: 'Case Type', value: 'Restraining Order' },
-              { key: 'Selected Package', value: tier.name },
-              { key: 'Order Date', value: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) },
-            ],
-          }),
-        }
-      );
-
-      const data = await res.json();
-
-      if (data.userErrors && data.userErrors.length > 0) {
-        setBuyNowError(data.userErrors[0].message);
-        return;
-      }
-
-      const checkoutUrl = data.cart?.checkoutUrl;
-      if (!checkoutUrl) {
-        window.open(`https://puzzfn-jt.myshopify.com/products/${tier.productKeyword}`, '_blank');
-        return;
-      }
-
-      window.open(checkoutUrl, '_blank');
-    } catch {
-      window.open(`https://puzzfn-jt.myshopify.com/products/${tier.productKeyword}`, '_blank');
-    } finally {
-      setBuyingNow(null);
-    }
+    setCheckedIds((prev) => prev.filter((item) => item !== id));
   };
 
-  const highlightTier = tiers.find((t) => t.highlight);
+  const scrollToFormLibrary = () => {
+    setTimeout(() => {
+      const target = document.getElementById('form-library');
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+  };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#00cfff]">
+    <div className="min-h-screen flex flex-col bg-white">
       <Navbar />
-      <StickyServiceCTA
-        serviceName="Restraining Order Preparation"
-        startingPrice="$699"
-        packageAnchor="#packages"
-      />
 
-      {/* Quiz Modal */}
-      <ROQuizModal isOpen={quizOpen} onClose={() => setQuizOpen(false)} />
-
-      {/* ── HERO ── */}
-      <div className="w-full pt-[80px]">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-16 flex flex-col lg:flex-row items-center gap-8 sm:gap-12">
-          <div className="flex-1 flex flex-col gap-4 sm:gap-6">
-            <div className="flex flex-wrap gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-black/10 text-black px-3 py-1.5 rounded-full">
-                <i className="ri-shield-check-line"></i> Licensed &amp; Bonded LDA
-              </span>
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-black/10 text-black px-3 py-1.5 rounded-full">
-                <i className="ri-time-line"></i> Fast Turnaround
-              </span>
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-black/10 text-black px-3 py-1.5 rounded-full">
-                <i className="ri-lock-line"></i> Flat-Fee Pricing
-              </span>
-            </div>
-
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-black leading-tight">
-              Get a Restraining Order Prepared Quickly — Without the Cost of an Attorney
-            </h1>
-
-            <p className="text-black/70 text-sm sm:text-base leading-relaxed max-w-xl">
-              We help you prepare your restraining order documents correctly and fast — so you can take action with confidence.
-            </p>
-
-            <div className="flex flex-col sm:flex-row flex-wrap gap-3">
-              <button
-                onClick={() => setQuizOpen(true)}
-                className="bg-black text-white font-black px-6 sm:px-8 py-3.5 sm:py-4 whitespace-nowrap cursor-pointer hover:bg-gray-800 transition-colors text-sm text-center"
-                style={{ borderRadius: '0' }}
-              >
-                Find Out What You Need &rarr;
-              </button>
-              <a
-                href="#packages"
-                className="bg-white/80 text-black font-bold px-6 sm:px-8 py-3.5 sm:py-4 whitespace-nowrap cursor-pointer hover:bg-white transition-colors text-sm border-2 border-white/60 text-center"
-                style={{ borderRadius: '0' }}
-              >
-                See Packages &darr;
-              </a>
-              <Link
-                to="/contact-us"
-                className="bg-black/10 text-black font-bold px-6 sm:px-8 py-3.5 sm:py-4 whitespace-nowrap cursor-pointer hover:bg-black/20 transition-colors text-sm border-2 border-black/20 text-center"
-                style={{ borderRadius: '0' }}
-              >
-                Ask Us a Question
-              </Link>
-            </div>
-
-            <p className="text-black/60 text-xs font-semibold">
-              Takes less than 2 minutes to begin
-            </p>
-          </div>
-
-          <div className="flex-shrink-0 w-full max-w-xs lg:max-w-sm hidden sm:block">
-            <div className="w-full h-72 lg:h-80 rounded-2xl overflow-hidden border-4 border-white/60">
-              <img
-                src="https://readdy.ai/api/search-image?query=calm%20determined%20woman%20sitting%20at%20a%20clean%20modern%20desk%20looking%20at%20documents%20with%20a%20sense%20of%20resolve%20and%20quiet%20strength%2C%20soft%20natural%20light%20coming%20through%20a%20window%2C%20minimal%20professional%20setting%2C%20warm%20neutral%20tones%2C%20hopeful%20and%20empowered%20atmosphere%2C%20no%20clutter%2C%20high%20quality%20photography%2C%20peaceful%20indoor%20environment&width=600&height=500&seq=ro-hero-1&orientation=portrait"
-                alt="Restraining Order Document Preparation"
-                className="w-full h-full object-cover object-top"
-              />
-            </div>
-          </div>
+      <main className={`flex-1 ${selectedPackage ? 'pb-24 sm:pb-20' : ''}`}>
+        {/* Immediate safety notice */}
+        <div className="w-full bg-gray-900 px-6 py-2.5">
+          <p className="max-w-6xl mx-auto text-[11px] text-white/70 text-center leading-relaxed">
+            If you are in immediate danger, call 911. The National Domestic Violence Hotline is
+            available 24/7 at 1-800-799-7233.
+          </p>
         </div>
-      </div>
 
-      {/* ── URGENCY STRIP ── */}
-      <div className="w-full bg-black py-5 sm:py-6 px-4 sm:px-6 lg:px-10">
-        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 flex items-center justify-center rounded-full bg-red-500/20 flex-shrink-0">
-              <i className="ri-alarm-warning-line text-red-400 text-xl"></i>
-            </div>
+        {/* Hero */}
+        <section className="w-full bg-[#00cfff] relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-72 h-72 rounded-full bg-white/20 -translate-y-1/2 translate-x-1/3 pointer-events-none"></div>
+          <div className="relative max-w-6xl mx-auto px-6 lg:px-10 py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-10 lg:gap-14 items-center">
             <div>
-              <p className="text-white font-black text-sm sm:text-base">Your Safety Can't Wait.</p>
-              <p className="text-white/50 text-xs">Documents ready in as little as 24 hours. Start now — every day matters.</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-3 flex-shrink-0 flex-wrap">
-            <button
-              onClick={() => setQuizOpen(true)}
-              className="bg-white/10 text-white font-bold px-4 sm:px-5 py-2.5 sm:py-3 whitespace-nowrap cursor-pointer hover:bg-white/20 transition-colors text-xs border border-white/20"
-              style={{ borderRadius: '0' }}
-            >
-              Not sure? Find out what you need
-            </button>
-            <a
-              href="#packages"
-              className="bg-[#00cfff] text-black font-black px-6 sm:px-8 py-3 sm:py-3.5 whitespace-nowrap cursor-pointer hover:bg-[#00b8e0] transition-colors text-sm"
-              style={{ borderRadius: '0' }}
-            >
-              See Packages &darr;
-            </a>
-          </div>
-        </div>
-      </div>
-
-      {/* ── WHO THIS IS FOR ── */}
-      <div className="w-full px-4 sm:px-6 lg:px-10 py-12 sm:py-16">
-        <div className="max-w-5xl mx-auto flex flex-col lg:flex-row gap-10 sm:gap-12 items-center">
-          <div className="flex-1">
-            <span className="text-xs font-black tracking-[0.2em] uppercase text-black/50">Who This Is For</span>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-black mt-2 mb-5 sm:mb-6">
-              This Service Is For You If...
-            </h2>
-            <div className="flex flex-col gap-3 sm:gap-4">
-              {whoThisIsFor.map((item) => (
-                <div key={item.text} className="flex items-start gap-3 sm:gap-4 bg-white rounded-2xl p-4 sm:p-5 border border-white/60">
-                  <div className="w-10 h-10 flex items-center justify-center rounded-full bg-black/10 flex-shrink-0">
-                    <i className={`${item.icon} text-black text-lg`}></i>
-                  </div>
-                  <p className="text-sm text-gray-700 font-semibold leading-relaxed pt-1.5">{item.text}</p>
-                </div>
-              ))}
-            </div>
-            <button
-              onClick={() => setQuizOpen(true)}
-              className="mt-5 sm:mt-6 inline-flex items-center gap-2 text-sm font-bold text-black/70 hover:text-black transition-colors cursor-pointer underline underline-offset-4"
-            >
-              <i className="ri-question-line"></i>
-              Not sure which package fits your situation? Find out in 2 minutes
-            </button>
-          </div>
-
-          <div className="flex-shrink-0 w-full lg:max-w-sm">
-            <div className="bg-black rounded-2xl p-6 sm:p-8 flex flex-col gap-4 sm:gap-5">
-              <div className="w-12 h-12 flex items-center justify-center rounded-full bg-[#00cfff]/20">
-                <i className="ri-heart-line text-[#00cfff] text-2xl"></i>
+              <div className="flex flex-wrap gap-2 mb-5">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold bg-black/10 text-black px-3 py-1.5 rounded-full whitespace-nowrap">
+                  <i className="ri-shield-check-line"></i> LDA #2025055500
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold bg-black/10 text-black px-3 py-1.5 rounded-full whitespace-nowrap">
+                  <i className="ri-file-list-3-line"></i> You choose every form
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold bg-black/10 text-black px-3 py-1.5 rounded-full whitespace-nowrap">
+                  <i className="ri-user-unfollow-line"></i> Not an attorney
+                </span>
               </div>
-              <h3 className="text-xl sm:text-2xl font-black text-white leading-tight">
-                You Don't Have to Handle This Alone
-              </h3>
-              <p className="text-white/70 text-sm leading-relaxed">
-                This process can feel overwhelming, especially when time matters. We simplify everything so you can move forward quickly and confidently.
+
+              <p className="text-[11px] font-black tracking-[0.2em] uppercase text-black/50 mb-3">
+                California Domestic Violence Restraining Orders
               </p>
-              <p className="text-white/70 text-sm leading-relaxed">
-                Our licensed specialists have helped hundreds of Californians prepare their protection documents correctly — the first time.
+
+              <h1 className="text-3xl sm:text-4xl lg:text-[46px] font-black text-gray-900 leading-[1.12] tracking-tight">
+                Protection paperwork, prepared carefully and at your direction
+              </h1>
+
+              <p className="text-sm sm:text-base text-black/70 leading-relaxed max-w-xl mt-5">
+                You&apos;re going through enough. Let Genie handle the paperwork. We prepare the
+                California restraining order documents you choose — with human quality control,
+                filing assistance and status tracking included in every package. You decide what to
+                file; we make sure it is done right.
               </p>
-              <div className="flex flex-col gap-2 pt-2 border-t border-white/10">
-                {['Licensed & Bonded in California', 'Flat-fee — no surprises', 'Fast, accurate document preparation'].map((b) => (
-                  <div key={b} className="flex items-center gap-2 text-xs text-white/60">
-                    <i className="ri-check-line text-[#00cfff] font-black"></i>
-                    {b}
-                  </div>
-                ))}
+
+              <div className="flex flex-col sm:flex-row sm:items-center gap-4 mt-7">
+                <a
+                  href="#packages"
+                  className="inline-flex items-center justify-center gap-2 bg-gray-900 text-white font-black text-sm px-8 py-4 rounded-lg whitespace-nowrap cursor-pointer hover:bg-gray-800 transition-colors"
+                >
+                  Get Started With Genie
+                  <i className="ri-arrow-right-line"></i>
+                </a>
+                <span className="text-xs font-semibold text-black/60 leading-relaxed">
+                  Takes about a minute to choose your support level
+                </span>
               </div>
-              <button
-                onClick={() => setQuizOpen(true)}
-                className="mt-2 w-full bg-[#00cfff] text-black font-black text-sm py-3.5 whitespace-nowrap cursor-pointer hover:bg-[#00b8e0] transition-colors"
-                style={{ borderRadius: '0' }}
-              >
-                Find Out What You Need &rarr;
-              </button>
             </div>
-          </div>
-        </div>
-      </div>
 
-      {/* ── HOW IT WORKS ── */}
-      <div className="w-full px-4 sm:px-6 lg:px-10 pb-12 sm:pb-16">
-        <div className="max-w-5xl mx-auto">
-          <div className="flex flex-col gap-2 mb-6 sm:mb-8">
-            <span className="text-xs font-black tracking-[0.2em] uppercase text-black/50">The Process</span>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-black">How It Works — 3 Simple Steps</h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
-            {steps.map((s, i) => (
-              <div key={s.num} className="bg-white rounded-2xl border border-white/60 p-5 sm:p-7 flex flex-col gap-3 relative">
-                <span className="text-4xl sm:text-5xl font-black text-black/10 leading-none">{s.num}</span>
-                <h3 className="text-sm font-black text-black">{s.title}</h3>
-                <p className="text-xs text-gray-500 leading-relaxed">{s.desc}</p>
-                {i < steps.length - 1 && (
-                  <div className="hidden md:flex absolute -right-3 top-1/2 -translate-y-1/2 w-6 h-6 items-center justify-center z-10">
-                    <i className="ri-arrow-right-line text-black/30 text-lg"></i>
-                  </div>
-                )}
+            <div className="w-full max-w-md mx-auto lg:mx-0">
+              <div className="w-full h-[280px] sm:h-[350px] rounded-2xl overflow-hidden border-[6px] border-white/70">
+                <img
+                  src="https://readdy.ai/api/search-image?query=calm%20woman%20sitting%20near%20a%20bright%20window%20with%20a%20warm%20cup%20of%20tea%20and%20a%20notebook%2C%20quiet%20strength%20and%20relief%20in%20her%20expression%2C%20soft%20cream%20and%20pale%20cyan%20palette%2C%20minimal%20peaceful%20interior%2C%20gentle%20natural%20light%2C%20supportive%20editorial%20photography%2C%20shallow%20depth%20of%20field&width=900&height=1100&seq=ro-hero-2027&orientation=portrait"
+                  alt="A person sitting calmly with a notebook near a window"
+                  className="w-full h-full object-cover object-top"
+                />
               </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* ── TRUST STRIP ── */}
-      <div className="w-full bg-white/30 py-4 sm:py-5 px-4 sm:px-6 lg:px-10">
-        <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-center gap-4 sm:gap-6 lg:gap-10">
-          {[
-            { icon: 'ri-shield-check-line', text: 'Licensed & Bonded in California' },
-            { icon: 'ri-price-tag-3-line', text: 'Flat-Fee Pricing — No Surprises' },
-            { icon: 'ri-time-line', text: 'Fast Turnaround' },
-            { icon: 'ri-lock-line', text: 'Secure Checkout via Shopify' },
-          ].map((item) => (
-            <div key={item.text} className="flex items-center gap-2 text-xs sm:text-sm font-bold text-black/70">
-              <i className={`${item.icon} text-black text-base`}></i>
-              {item.text}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* ── PACKAGES ── */}
-      <div id="packages" className="w-full px-4 sm:px-6 lg:px-10 py-12 sm:py-16 scroll-mt-24">
-        <div className="max-w-5xl mx-auto">
-          <div className="flex flex-col gap-2 mb-8 sm:mb-10 text-center">
-            <span className="text-xs font-black tracking-[0.2em] uppercase text-black/50">Choose Your Package</span>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-black">Three Levels of Protection</h2>
-            <p className="text-black/60 text-sm max-w-2xl mx-auto leading-relaxed mt-1">
-              All packages are prepared by licensed California LDA professionals. Choose the level that matches your urgency.
-            </p>
-            <div className="mt-3 inline-flex items-center justify-center gap-2 bg-black/5 rounded-full px-4 sm:px-5 py-2.5 mx-auto">
-              <i className="ri-price-tag-3-line text-black text-sm"></i>
-              <span className="text-xs sm:text-sm font-black text-black">Flat-rate pricing. No hourly fees. No surprises.</span>
-            </div>
-            <button
-              onClick={() => setQuizOpen(true)}
-              className="mt-2 inline-flex items-center justify-center gap-1.5 text-xs font-bold text-black/60 hover:text-black transition-colors cursor-pointer underline underline-offset-4 mx-auto"
-            >
-              <i className="ri-question-line"></i>
-              Not sure which package? Find out what you need in 2 minutes
-            </button>
-          </div>
-
-          {/* Highlighted middle tier callout banner */}
-          {highlightTier && (
-            <div className="mb-6 sm:mb-8 bg-black rounded-2xl px-4 sm:px-6 py-4 sm:py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div className="flex items-center gap-3 sm:gap-4">
-                <div className="w-10 h-10 flex items-center justify-center rounded-full bg-[#00cfff]/20 flex-shrink-0">
-                  <i className="ri-award-line text-[#00cfff] text-xl"></i>
+              <div className="mt-3 bg-white rounded-lg px-4 py-3 flex items-center gap-3">
+                <div className="w-9 h-9 flex items-center justify-center rounded-full bg-[#00cfff]/15 flex-shrink-0">
+                  <i className="ri-heart-3-line text-[#009ab8]"></i>
                 </div>
-                <div>
-                  <p className="text-xs font-semibold text-[#00cfff] uppercase tracking-widest mb-0.5">Most Chosen by Our Clients</p>
-                  <p className="text-white font-black text-sm sm:text-base">{highlightTier.name} — {highlightTier.price}</p>
-                  <p className="text-white/50 text-xs mt-0.5">{highlightTier.subtext}</p>
-                </div>
-              </div>
-              <button
-                onClick={() => handleBuyNow(highlightTier)}
-                disabled={buyingNow === highlightTier.name || !productsLoaded}
-                className="bg-[#00cfff] text-black font-black text-sm px-6 sm:px-7 py-3 sm:py-3.5 whitespace-nowrap cursor-pointer hover:bg-[#00b8e0] transition-colors flex-shrink-0 disabled:opacity-70 flex items-center gap-2"
-                style={{ borderRadius: '0' }}
-              >
-                {buyingNow === highlightTier.name ? (
-                  <>
-                    <div className="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin"></div>
-                    Opening Checkout...
-                  </>
-                ) : (
-                  <>{highlightTier.cta}</>
-                )}
-              </button>
-            </div>
-          )}
-
-          {buyNowError && (
-            <p className="text-xs text-red-600 text-center mb-4 bg-red-50 rounded-xl py-2 px-4">{buyNowError}</p>
-          )}
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 items-start">
-            {tiers.map((tier) => (
-              <div
-                key={tier.name}
-                className={`bg-white rounded-2xl overflow-hidden flex flex-col border-2 transition-all ${tier.borderClass} ${tier.highlight ? 'lg:scale-105' : ''}`}
-              >
-                {tier.badge && (
-                  <div className={`text-xs font-black tracking-widest uppercase text-center py-2.5 ${tier.badgeBg}`}>
-                    ⭐ {tier.badge}
-                  </div>
-                )}
-                <div className="p-5 sm:p-7 flex flex-col gap-2">
-                  <div className="w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center rounded-full bg-black/10 mb-1">
-                    <i className={`${tier.icon} text-black text-xl sm:text-2xl`}></i>
-                  </div>
-                  <div className="text-xl sm:text-2xl font-black text-black">{tier.name}</div>
-                  {tier.subtext && (
-                    <div className="text-xs text-gray-400 italic">{tier.subtext}</div>
-                  )}
-                  <div className="text-4xl sm:text-5xl font-black text-black leading-none mt-2">{tier.price}</div>
-                  <div className="text-xs text-gray-400 mt-1">One-time flat fee</div>
-                </div>
-                <div className="h-px bg-gray-100 mx-5 sm:mx-7"></div>
-                <div className="p-5 sm:p-7 flex-1 flex flex-col gap-4">
-                  <ul className="flex flex-col gap-2.5">
-                    {tier.items.map((item) => (
-                      <li key={item} className="flex items-start gap-2 text-sm text-gray-600">
-                        <i className="ri-check-line text-black font-black flex-shrink-0 mt-0.5"></i>
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="p-5 sm:p-7 pt-0">
-                  <button
-                    onClick={() => handleBuyNow(tier)}
-                    disabled={buyingNow === tier.name || !productsLoaded}
-                    className={`w-full text-center py-3.5 sm:py-4 text-sm font-black whitespace-nowrap cursor-pointer transition-colors disabled:opacity-70 flex items-center justify-center gap-2 ${tier.ctaClass}`}
-                    style={{ borderRadius: '0' }}
-                  >
-                    {buyingNow === tier.name ? (
-                      <>
-                        <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
-                        Opening Checkout...
-                      </>
-                    ) : (
-                      <>{tier.cta}</>
-                    )}
-                  </button>
-                  <p className="text-center text-xs text-gray-400 mt-2">Secure checkout via Shopify</p>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Compliance disclaimer */}
-          <div className="mt-6 sm:mt-8 p-4 sm:p-5 bg-gray-50 rounded-xl border border-gray-100 flex items-start gap-3">
-            <div className="w-8 h-8 flex items-center justify-center flex-shrink-0">
-              <i className="ri-information-line text-lg text-gray-400"></i>
-            </div>
-            <p className="text-xs text-gray-500 leading-relaxed">
-              <strong className="text-gray-700">Important:</strong> We prepare your documents based on the information you provide. We are not a law firm and do not provide legal advice or represent you in court. The Legal Document Genie is a Registered Legal Document Assistant (LDA #2018007072) in California.
-            </p>
-          </div>
-
-          {/* Satisfaction Guarantee */}
-          <div className="mt-4 p-5 sm:p-6 bg-[#f0fdf4] rounded-2xl border-2 border-dashed border-emerald-200">
-            <div className="flex flex-col sm:flex-row items-center gap-5 sm:gap-6">
-              <div className="flex-shrink-0 flex flex-col items-center gap-1">
-                <div className="w-20 h-20 flex items-center justify-center rounded-full border-4 border-emerald-500 bg-white">
-                  <div className="flex flex-col items-center">
-                    <i className="ri-medal-line text-emerald-500 text-2xl"></i>
-                    <span className="text-[9px] font-black text-emerald-600 leading-tight text-center">100%<br/>SATISFIED</span>
-                  </div>
-                </div>
-              </div>
-              <div className="flex-1 text-center sm:text-left">
-                <h4 className="text-base font-black text-gray-900 mb-1">Our Satisfaction Guarantee</h4>
-                <p className="text-sm text-gray-600 leading-relaxed">
-                  If we make an error in preparing your documents, we'll correct it at <strong>no additional charge</strong> — guaranteed. We stand behind every filing package we prepare.
+                <p className="text-[11px] text-gray-600 leading-relaxed">
+                  We never choose forms for you and we never advise you about what to request.
                 </p>
               </div>
-              <div className="flex flex-col gap-2 flex-shrink-0 w-full sm:w-auto">
-                {['Error-Free Guarantee', 'Dedicated Support', 'Secure Checkout'].map((item) => (
-                  <div key={item} className="flex items-center gap-2 bg-white rounded-lg px-4 py-2 border border-emerald-100">
-                    <div className="w-5 h-5 flex items-center justify-center flex-shrink-0">
-                      <i className="ri-shield-check-line text-emerald-500 text-sm"></i>
-                    </div>
-                    <span className="text-xs font-bold text-gray-700 whitespace-nowrap">{item}</span>
-                  </div>
-                ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Compliance strip */}
+        <div className="w-full bg-white/60 border-b border-[#00cfff]/20 px-6 py-3">
+          <div className="max-w-6xl mx-auto flex items-center justify-center gap-2">
+            <i className="ri-shield-check-line text-[#009ab8] text-sm"></i>
+            <p className="text-[11px] text-gray-600 font-medium text-center leading-relaxed">
+              We are not attorneys. We prepare the forms you choose, at your direction, and we do not
+              give legal advice or select forms for you.
+            </p>
+          </div>
+        </div>
+
+        <JourneyStepsSection
+          serviceLabel="restraining order case"
+          selectedPackageName={selectedPackage ? selectedPackage.name : null}
+          documentCount={chosenForms.length}
+          onReview={() => setStatementOpen(true)}
+        />
+
+        <ServiceIntroBand
+          eyebrow="About this service"
+          heading="Protection paperwork, prepared carefully and at your direction"
+          body="We prepare the California domestic violence restraining order documents you choose, with human quality review and filing assistance included. You decide what to file; we make sure it is done properly."
+          points={[
+            'Complete preparation of the documents you choose',
+            'Human quality review before anything is filed',
+            'Filing assistance and status updates included',
+            'You approve every draft and sign what the court requires',
+          ]}
+          note="Genie is a document preparation service — not an emergency service, and not a substitute for calling 911 if you are in danger."
+        />
+
+        <PackagePricingSection
+          packages={SUPPORT_PACKAGES}
+          selectedId={selectedPackageId}
+          onSelect={(pkg) => {
+            setSelectedPackageId(pkg.id);
+            scrollToFormLibrary();
+          }}
+          title="Levels of Support for Your Documents"
+          subtitle="Every package includes complete document preparation for the forms you choose. What changes is how much priority and personal attention you receive."
+          nextStepLabel="Continue to Step 2: Select Your Documents"
+          loadingNote={
+            error ? 'Package checkout is briefly unavailable — please refresh before purchasing.' : undefined
+          }
+        />
+
+        {/* Inclusions */}
+        <section className="w-full bg-[#f7fdff] py-14 px-6 lg:px-10">
+          <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="bg-white rounded-xl border border-[#00cfff]/20 p-6">
+              <h3 className="text-sm font-black text-gray-900 mb-1.5">Additional forms from $149</h3>
+              <p className="text-xs text-gray-600 leading-relaxed">{ADDITIONAL_FORMS_STATEMENT}</p>
+            </div>
+            <div className="bg-white rounded-xl border border-[#00cfff]/20 p-6">
+              <h3 className="text-sm font-black text-gray-900 mb-1.5">Filing fees are separate</h3>
+              <p className="text-xs text-gray-600 leading-relaxed">{FILING_FEES_STATEMENT}</p>
+            </div>
+          </div>
+        </section>
+
+        {/* Form library */}
+        <section id="form-library" className="w-full bg-white border-y border-gray-100 scroll-mt-24">
+          <div className="max-w-6xl mx-auto px-6 lg:px-10 py-16">
+            <CheckoutProgress active="documents" className="mb-8" />
+
+            <div className="mb-7">
+              <p className="text-xs font-black tracking-[0.2em] uppercase text-[#009ab8] mb-2">
+                Step 2 of 3
+              </p>
+              <h2 className="text-2xl lg:text-3xl font-black text-gray-900 leading-tight">
+                Select Your Documents
+              </h2>
+              <p className="text-sm text-gray-600 leading-relaxed max-w-2xl mt-2">
+                Check the forms you have decided to file. Your package stays with you — you never
+                need to choose it again.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-8 items-start">
+              <div className="min-w-0 flex flex-col gap-6">
+                <CourtResourcesBlock
+                  paperworkLabel="restraining order"
+                  note="If you want advice about your own situation, an independent licensed attorney can help. If you are in immediate danger, call 911."
+                />
+                <FormLibrarySection
+                title="Forms Commonly Used in a Restraining Order Case"
+                intro="These forms are commonly used in domestic violence restraining order matters, grouped by stage. Check the documents you have chosen and we will prepare exactly those. Nothing is selected for you, and we cannot advise you about what to request."
+                stages={RO_STAGES}
+                forms={RO_FORMS}
+                checkedIds={checkedIds}
+                onToggle={handleToggleForm}
+                customForms={customForms}
+                onAddCustom={(value) =>
+                  setCustomForms((prev) => (prev.includes(value) ? prev : [...prev, value]))
+                }
+                onRemoveCustom={(index) =>
+                  setCustomForms((prev) => prev.filter((_, i) => i !== index))
+                }
+                />
               </div>
-            </div>
-          </div>
 
-          {/* Post-purchase info strip */}
-          <div className="mt-4 sm:mt-5 bg-black rounded-2xl p-5 sm:p-7 grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
-            <div className="flex flex-col gap-2">
-              <p className="text-sm font-black text-white flex items-center gap-2">
-                <i className="ri-bank-card-line text-[#00cfff]"></i> Secure Payment
-              </p>
-              <p className="text-xs text-white/60 leading-relaxed">Flat-fee checkout via Shopify. No hidden fees, no hourly billing.</p>
+              <FormsChosenPanel
+                chosen={chosenForms}
+                onRemove={handleRemoveChosen}
+                onContinue={() => setStatementOpen(true)}
+                packageName={selectedPackage ? `${selectedPackage.name} — ${selectedPackage.price}` : null}
+                packageNote="Choose a package above to continue."
+              />
             </div>
-            <div className="flex flex-col gap-2">
-              <p className="text-sm font-black text-white flex items-center gap-2">
-                <i className="ri-file-list-3-line text-[#00cfff]"></i> What Happens After?
-              </p>
-              <p className="text-xs text-white/60 leading-relaxed">After purchase, we guide you through a short intake. Documents are prepared and delivered based on your selected package.</p>
-            </div>
-            <div className="flex flex-col gap-2">
-              <p className="text-sm font-black text-white flex items-center gap-2">
-                <i className="ri-question-line text-[#00cfff]"></i> Not Sure Which Package?
-              </p>
-              <p className="text-xs text-white/60 leading-relaxed">
-                <button
-                  onClick={() => setQuizOpen(true)}
-                  className="text-[#00cfff] underline cursor-pointer hover:text-[#00b8e0] transition-colors"
-                >
-                  Take our 2-minute quiz
-                </button>
-                {' '}and we'll recommend the right level of protection for your situation.
-              </p>
-            </div>
-          </div>
 
-          {/* Court Acceptance Guarantee */}
-          <div className="mt-5 sm:mt-6 bg-white rounded-2xl border-2 border-black/10 p-5 sm:p-7 flex flex-col sm:flex-row items-center gap-5 sm:gap-6">
-            <div className="w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center rounded-full bg-black flex-shrink-0">
-              <i className="ri-award-line text-[#00cfff] text-2xl sm:text-3xl"></i>
-            </div>
-            <div className="flex flex-col gap-1 text-center sm:text-left">
-              <p className="text-base font-black text-black">Court Acceptance Guarantee</p>
-              <p className="text-sm text-gray-500 leading-relaxed">
-                If your documents are rejected due to our preparation, we will fix them at no additional cost.
+            <div className="mt-8 flex items-start gap-2">
+              <i className="ri-lock-line text-[#009ab8] text-sm mt-0.5"></i>
+              <p className="text-[11px] text-gray-500 leading-relaxed max-w-3xl">
+                Your information is submitted through a secure portal, and nothing is filed until
+                you review and approve every draft. Genie cannot provide emergency protection — if
+                you are in danger, call 911.
               </p>
             </div>
-          </div>
-        </div>
-      </div>
 
-      {/* ── FAQ ── */}
-      <div className="w-full px-4 sm:px-6 lg:px-10 pb-12 sm:pb-16">
-        <div className="max-w-5xl mx-auto">
-          <div className="flex flex-col gap-2 mb-6 sm:mb-8">
-            <span className="text-xs font-black tracking-[0.2em] uppercase text-black/50">Common Questions</span>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-black">Restraining Order FAQs</h2>
+            {loading && (
+              <p className="mt-6 text-xs text-gray-400 flex items-center gap-2">
+                <span className="w-3.5 h-3.5 border-2 border-[#00cfff] border-t-transparent rounded-full animate-spin"></span>
+                Connecting to our packages...
+              </p>
+            )}
           </div>
-          <div className="flex flex-col gap-3">
-            {faqs.map((faq, i) => {
-              const isOpen = openFaq === i;
-              return (
-                <div
-                  key={i}
-                  className={`bg-white rounded-2xl border-2 overflow-hidden transition-all ${isOpen ? 'border-black' : 'border-white/60'}`}
-                >
-                  <button
-                    className="w-full flex items-center justify-between px-4 sm:px-6 py-4 sm:py-5 text-left cursor-pointer hover:bg-gray-50 transition-colors"
-                    onClick={() => setOpenFaq(isOpen ? null : i)}
-                  >
-                    <h4 className="text-sm font-black text-black pr-4">{faq.q}</h4>
-                    <div className={`w-8 h-8 flex items-center justify-center flex-shrink-0 rounded-full transition-colors ${isOpen ? 'bg-black text-white' : 'bg-black/10 text-black'}`}>
-                      <i className={`${isOpen ? 'ri-subtract-line' : 'ri-add-line'} text-base`}></i>
-                    </div>
-                  </button>
-                  {isOpen && (
-                    <div className="px-4 sm:px-6 pb-5 sm:pb-6 text-sm text-gray-500 leading-relaxed border-t border-gray-100 pt-4">
-                      {faq.a}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </div>
+        </section>
 
-      {/* ── FINAL CTA ── */}
-      <div className="w-full px-4 sm:px-6 lg:px-10 pb-12 sm:pb-16">
-        <div className="max-w-5xl mx-auto rounded-2xl bg-black px-6 sm:px-8 py-10 sm:py-14 flex flex-col items-center text-center gap-4 sm:gap-5">
-          <div className="w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center rounded-full bg-[#00cfff]/20 mb-2">
-            <i className="ri-shield-check-line text-[#00cfff] text-2xl sm:text-3xl"></i>
+        {/* Related services */}
+        <section className="w-full bg-white px-6 lg:px-10 pb-16">
+          <div className="max-w-6xl mx-auto rounded-2xl border border-gray-150 p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4" style={{ borderColor: '#eef0f3' }}>
+            <div>
+              <h3 className="text-sm font-black text-gray-900">Also preparing a divorce or custody case?</h3>
+              <p className="text-xs text-gray-500 leading-relaxed mt-1">
+                The same customer-directed document preparation is available for uncontested divorce
+                and child custody matters.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2.5">
+              <Link
+                to="/divorces"
+                className="inline-flex items-center gap-1.5 bg-gray-900 text-white text-xs font-black px-5 py-3 rounded-md whitespace-nowrap cursor-pointer hover:bg-gray-800 transition-colors"
+              >
+                Uncontested divorce
+                <i className="ri-arrow-right-line"></i>
+              </Link>
+              <Link
+                to="/child-custody"
+                className="inline-flex items-center gap-1.5 bg-white border border-gray-200 text-gray-900 text-xs font-black px-5 py-3 rounded-md whitespace-nowrap cursor-pointer hover:border-gray-300 transition-colors"
+              >
+                Custody &amp; visitation
+                <i className="ri-arrow-right-line"></i>
+              </Link>
+            </div>
           </div>
-          <p className="text-white/50 text-xs font-black tracking-widest uppercase">Take Action Today</p>
-          <p className="text-white font-black text-2xl sm:text-3xl lg:text-4xl max-w-2xl leading-tight">
-            Your safety matters. Don't wait to take the first step.
-          </p>
-          <p className="text-gray-400 text-sm max-w-md leading-relaxed">
-            We prepare your restraining order documents correctly and quickly — so you can move forward with confidence.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3 mt-2">
-            <button
-              onClick={() => setQuizOpen(true)}
-              className="bg-[#00cfff] text-black font-black px-8 sm:px-10 py-3.5 sm:py-4 whitespace-nowrap cursor-pointer hover:bg-[#00b8e0] transition-colors text-sm"
-              style={{ borderRadius: '0' }}
-            >
-              Find Out What You Need &rarr;
-            </button>
+        </section>
+
+        <ServiceEducationSection
+          eyebrow="Understand Before You Choose"
+          heading="What a California restraining order case involves"
+          intro="Clear explanations of the general process and the forms, so you can choose your documents knowing what to expect."
+          items={RO_EDUCATION}
+          stages={RO_STAGES}
+          timelineLabel="The general stages of a restraining order case"
+          timelineNote="Hearing dates, review timing and any mediation step are set by the court. We cannot promise a particular date or outcome, and we cannot represent you at a hearing."
+        />
+
+        {/* Compliance */}
+        <section className="w-full bg-white px-6 lg:px-10 pb-16">
+          <div className="max-w-6xl mx-auto rounded-2xl bg-gray-900 p-8 lg:p-10">
+            <p className="text-[10px] font-black tracking-[0.2em] uppercase text-[#00cfff] mb-3">
+              How We Work
+            </p>
+            <h2 className="text-2xl lg:text-3xl font-black text-white leading-tight">
+              A document preparation service, at your direction
+            </h2>
+            <p className="text-sm text-white/65 leading-relaxed mt-4 max-w-3xl">
+              The Legal Document Genie is a registered and bonded Legal Document Assistant
+              (LDA #2025055500). We are not a law firm. Our AI assistants and human Genie specialists
+              do not provide legal advice, select legal forms for you, recommend legal strategies, or
+              make individualized legal determinations. Everything we prepare is based on the
+              information and instructions you give us.
+            </p>
+          </div>
+        </section>
+
+        <ServiceFaqSection
+          eyebrow="Common Questions"
+          heading="Restraining order questions, answered plainly"
+          faqs={RO_FAQS}
+        />
+
+        {/* Final CTA */}
+        <section className="w-full bg-white px-6 lg:px-10 pb-20">
+          <div className="max-w-4xl mx-auto rounded-2xl bg-[#00cfff] px-8 py-12 flex flex-col items-center text-center">
+            <h2 className="text-2xl lg:text-3xl font-black text-gray-900 leading-tight max-w-xl">
+              You do not have to handle the paperwork alone.
+            </h2>
+            <p className="text-sm text-black/70 leading-relaxed max-w-lg mt-3">
+              Choose the level of support that fits your situation. The documents you choose are
+              prepared either way.
+            </p>
             <a
               href="#packages"
-              className="bg-white/10 text-white font-bold px-6 sm:px-8 py-3.5 sm:py-4 whitespace-nowrap cursor-pointer hover:bg-white/20 transition-colors text-sm border border-white/20"
-              style={{ borderRadius: '0' }}
+              className="inline-flex items-center justify-center gap-2 bg-gray-900 text-white font-black text-sm px-8 py-4 rounded-lg whitespace-nowrap cursor-pointer hover:bg-gray-800 transition-colors mt-6"
             >
-              See Packages &darr;
+              Get Started With Genie
+              <i className="ri-arrow-up-line"></i>
             </a>
-            <Link
-              to="/contact-us"
-              className="bg-white/10 text-white font-bold px-6 sm:px-8 py-3.5 sm:py-4 whitespace-nowrap cursor-pointer hover:bg-white/20 transition-colors text-sm border border-white/20"
-              style={{ borderRadius: '0' }}
-            >
-              Talk to Us First
-            </Link>
+            <p className="text-[11px] text-black/50 mt-4">
+              Licensed &amp; bonded · LDA #2025055500 · All of California
+            </p>
           </div>
-          <p className="text-xs text-white/30 mt-2">Licensed &amp; Bonded · LDA #2018007072 · All of California</p>
-        </div>
-      </div>
+        </section>
+
+        <LdaDisclosureSection />
+      </main>
+
+      <StickyJourneyBar
+        packageLabel={
+          selectedPackage ? `${selectedPackage.name} — ${selectedPackage.price}` : null
+        }
+        hasDocuments={chosenForms.length > 0}
+        onReview={() => setStatementOpen(true)}
+      />
 
       <Footer />
+
+      {statementOpen && selectedPackage && (
+        <FormSelectionModal
+          forms={chosenForms}
+          serviceName="Domestic Violence Restraining Order"
+          packageName={selectedPackage.name}
+          packagePrice={selectedPackage.price}
+          resolution={resolution}
+          onClose={() => setStatementOpen(false)}
+          onEditList={() => {
+            setStatementOpen(false);
+            scrollToFormLibrary();
+          }}
+          onRetry={retry}
+        />
+      )}
     </div>
   );
 };

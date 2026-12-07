@@ -62,7 +62,8 @@ export const FAQS: Faq[] = [
     category: "Pricing & Fees",
     question: "What's the cheapest way to get started?",
     answer:
-      "Services start at $149. Compare that to the $3,000–$15,000 most attorneys charge for the same paperwork.",
+      "Currently available packages start at $1,799. Uncontested divorce and child custody packages are $1,799, $2,600, or $3,400; restraining order packages are $1,997, $2,997, or $3,997. Other services are under development.",
+    // Archived FAQ answer for future reference only: "Services start at $149."
   },
   {
     category: "Hours & Availability",
@@ -104,6 +105,6 @@ export const FAQS: Faq[] = [
     category: "Checkout",
     question: "Is my personal information secure?",
     answer:
-      "Yes. Data is transmitted over encrypted connections and stored securely; sensitive case details go into the Clio client portal, not our website servers. We never sell or share your personal information.",
+      "Yes. Data is transmitted over encrypted connections and stored securely; sensitive case details go into the secure client portal, not our website servers. We never sell or share your personal information.",
   },
 ];

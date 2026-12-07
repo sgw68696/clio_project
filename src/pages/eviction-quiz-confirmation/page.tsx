@@ -187,7 +187,7 @@ const EvictionQuizConfirmationPage = () => {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {data.answers.map((a) => (
                         <div key={a.questionId} className="bg-gray-50 rounded-lg px-3 py-2.5">
-                          <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-0.5">
+                          <p className="text-13px font-semibold text-gray-400 uppercase tracking-wider mb-0.5">
                             {a.questionId.replace(/_/g, ' ')}
                           </p>
                           <p className="text-xs font-semibold text-gray-700 capitalize">
@@ -283,15 +283,13 @@ const EvictionQuizConfirmationPage = () => {
               Start a New Quiz
             </Link>
             <span className="hidden sm:block text-gray-200">·</span>
-            <a
-              href="https://clients.clio.com/login"
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              to="/client/login"
               className="flex items-center gap-2 text-sm font-semibold text-[#00cfff] hover:text-[#00b8e6] cursor-pointer transition-colors whitespace-nowrap"
             >
-              <i className="ri-external-link-line"></i>
+              <i className="ri-arrow-right-line"></i>
               Client Portal
-            </a>
+            </Link>
           </div>
 
         </div>

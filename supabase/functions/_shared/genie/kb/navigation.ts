@@ -4,15 +4,17 @@
  */
 
 export const NAVIGATION = [
-  { questionType: "Overview of everything offered", paths: ["/services", "/what-we-do"] },
-  { questionType: "Divorce services, packages, pricing", paths: ["/divorces"] },
-  { questionType: "Find out which divorce forms you need", paths: ["/divorce-assistant"] },
+  { questionType: "Currently available services", paths: ["/divorces", "/child-custody", "/restraining-order"] },
+  /* Archived service navigation; do not direct visitors to these offers while under development:
   { questionType: "Eviction help (landlords & tenants)", paths: ["/evictions", "/eviction-assistant", "/eviction-quiz"] },
   { questionType: "Mediation / settlement agreements", paths: ["/mediations"] },
   { questionType: "Small claims filing & collection", paths: ["/small-claims"] },
   { questionType: "LLC / S-Corp / DBA formation", paths: ["/business-formation"] },
-  { questionType: "Restraining orders", paths: ["/restraining-order", "/restraining-order-quiz"] },
   { questionType: "Full list of document services", paths: ["/other-legal-services"] },
+  */
+  { questionType: "Divorce services, packages, pricing", paths: ["/divorces"] },
+  { questionType: "Find out which divorce forms you need", paths: ["/divorce-assistant"] },
+  { questionType: "Restraining orders", paths: ["/restraining-order", "/restraining-order-quiz"] },
   { questionType: "Browse/buy document products", paths: ["/store"] },
   { questionType: "Frequently asked questions", paths: ["/faqs"] },
   { questionType: "How the process works step by step", paths: ["/services", "/what-to-expect"] },

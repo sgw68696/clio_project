@@ -1,7 +1,16 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '@/hooks/useAuth';
+import { checkoutGenieIdGuard, handleCheckoutGuard, shopifyAuthHeaders } from '@/lib/genie-checkout';
 import type { PricingPlan, QuizAnswer, DocumentItem } from '../types';
 
 const SUPABASE_URL = import.meta.env.VITE_PUBLIC_SUPABASE_URL;
+
+const openShopifyProductWithGenie = (productUrl: string, genieId: string): void => {
+  const url = new URL(productUrl);
+  url.searchParams.set('genie_id', genieId);
+  window.open(url.toString(), '_blank');
+};
 
 interface ShopifyVariant {
   id: string;
@@ -55,7 +64,9 @@ const ROResultPricing = ({ plans, answers, documents, recommendedPlanName }: ROR
   const popularPlan = recommendedPlanName
     ? (plans.find((p) => p.name === recommendedPlanName) ?? plans.find((p) => p.popular)!)
     : plans.find((p) => p.popular)!;
-  const basicPlan = plans.find((p) => p.name === 'Basic Protection')!;
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const basicPlan = plans.find((p) => p.name === "Genie, Let's Get Started")!;
 
   const [shopifyProducts, setShopifyProducts] = useState<ShopifyProduct[]>([]);
   const [productsLoaded, setProductsLoaded] = useState(false);
@@ -100,15 +111,32 @@ const ROResultPricing = ({ plans, answers, documents, recommendedPlanName }: ROR
 
   const handleBuyNow = async (plan: PricingPlan) => {
     setBuyNowError(null);
+    setBuyingNow(plan.name);
+
+    // Path 2 gate: checkout requires a logged-in Genie account so the
+    // order carries a unique genie_id. Anonymous buyers go to signup first.
+    // This runs BEFORE any fallback so even a direct product link is gated.
+    const currentUrl = window.location.pathname + window.location.search;
+    const guard = await checkoutGenieIdGuard(user, currentUrl);
+    if (guard.ok === false) {
+      if (handleCheckoutGuard(guard, currentUrl, navigate)) {
+        return;
+      }
+      setBuyNowError('Your account is not fully set up yet. Please contact us before checkout.');
+      setBuyingNow(null);
+      return;
+    }
+    const genieId = guard.genieId;
+
     const match = findVariant(plan);
 
     if (!match) {
-      window.open(plan.fallbackUrl, '_blank');
+      openShopifyProductWithGenie(plan.fallbackUrl, genieId);
+      setBuyingNow(null);
       return;
     }
 
     const { variant } = match;
-    setBuyingNow(plan.name);
 
     try {
       sessionStorage.setItem('ro_quiz_order', JSON.stringify({
@@ -127,7 +155,7 @@ const ROResultPricing = ({ plans, answers, documents, recommendedPlanName }: ROR
         `${SUPABASE_URL}/functions/v1/shopify-store-products?action=createCart`,
         {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', ...await shopifyAuthHeaders() },
           body: JSON.stringify({
             lines: [
               {
@@ -137,10 +165,11 @@ const ROResultPricing = ({ plans, answers, documents, recommendedPlanName }: ROR
                   { key: 'Case Type', value: 'Restraining Order' },
                   { key: 'Selected Package', value: plan.name },
                   { key: 'Selected Forms', value: documents.filter((d) => d.selected).map((d) => d.code).join(', ') },
+                  { key: 'genie_id', value: genieId },
                 ],
               },
             ],
-            attributes: buildCartAttributes(answers, documents, plan.name),
+            attributes: [...buildCartAttributes(answers, documents, plan.name), { key: 'genie_id', value: genieId }],
           }),
         }
       );
@@ -154,13 +183,13 @@ const ROResultPricing = ({ plans, answers, documents, recommendedPlanName }: ROR
 
       const checkoutUrl = data.cart?.checkoutUrl;
       if (!checkoutUrl) {
-        window.open(plan.fallbackUrl, '_blank');
+        openShopifyProductWithGenie(plan.fallbackUrl, genieId);
         return;
       }
 
       window.open(checkoutUrl, '_blank');
     } catch {
-      window.open(plan.fallbackUrl, '_blank');
+      openShopifyProductWithGenie(plan.fallbackUrl, genieId);
     } finally {
       setBuyingNow(null);
     }
@@ -180,7 +209,7 @@ const ROResultPricing = ({ plans, answers, documents, recommendedPlanName }: ROR
               Recommended for Your Situation
             </p>
             <h3 className="text-white font-black text-lg leading-tight">
-              For most situations like yours, we recommend <span className="text-[#00cfff]">Urgent Protection</span> to ensure everything is prepared quickly and correctly.
+              For most situations like yours, we recommend <span className="text-[#00cfff]">Genie Take This Off My Hands</span> to ensure everything is prepared quickly and correctly.
             </h3>
             <p className="text-white/50 text-xs mt-2 leading-relaxed">
               {popularPlan.tagline}
@@ -211,7 +240,7 @@ const ROResultPricing = ({ plans, answers, documents, recommendedPlanName }: ROR
             disabled={buyingNow === basicPlan.name || !productsLoaded}
             className="text-white/70 underline cursor-pointer hover:text-white transition-colors disabled:opacity-50"
           >
-            Start with Basic Protection ({basicPlan.price})
+            Start with Genie, Let's Get Started ({basicPlan.price})
           </button>
         </p>
       </div>
@@ -321,7 +350,7 @@ const ROResultPricing = ({ plans, answers, documents, recommendedPlanName }: ROR
       <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
         {[
           { icon: 'ri-shield-check-line', label: 'Licensed & Bonded LDA', sub: 'LDA #2018007072 · California' },
-          { icon: 'ri-time-line', label: '24–48 Hour Turnaround', sub: 'Urgent Protection package' },
+          { icon: 'ri-time-line', label: '24–48 Hour Turnaround', sub: 'Genie Take This Off My Hands package' },
           { icon: 'ri-lock-2-line', label: 'Flat Fee — No Surprises', sub: 'One price, everything included' },
         ].map((item) => (
           <div key={item.label} className="flex items-center gap-3 bg-white border border-gray-100 rounded-xl px-4 py-3.5">

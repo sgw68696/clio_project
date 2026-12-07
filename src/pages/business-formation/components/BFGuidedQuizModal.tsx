@@ -78,7 +78,7 @@ const PACKAGES: Record<PackageKey, {
   highlight: boolean;
 }> = {
   foundation: {
-    name: 'Foundation',
+    name: "Business Formation — Genie, Let's Get Started",
     price: '$399',
     tagline: 'For simple, solo setups',
     desc: 'Everything you need to get your business legally formed and ready to operate — at the most accessible price.',
@@ -93,12 +93,12 @@ const PACKAGES: Record<PackageKey, {
     highlight: false,
   },
   fullbuild: {
-    name: 'Full Build',
+    name: 'Business Formation — Genie Take This Off My Hands',
     price: '$649',
     tagline: 'Most popular — best value',
     desc: 'We prepare and file everything for you. Done correctly with no stress — the most popular choice for a reason.',
     items: [
-      'Everything in Foundation',
+      "Everything in Business Formation — Genie, Let's Get Started",
       'State filing service — we file for you',
       'Statement of Information',
       'Banking & Initial Resolutions',
@@ -108,12 +108,12 @@ const PACKAGES: Record<PackageKey, {
     highlight: true,
   },
   empire: {
-    name: 'Empire',
+    name: 'Business Formation — Genie VIP',
     price: '$999',
     tagline: 'For advanced or multi-member businesses',
     desc: 'For multi-member businesses, S-Corp elections, and complex structures that need everything done right.',
     items: [
-      'Everything in Full Build',
+      'Everything in Business Formation — Genie Take This Off My Hands',
       'S-Corp Election (Form 2553)',
       'Multi-member Operating Agreement',
       'Buy-Sell Agreement template',
@@ -548,7 +548,7 @@ const BFGuidedQuizModal = ({ isOpen, onClose }: BFGuidedQuizModalProps) => {
                     onClick={() => { onClose(); navigate(buildCheckoutUrl('empire')); }}
                     className="block w-full text-center border-2 border-black text-black font-black text-sm py-3 whitespace-nowrap cursor-pointer hover:bg-black hover:text-white transition-all duration-300"
                   >
-                    View Empire Package Options →
+                    View Business Formation — Genie VIP Package Options →
                   </button>
                 </div>
               )}

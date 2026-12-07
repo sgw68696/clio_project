@@ -27,7 +27,7 @@ export const POLICIES: PolicySummary[] = [
     name: "Terms & Conditions",
     path: "/terms-and-conditions",
     summary:
-      "Governs all services. Two-step agreement: checkout confirmation on Shopify plus a written Client Agreement signed in the Clio portal before work begins. Flat fees disclosed up front; sensitive data lives in the Clio portal; liability is capped at the amount paid for the specific service.",
+      "Governs all services. Two-step agreement: checkout confirmation on Shopify plus a written Client Agreement signed in the secure client portal before work begins. Flat fees disclosed up front; sensitive data stays in the secure client portal; liability is capped at the amount paid for the specific service.",
     keyPoints: [
       "Written Client Agreement required before any work begins (B&P §6410)",
       "Client selects their own documents and is responsible for filing and deadlines",
@@ -42,7 +42,7 @@ export const POLICIES: PolicySummary[] = [
       "Explains what information is collected (contact details, case info for document prep, payment handled by Shopify), why it's used, and your CCPA/CPRA rights. We do not sell or share personal information.",
     keyPoints: [
       "Used to prepare documents, process orders, communicate, and comply with LDA rules",
-      "Third-party processors: Shopify (payments), Clio (intake + sensitive data), Zapier (automation), Readdy.ai (hosting), opt-in email vendor",
+      "Third-party processors: Shopify (payments), Zapier (automation), Readdy.ai (hosting), opt-in email vendor",
       "CCPA/CPRA rights: know, delete, correct; limit use of sensitive personal information — email info@thelegaldocumentgenie.com; responses within 45 days",
       "Not directed to children under 18; data kept only as long as needed then deleted/de-identified",
     ],

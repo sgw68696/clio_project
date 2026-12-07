@@ -1,9 +1,77 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
+
+function jwtPayload(token: string): Record<string, unknown> | null {
+  const parts = token.split(".");
+  if (parts.length !== 3) return null;
+  try {
+    const segment = parts[1];
+    const padded = segment + "=".repeat((4 - (segment.length % 4)) % 4);
+    const json = atob(padded.replace(/-/g, "+").replace(/_/g, "/"));
+    const value: unknown = JSON.parse(json);
+    return value && typeof value === "object"
+      ? (value as Record<string, unknown>)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+type ClientAuth =
+  | { ok: true; userId: string }
+  | { ok: false; error: "unauthenticated" | "mfa_required" };
+
+async function verifyClientUser(req: Request): Promise<ClientAuth> {
+  try {
+    const authorization = req.headers.get("authorization") ?? "";
+    const token = authorization.startsWith("Bearer ")
+      ? authorization.slice("Bearer ".length).trim()
+      : "";
+    if (!token) return { ok: false, error: "unauthenticated" };
+
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY");
+    if (!supabaseUrl || !supabaseAnonKey)
+      return { ok: false, error: "unauthenticated" };
+
+    const userClient = createClient(supabaseUrl, supabaseAnonKey, {
+      global: { headers: { Authorization: `Bearer ${token}` } },
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+
+    const { data: userData, error: userError } = await userClient.auth.getUser(
+      token
+    );
+    if (userError || !userData?.user)
+      return { ok: false, error: "unauthenticated" };
+
+    const claims = jwtPayload(token);
+    if (!claims || claims.aal !== "aal2")
+      return { ok: false, error: "mfa_required" };
+
+    return { ok: true, userId: userData.user.id };
+  } catch {
+    return { ok: false, error: "unauthenticated" };
+  }
+}
+
+interface ShopifyProductsResponse {
+  errors?: unknown;
+  data?: {
+    products?: {
+      edges?: { node: unknown }[];
+      pageInfo?: {
+        hasNextPage?: boolean;
+        endCursor?: string | null;
+      };
+    };
+  };
+}
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -183,6 +251,18 @@ serve(async (req) => {
 
     // --- CREATE CART / CHECKOUT ---
     if (action === "createCart" && req.method === "POST") {
+      const auth = await verifyClientUser(req);
+      if (!auth.ok) {
+        const status = auth.error === "mfa_required" ? 403 : 401;
+        const message = auth.error === "mfa_required"
+          ? "Two-step verification is required before checkout."
+          : "Please sign in to continue.";
+        return new Response(
+          JSON.stringify({ error: { code: auth.error, message } }),
+          { status, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+
       const body = await req.json();
       const { lines, attributes } = body;
 
@@ -330,7 +410,7 @@ serve(async (req) => {
         }
       `;
 
-      const response = await fetch(
+      const response: Response = await fetch(
         `https://${shopifyDomain}/api/2024-01/graphql.json`,
         {
           method: "POST",
@@ -353,7 +433,7 @@ serve(async (req) => {
         );
       }
 
-      const data = await response.json();
+      const data: ShopifyProductsResponse = await response.json();
 
       if (data.errors) {
         return new Response(
@@ -373,8 +453,9 @@ serve(async (req) => {
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (error) {
+    const message = error instanceof Error ? error.message : "Unknown error";
     return new Response(
-      JSON.stringify({ error: "Internal server error", details: error.message }),
+      JSON.stringify({ error: "Internal server error", details: message }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }

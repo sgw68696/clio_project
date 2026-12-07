@@ -1,4 +1,4 @@
-import type { DocumentItem } from './types';
+import type { DocumentItem, PricingPlan } from './types';
 
 export const QUESTIONS = [
   {
@@ -147,5 +147,57 @@ export const ALL_DOCUMENTS: DocumentItem[] = [
     learnMore: 'California uses a guideline formula to calculate child support based on income and custody time. This attachment is required whenever minor children are involved. Source: California Courts.',
     selected: false,
     alwaysRequired: false,
+  },
+];
+
+// Main service packages — mirrors the tiers on the /divorces landing page.
+// productKeyword is the exact Shopify handle so ResultPricing.findVariant
+// resolves the variant deterministically; shopifyProductUrl is the fallback.
+export const PRICING_PLANS: PricingPlan[] = [
+  {
+    name: "Genie, Let's Get Started",
+    price: '$1,799',
+    tagline: '"I just need the paperwork done."',
+    popular: false,
+    features: [
+      'Document preparation',
+      'California court-compliant forms',
+      'Filing instructions',
+      'Standard turnaround',
+    ],
+    cta: 'Get Started',
+    productKeyword: 'the-genie',
+    shopifyProductUrl: 'https://thelegaldocumentgenie.myshopify.com/products/the-genie',
+  },
+  {
+    name: 'Genie Take This Off My Hands',
+    price: '$2,600',
+    tagline: '"We handle the filing for you."',
+    popular: true,
+    features: [
+      "Everything in Genie, Let's Get Started",
+      'Reviewed for accuracy',
+      'Filing INCLUDED — we handle it for you',
+      '48-hour turnaround',
+      'Court acceptance guarantee',
+    ],
+    cta: 'Get Started',
+    productKeyword: 'the-escape',
+    shopifyProductUrl: 'https://thelegaldocumentgenie.myshopify.com/products/the-escape',
+  },
+  {
+    name: 'Genie VIP',
+    price: '$3,400',
+    tagline: '"I want white-glove service, start to finish."',
+    popular: false,
+    features: [
+      'Everything in Genie Take This Off My Hands',
+      'Priority handling',
+      'VIP support',
+      'Fastest turnaround',
+    ],
+    cta: 'Choose Genie VIP',
+    productKeyword: 'the-full-wish',
+    shopifyProductUrl: 'https://thelegaldocumentgenie.myshopify.com/products/the-full-wish',
   },
 ];

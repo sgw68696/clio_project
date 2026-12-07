@@ -1,4 +1,4 @@
-import type { RouteObject } from "react-router-dom";
+import { Navigate, type RouteObject } from "react-router-dom";
 import NotFound from "../pages/NotFound";
 import Home from "../pages/home/page";
 import ContactPage from "../pages/contact/page";
@@ -17,7 +17,6 @@ import WhatWeDoPage from "../pages/what-we-do/page";
 import StorePage from "../pages/store/page";
 import ProductDetailPage from "../pages/store/product/page";
 import CategoryStorePage from "../pages/store/category/page";
-import DivorceAssistantPage from "../pages/divorce-assistant/page";
 import CheckoutPage from "../pages/checkout/page";
 import OtherLegalServicesPage from "../pages/other-legal-services/page";
 import EvictionAssistantPage from "../pages/eviction-assistant/page";
@@ -25,6 +24,7 @@ import EvictionQuizPage from "../pages/eviction-quiz/page";
 import EvictionQuizConfirmationPage from "../pages/eviction-quiz-confirmation/page";
 import DivorceConfirmationPage from "../pages/divorce-assistant-confirmation/page";
 import RestrainingOrderPage from "../pages/restraining-order/page";
+import ChildCustodyPage from "../pages/child-custody/page";
 import RestrainingOrderConfirmationPage from "../pages/restraining-order-confirmation/page";
 import ROQuizPage from "../pages/restraining-order-quiz/page";
 import ROQuizConfirmationPage from "../pages/restraining-order-quiz-confirmation/page";
@@ -42,22 +42,29 @@ import AdminLogin from "../pages/admin/login/page";
 import AdminDashboard from "../pages/admin/dashboard/page";
 import AdminChat from "../pages/admin/chat/page";
 import AdminConversations from "../pages/admin/conversations/page";
-import AdminAnalytics from "../pages/admin/analytics/page";
 import AdminEscalations from "../pages/admin/escalations/page";
-import AdminKB from "../pages/admin/manage/kb/page";
 import AdminSettings from "../pages/admin/settings/page";
 import AdminClients from "../pages/admin/clients/page";
+import AdminClientDetails from "../pages/admin/clients/[clientId]";
 import AdminCallbacks from "../pages/admin/callbacks/page";
+import AdminMeetings from "../pages/admin/meetings/page";
+import AdminJourney from "../pages/admin/journey/page";
+import AdminJourneyMatter from "../pages/admin/journey/[matterId]";
 import ClientLayout from "../pages/client/layout/ClientLayout";
 import RequireClient from "../pages/client/layout/RequireClient";
 import ClientLogin from "../pages/client/login/page";
+import ClientSignUp from "../pages/client/signup/page";
+import ClientForgotPassword from "../pages/client/forgot-password/page";
+import ClientResetPassword from "../pages/client/reset-password/page";
 import ClientDashboard from "../pages/client/dashboard/page";
 import ClientJourney from "../pages/client/journey/page";
 import ClientDocuments from "../pages/client/documents/page";
-import ClientCareTeam from "../pages/client/care-team/page";
+import ClientMatters from "../pages/client/matters/page";
+import ClientMatterDetail from "../pages/client/matters/[matterId]/page";
 import ClientGenie from "../pages/client/genie/page";
 import ClientMessages from "../pages/client/messages/page";
 import ClientCallback from "../pages/client/callback/page";
+import ClientBooking from "../pages/client/booking/page";
 import ClientSettings from "../pages/client/settings/page";
 import ClientMFASetup from "../pages/client/mfa/setup/page";
 import ClientMFAVerify from "../pages/client/mfa/verify/page";
@@ -150,7 +157,7 @@ const routes: RouteObject[] = [
   },
   {
     path: "/divorce-assistant",
-    element: <DivorceAssistantPage />,
+    element: <Navigate to="/divorces" replace />,
   },
   {
     path: "/checkout",
@@ -179,6 +186,10 @@ const routes: RouteObject[] = [
   {
     path: "/restraining-order",
     element: <RestrainingOrderPage />,
+  },
+  {
+    path: "/child-custody",
+    element: <ChildCustodyPage />,
   },
   {
     path: "/restraining-order/confirmation",
@@ -213,6 +224,18 @@ const routes: RouteObject[] = [
     element: <AdminLogin />,
   },
   {
+    path: "/admin/mfa/setup",
+    element: <ClientMFASetup />,
+  },
+  {
+    path: "/admin/mfa/verify",
+    element: <ClientMFAVerify />,
+  },
+  {
+    path: "/admin/mfa/recovery",
+    element: <ClientMFARecovery />,
+  },
+  {
     path: "/admin",
     element: (
       <RequireAdmin>
@@ -224,17 +247,31 @@ const routes: RouteObject[] = [
       { path: "dashboard", element: <AdminDashboard /> },
       { path: "chat", element: <AdminChat /> },
       { path: "conversations", element: <AdminConversations /> },
-      { path: "analytics", element: <AdminAnalytics /> },
       { path: "escalations", element: <AdminEscalations /> },
       { path: "clients", element: <AdminClients /> },
+      { path: "clients/:clientId", element: <AdminClientDetails /> },
       { path: "callbacks", element: <AdminCallbacks /> },
-      { path: "manage/kb", element: <AdminKB /> },
+      { path: "meetings", element: <AdminMeetings /> },
+      { path: "journey", element: <AdminJourney /> },
+      { path: "journey/:matterId", element: <AdminJourneyMatter /> },
       { path: "settings", element: <AdminSettings /> },
     ],
   },
   {
     path: "/client/login",
     element: <ClientLogin />,
+  },
+  {
+    path: "/client/signup",
+    element: <ClientSignUp />,
+  },
+  {
+    path: "/client/forgot-password",
+    element: <ClientForgotPassword />,
+  },
+  {
+    path: "/client/reset-password",
+    element: <ClientResetPassword />,
   },
   {
     path: "/client/mfa/setup",
@@ -259,11 +296,19 @@ const routes: RouteObject[] = [
       { index: true, element: <Navigate to="/client/dashboard" replace /> },
       { path: "dashboard", element: <ClientDashboard /> },
       { path: "journey", element: <ClientJourney /> },
+      // List of purchased services + one service in full. The detail route is
+      // URL-driven so a service can be deep-linked; it also writes the id into
+      // the shared selection so the other pages follow.
+      { path: "matters", element: <ClientMatters /> },
+      { path: "matters/:matterId", element: <ClientMatterDetail /> },
       { path: "documents", element: <ClientDocuments /> },
-      { path: "care-team", element: <ClientCareTeam /> },
+      // `care-team` was removed along with its page: there is no client-read
+      // policy on `staff`, so there is nothing for it to render. Clients reach
+      // their team through `genie`, `messages` and `callback` instead.
       { path: "genie", element: <ClientGenie /> },
       { path: "messages", element: <ClientMessages /> },
       { path: "callback", element: <ClientCallback /> },
+      { path: "booking", element: <ClientBooking /> },
       { path: "settings", element: <ClientSettings /> },
     ],
   },

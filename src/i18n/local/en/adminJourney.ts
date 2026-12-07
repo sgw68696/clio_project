@@ -1,0 +1,147 @@
+const en = {
+  'adminJourney.title': 'Journey',
+  'adminJourney.subtitle':
+    'Move each matter through the Genie Journey. Every action records a stage and a timestamp.',
+  'adminJourney.searchPlaceholder': 'Search clients, services...',
+  'adminJourney.loading': 'Loading matters...',
+  'adminJourney.error': 'Could not load matters.',
+  'adminJourney.empty': 'No matters yet.',
+  'adminJourney.noMatch': 'No matters match your search.',
+  'adminJourney.refresh': 'Refresh',
+  'adminJourney.close': 'Close',
+
+  'adminJourney.col.client': 'Client',
+  'adminJourney.col.service': 'Service',
+  'adminJourney.col.matter': 'Matter',
+  'adminJourney.col.status': 'Furthest stage',
+  'adminJourney.col.created': 'Created',
+  'adminJourney.col.actions': 'Actions',
+
+  'adminJourney.filter.all': 'All',
+  'adminJourney.filter.none': 'Not started',
+
+  'adminJourney.action.open': 'Open',
+  'adminJourney.action.selectHint': 'Select a matter to see its actions.',
+  'adminJourney.panel.resize': 'Resize the actions panel',
+  'adminJourney.fw001.label': 'Complimentary FW-001',
+  'adminJourney.fw001.pending': 'Client has not answered',
+  'adminJourney.fw001.requested': 'Requested',
+  'adminJourney.fw001.declined': 'Declined',
+  'adminJourney.documentPrep.title': 'Document preparation checklist',
+  'adminJourney.documentPrep.body': 'Use the client’s FW-001 choice when preparing this case.',
+  'adminJourney.documentPrep.fw001.requested': 'Prepare the FW-001 application at no additional charge.',
+  'adminJourney.documentPrep.fw001.declined': 'The client declined the complimentary application.',
+  'adminJourney.documentPrep.fw001.pending': 'Waiting for the client’s choice.',
+  'adminJourney.documentPrep.fw001.status': 'Requested',
+  'adminJourney.detail.back': 'Back to Journey',
+  'adminJourney.detail.notFound': 'Matter not found.',
+  'adminJourney.detail.eyebrow': 'Client matter',
+  'adminJourney.detail.currentStage': 'Current stage',
+  'adminJourney.detail.actionsTitle': 'Matter actions',
+  'adminJourney.detail.actionsSubtitle': 'Manage intake, outstanding information, and journey progress.',
+
+  'adminJourney.send.title': 'Send an intake or meeting link',
+  'adminJourney.send.body':
+    "Share the client's intake or appointment link. The client can open it from their portal.",
+  'adminJourney.send.label': 'Intake or meeting link',
+  'adminJourney.send.placeholder': 'Paste the intake or meeting URL',
+  'adminJourney.send.hint':
+    'The link is available on the client dashboard and journey page. Sending it here does not email the client.',
+  'adminJourney.send.cta': 'Send link',
+  'adminJourney.send.correct': 'Update link',
+  'adminJourney.send.remove': 'Delete link',
+  'adminJourney.send.clientSubmitted': 'Client marked this step complete {{when}}.',
+  'adminJourney.send.sentTitle': 'The client can open this link',
+  'adminJourney.send.withdrawnTitle': 'No link is live',
+  'adminJourney.send.withdrawnBody':
+    'This link was sent and then withdrawn, so the client cannot open it. Send a new one when you are ready.',
+  'adminJourney.send.invalidStored':
+    'The saved link is not a valid https URL, so it is not shown. Clear the field above and send a new link to replace it.',
+  'adminJourney.send.sentAt': 'Sent {{when}} by {{by}}',
+  'adminJourney.send.unknownStaff': 'the team',
+  'adminJourney.send.noEmail': 'This does not email the client. They can open the link from their dashboard and journey page.',
+
+  'adminJourney.missing.title': 'Outstanding information',
+  'adminJourney.missing.body': 'List anything the client still needs to send. They see it in their portal.',
+  'adminJourney.missing.placeholder': 'e.g. Copy of photo ID',
+  'adminJourney.missing.add': 'Add request',
+  'adminJourney.missing.empty': 'No outstanding requests.',
+  'adminJourney.missing.markReceived': 'Mark received',
+  'adminJourney.missing.remove': 'Remove',
+  'adminJourney.missing.responded': 'Client Responded',
+  'adminJourney.missing.waiting': 'Waiting on Client',
+  'adminJourney.missing.responseTitle': 'Client response',
+  'adminJourney.missing.responseItem': 'Requested information',
+  'adminJourney.missing.responseSubmittedAt': 'Submitted',
+  'adminJourney.missing.responseUnavailable': 'No response text is available for this request.',
+  'adminJourney.missing.viewResponse': 'View client response for {{item}}',
+  'adminJourney.missing.historyButton': 'Request history',
+  'adminJourney.missing.historyTitle': 'Information request history',
+  'adminJourney.missing.historyEmpty': 'No information requests have been recorded.',
+  'adminJourney.missing.requestedAt': 'Requested',
+  'adminJourney.missing.adminNote': 'Admin note',
+  'adminJourney.missing.noClientResponse': 'No client response has been recorded.',
+  'adminJourney.missing.status.pending': 'Waiting on client',
+  'adminJourney.missing.status.submitted': 'Client responded',
+  'adminJourney.missing.status.received': 'Received',
+
+  'adminJourney.stages.title': 'Record a stage',
+  'adminJourney.stages.body':
+    'Mark a stage as reached once you have actually done that work. Each one is stamped with your name and the time.',
+  'adminJourney.stages.next': 'Next',
+  'adminJourney.stages.any': 'Also available',
+  'adminJourney.stages.allDone': 'Every stage is recorded. Nothing left to mark.',
+  'adminJourney.stages.anyOrder':
+    'You can record any stage, not only the next one — simple matters often skip steps.',
+
+  'adminJourney.history.title': 'Status history',
+  'adminJourney.history.empty': 'No stages recorded yet.',
+  'adminJourney.history.recorded': 'Stage reached',
+  'adminJourney.confirm.title': 'Confirm stage change',
+  'adminJourney.confirm.advanceTo': 'Set this client to {{stage}}?',
+  'adminJourney.confirm.hint':
+    'This records the stage and updates what the client sees on their journey.',
+  'adminJourney.confirm.irreversible':
+    'This cannot be undone. The stage is written to an append-only log, so a mis-click cannot be rolled back from this screen.',
+  'adminJourney.confirm.cancel': 'Cancel',
+  'adminJourney.confirm.confirm': 'Yes, record it',
+  'adminJourney.history.by': 'by',
+
+  'adminJourney.matterType.title': 'Matter type',
+  'adminJourney.matterType.body':
+    'Purchases start as "Purchased service". Change this to the practice area once you know it — this edits the existing matter and does not create a new one.',
+  'adminJourney.matterType.save': 'Save',
+
+  'adminJourney.done.stage': 'Stage recorded.',
+  'adminJourney.done.link_removed': 'Intake link removed. The client can no longer open it.',
+  'adminJourney.done.link_corrected': 'Intake link updated. The client now opens the new link.',
+  'adminJourney.done.matter_type': 'Matter type saved.',
+  'adminJourney.done.missing_added': 'Request added.',
+  'adminJourney.done.missing_received': 'Marked as received.',
+  'adminJourney.done.missing_removed': 'Request removed.',
+
+  'adminJourney.locked':
+    'Client emails are not wired up yet. Recording a stage does not email the client.',
+  'adminJourney.saving': 'Saving...',
+
+  'adminEscalations.title': 'Escalation Queue',
+  'adminEscalations.subtitle':
+    'Conversations flagged as needing human support team review.',
+  'adminEscalations.loading': 'Loading escalations...',
+  'adminEscalations.empty': 'No escalated conversations right now.',
+  'adminEscalations.error': 'Could not load escalations.',
+  'adminEscalations.noService': 'No linked matter',
+  'adminEscalations.reason.userRequested': 'Client asked for a person',
+  'adminEscalations.reason.modelFlagged': 'Assistant suggested a human',
+  'adminEscalations.reason.default': 'Escalated',
+  'adminEscalations.viewTranscript': 'View transcript',
+  'adminEscalations.markClosed': 'Mark closed',
+  'adminEscalations.confirmTitle': 'Close this conversation?',
+  'adminEscalations.confirmBody':
+    'This moves the conversation out of the escalation queue.',
+  'adminEscalations.confirm': 'Yes, close it',
+  'adminEscalations.cancel': 'Cancel',
+  'adminEscalations.closeFailed': 'Could not close this conversation.',
+};
+
+export default en;

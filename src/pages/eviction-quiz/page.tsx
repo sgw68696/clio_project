@@ -139,7 +139,11 @@ const EvictionQuizPage = () => {
           </p>
         </div>
 
-        <div className="max-w-2xl mx-auto px-6 py-10 md:py-16">
+        <div
+          className={`max-w-2xl mx-auto px-6 pt-10 md:pt-16 ${
+            stage === 'result' && role ? '' : 'pb-10 md:pb-16'
+          }`}
+        >
 
           {/* Progress bar — shown during questions */}
           {stage === 'questions' && (
@@ -239,18 +243,21 @@ const EvictionQuizPage = () => {
                 role={role}
               />
 
-              {/* Pricing */}
-              <EvictionResultPricing
-                plans={pricingPlans}
-                role={role}
-                answers={answers}
-                documents={documents}
-              />
-
-
             </div>
           )}
         </div>
+
+        {/* Pricing — rendered in a wider container so the cards aren't congested */}
+        {stage === 'result' && role && (
+          <div className="max-w-5xl mx-auto px-6 pb-10 md:pb-16 animate-fadeIn">
+            <EvictionResultPricing
+              plans={pricingPlans}
+              role={role}
+              answers={answers}
+              documents={documents}
+            />
+          </div>
+        )}
       </main>
 
       <Footer />

@@ -26,7 +26,7 @@ We are not a law firm. We do not provide legal advice, legal representation, or 
 • Payment information (processed securely through Shopify — we do not store your payment card data)`,
       },
       {
-        title: 'b. Sensitive Personal Information (Collected via Clio Only)',
+        title: 'b. Sensitive Personal Information (Collected via Secure Portal)',
         body: `To prepare your legal documents, sensitive personal information is required. This includes:
 
 • Social Security number
@@ -35,7 +35,7 @@ We are not a law firm. We do not provide legal advice, legal representation, or 
 • Financial information relevant to your case
 • Information about minor children, if applicable
 
-This information is entered directly by you into our secure client portal, powered by Clio. We do not collect or store sensitive personal information on our own servers or website.`,
+This information is entered directly by you into our secure client portal. We do not collect or store sensitive personal information on our own servers or website.`,
       },
       {
         title: 'c. Information We Collect Automatically',
@@ -67,7 +67,7 @@ We do not use your information for any purpose beyond what is described above wi
   {
     id: 'sensitive-info',
     title: '4. Sensitive Personal Information — Specific Protections',
-    content: `Sensitive personal information collected through our Clio client portal is:
+    content: `Sensitive personal information collected through our secure client portal is:
 
 • Never sold to third parties
 • Never used for marketing or advertising purposes
@@ -82,8 +82,6 @@ You have the right to limit the use of your sensitive personal information. To e
     content: `We work with the following trusted third-party platforms to operate our business. Each is responsible for the security of the data it handles on our behalf:
 
 Shopify — Payment processing and order management. Shopify handles all payment transactions. We do not store your credit card information.
-
-Clio — Secure client intake forms and case management. Sensitive personal information is entered and stored within Clio's platform.
 
 Zapier — Workflow automation between our platforms. Zapier may transmit non-sensitive information (such as name and email) between our systems to initiate your case.
 
@@ -128,7 +126,7 @@ To exercise any of these rights, contact us at: info@thelegaldocumentgenie.com. 
     title: '8. Data Security',
     content: `We take the security of your information seriously. We implement reasonable administrative, technical, and physical safeguards to protect your personal information from unauthorized access, disclosure, alteration, or destruction.
 
-Sensitive personal information is handled exclusively through Clio, a platform purpose-built for legal practice management with industry-standard security controls. Payment information is processed exclusively through Shopify's secure infrastructure.
+Sensitive personal information is handled exclusively through our secure client portal, which uses industry-standard security controls. Payment information is processed exclusively through Shopify's secure infrastructure.
 
 No method of transmission over the internet is 100% secure. While we strive to protect your information, we cannot guarantee absolute security.`,
   },

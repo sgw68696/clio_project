@@ -1,9 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
+import { useSearchParams, Link, useNavigate } from 'react-router-dom';
 import Navbar from '@/components/feature/Navbar';
 import Footer from '@/components/feature/Footer';
 import TalkToHuman from '@/pages/checkout/components/TalkToHuman';
 import CheckoutFaq from '@/pages/checkout/components/CheckoutFaq';
+import { useAuth } from '@/hooks/useAuth';
+import { checkoutGenieIdGuard, handleCheckoutGuard, shopifyAuthHeaders } from '@/lib/genie-checkout';
 
 interface QuizAnswer { question: string; answer: string; }
 interface QuizResult { entity: string; title: string; }
@@ -33,7 +35,7 @@ interface BFPlan {
 const BF_PLANS: BFPlan[] = [
   {
     id: 'foundation',
-    name: 'Foundation',
+    name: "Business Formation — Genie, Let's Get Started",
     price: 399,
     priceDisplay: '$399',
     tagline: 'For simple, solo setups',
@@ -49,14 +51,14 @@ const BF_PLANS: BFPlan[] = [
   },
   {
     id: 'fullbuild',
-    name: 'Full Build',
+    name: 'Business Formation — Genie Take This Off My Hands',
     price: 649,
     priceDisplay: '$649',
     tagline: 'Most Popular — We file everything for you',
     bnpl: 'as low as $55/mo',
     keyword: 'full build',
     benefits: [
-      { icon: 'ri-file-text-line', label: 'Everything in Foundation', detail: 'All document preparation and filing instructions included' },
+      { icon: 'ri-file-text-line', label: "Everything in Business Formation — Genie, Let's Get Started", detail: 'All document preparation and filing instructions included' },
       { icon: 'ri-building-2-line', label: 'State filing service — we file for you', detail: 'We submit your formation documents directly to the state' },
       { icon: 'ri-file-list-line', label: 'Statement of Information', detail: 'Required annual filing prepared and submitted on your behalf' },
       { icon: 'ri-bank-line', label: 'Banking & Initial Resolutions', detail: 'Corporate resolutions needed to open your business bank account' },
@@ -65,14 +67,14 @@ const BF_PLANS: BFPlan[] = [
   },
   {
     id: 'empire',
-    name: 'Empire',
+    name: 'Business Formation — Genie VIP',
     price: 999,
     priceDisplay: '$999',
     tagline: 'For advanced or multi-member businesses',
     bnpl: 'as low as $84/mo',
     keyword: 'empire',
     benefits: [
-      { icon: 'ri-file-text-line', label: 'Everything in Full Build', detail: 'All documents, filing, and priority support included' },
+      { icon: 'ri-file-text-line', label: 'Everything in Business Formation — Genie Take This Off My Hands', detail: 'All documents, filing, and priority support included' },
       { icon: 'ri-government-line', label: 'S-Corp Election (Form 2553)', detail: 'Tax election filed correctly to maximize your savings' },
       { icon: 'ri-team-line', label: 'Multi-member Operating Agreement', detail: 'Comprehensive agreement covering all members and ownership' },
       { icon: 'ri-shake-hands-line', label: 'Buy-Sell Agreement template', detail: 'Protects all members if someone exits the business' },
@@ -196,12 +198,12 @@ const BFOrderSummary = ({
         <ul className="flex flex-col gap-2 mb-4">
           {quizAnswers.map((qa, i) => (
             <li key={i} className="flex flex-col gap-0.5">
-              <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide leading-tight">{qa.question}</span>
+              <span className="text-13px font-semibold text-gray-400 uppercase tracking-wide leading-tight">{qa.question}</span>
               <span className="text-xs text-gray-700 font-semibold">{qa.answer}</span>
             </li>
           ))}
         </ul>
-        <p className="text-[10px] text-gray-400 leading-relaxed pb-3 border-b border-gray-100">
+        <p className="text-13px text-gray-400 leading-relaxed pb-3 border-b border-gray-100">
           These responses are for reference only. The Legal Document Genie (LDA #2018007072) does not provide legal or tax advice. All decisions are your responsibility.
         </p>
       </div>
@@ -263,6 +265,8 @@ const BFOrderSummary = ({
 );
 
 const BusinessFormationCheckoutPage = () => {
+  const navigate = useNavigate();
+  const { user } = useAuth();
   const [searchParams] = useSearchParams();
   const planParam = searchParams.get('plan') ?? '';
   const entityParam = searchParams.get('entity') ?? '';
@@ -362,6 +366,22 @@ const BusinessFormationCheckoutPage = () => {
     setErrorMsg('');
 
     try {
+      // Path 2 gate: the purchase must be tied to a Genie account so the
+      // order carries a unique genie_id. Anonymous buyers go to signup/log in
+      // first and are returned here afterwards.
+      const currentUrl = window.location.pathname + window.location.search;
+      const guard = await checkoutGenieIdGuard(user, currentUrl);
+      if (guard.ok === false) {
+        if (handleCheckoutGuard(guard, currentUrl, navigate)) {
+          return;
+        }
+        setSubmitState('idle');
+        setErrorMsg(
+          'Your account is not fully set up yet. Please contact us before completing checkout.'
+        );
+        return;
+      }
+
       // Find the matching Shopify product by keyword — same pattern as divorce page
       const keyword = BF_PLAN_KEYWORDS[selectedPlanId] ?? selectedPlanId;
       const matchedProduct =
@@ -386,6 +406,7 @@ const BusinessFormationCheckoutPage = () => {
 
       // Build cart-level attributes (show on Shopify order)
       const cartAttributes: { key: string; value: string }[] = [
+        { key: 'genie_id', value: guard.genieId },
         { key: 'Customer Name', value: customerName },
         { key: 'Email', value: customerEmail },
         { key: 'Package', value: selectedPlan.name },
@@ -418,7 +439,7 @@ const BusinessFormationCheckoutPage = () => {
         `${SUPABASE_URL}/functions/v1/shopify-store-products?action=createCart`,
         {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', ...await shopifyAuthHeaders() },
           body: JSON.stringify({
             lines: [{ merchandiseId: variantId, quantity: 1, attributes: lineAttributes }],
             attributes: [
@@ -498,12 +519,12 @@ const BusinessFormationCheckoutPage = () => {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {quizAnswers.map((qa, i) => (
                         <div key={i} className="bg-white rounded-lg px-3 py-2 border border-[#00cfff]/20">
-                          <p className="text-[10px] text-gray-400 font-semibold uppercase tracking-wide leading-tight">{qa.question}</p>
+                          <p className="text-13px text-gray-400 font-semibold uppercase tracking-wide leading-tight">{qa.question}</p>
                           <p className="text-xs text-gray-800 font-semibold mt-0.5">{qa.answer}</p>
                         </div>
                       ))}
                     </div>
-                    <p className="text-[10px] text-gray-400 leading-relaxed">
+                    <p className="text-13px text-gray-400 leading-relaxed">
                       The Legal Document Genie (LDA #2018007072) does not provide legal, tax, or financial advice. All decisions are your responsibility.
                     </p>
                   </div>

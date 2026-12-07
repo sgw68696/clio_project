@@ -1,11 +1,15 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '@/hooks/useAuth';
+import { checkoutGenieIdGuard, createGenieCart, handleCheckoutGuard } from '@/lib/genie-checkout';
 
 const SUPABASE_URL = import.meta.env.VITE_PUBLIC_SUPABASE_URL;
 
 const SmallClaimsUpsellPage = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [buying, setBuying] = useState(false);
+  const [buyError, setBuyError] = useState('');
   const [declined, setDeclined] = useState(false);
 
   useEffect(() => {
@@ -14,8 +18,11 @@ const SmallClaimsUpsellPage = () => {
 
   const handleAccept = async () => {
     setBuying(true);
+    setBuyError('');
+    const currentUrl = window.location.pathname + window.location.search;
+
     try {
-      // Fetch products and find Get Paid ($449) product
+      // Fetch products and find Small Claims — Genie VIP ($449) product
       const productsRes = await fetch(`${SUPABASE_URL}/functions/v1/shopify-store-products`);
       const productsData = await productsRes.json();
       const products: Array<{
@@ -38,27 +45,56 @@ const SmallClaimsUpsellPage = () => {
         );
       });
 
-      if (target) {
-        const variantId = target.variants?.edges?.[0]?.node?.id;
-        if (variantId) {
-          const cartRes = await fetch(`${SUPABASE_URL}/functions/v1/shopify-store-products?action=createCart`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ lines: [{ merchandiseId: variantId, quantity: 1 }] }),
-          });
-          const cartData = await cartRes.json();
-          const checkoutUrl = cartData?.cart?.checkoutUrl;
-          if (checkoutUrl) {
-            window.location.href = checkoutUrl;
-            return;
-          }
+      const variantId = target?.variants?.edges?.[0]?.node?.id;
+
+      if (variantId) {
+        const result = await createGenieCart({
+          user,
+          currentUrl,
+          lines: [
+            {
+              merchandiseId: variantId,
+              attributes: [{ key: 'Case Type', value: 'Small Claims' }],
+            },
+          ],
+          attributes: [
+            { key: 'Case Type', value: 'Small Claims' },
+            { key: 'Selected Package', value: 'Small Claims — Genie VIP' },
+          ],
+        });
+        if (result.ok === true) {
+          window.location.href = result.checkoutUrl;
+          return;
         }
+        if (result.reason === 'login') {
+          navigate('/client/signup', { replace: true });
+          return;
+        }
+        if (result.reason === 'mfa-required') {
+          const mfaPath = result.gate === 'setup' ? 'setup' : 'verify';
+          navigate(`/client/mfa/${mfaPath}?next=${encodeURIComponent(currentUrl)}`, { replace: true });
+          return;
+        }
+        if (result.reason === 'no-genie-id') {
+          setBuyError('Your account is not fully set up yet. Please contact us before completing checkout.');
+          return;
+        }
+        setBuyError(result.message);
+        return;
       }
 
-      // Fallback to collection
-      window.location.href = 'https://puzzfn-jt.myshopify.com/collections/small-claims';
+      // No matching product — gate, then best-effort fallback to the store.
+      const guard = await checkoutGenieIdGuard(user, currentUrl);
+      if (guard.ok === false) {
+        if (handleCheckoutGuard(guard, currentUrl, navigate)) {
+          return;
+        }
+        setBuyError('Your account is not fully set up yet. Please contact us before completing checkout.');
+        return;
+      }
+      window.location.href = `https://puzzfn-jt.myshopify.com/collections/small-claims?genie_id=${guard.genieId}`;
     } catch {
-      window.location.href = 'https://puzzfn-jt.myshopify.com/collections/small-claims';
+      setBuyError('Something went wrong. Please try again.');
     } finally {
       setBuying(false);
     }
@@ -103,7 +139,7 @@ const SmallClaimsUpsellPage = () => {
             <div className="w-6 h-6 rounded-full bg-emerald-500 flex items-center justify-center flex-shrink-0">
               <i className="ri-check-line text-white text-xs font-black"></i>
             </div>
-            <p className="text-sm font-semibold text-emerald-700">Your Done-For-You Case is confirmed</p>
+            <p className="text-sm font-semibold text-emerald-700">Your Small Claims — Genie Take This Off My Hands is confirmed</p>
           </div>
 
           {/* Main upsell card */}
@@ -137,7 +173,7 @@ const SmallClaimsUpsellPage = () => {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-xs font-black tracking-widest uppercase text-white/40 mb-1">Add to your order</p>
-                    <h2 className="text-xl font-black text-white leading-tight">Get Paid Package</h2>
+                    <h2 className="text-xl font-black text-white leading-tight">Small Claims — Genie VIP</h2>
                   </div>
                   <div className="text-right flex-shrink-0">
                     <p className="text-3xl font-black text-white">$449</p>
@@ -176,6 +212,9 @@ const SmallClaimsUpsellPage = () => {
                       'Yes — Help Me Collect My Money →'
                     )}
                   </button>
+                  {buyError && (
+                    <p className="text-xs text-red-400 text-center mt-2">{buyError}</p>
+                  )}
                   <p className="text-xs text-white/40 text-center mt-2">
                     No need to re-enter your payment info
                   </p>
@@ -190,7 +229,7 @@ const SmallClaimsUpsellPage = () => {
                 <div>
                   <p className="text-xs font-black text-gray-700 mb-0.5">P.O. — Stockton, CA</p>
                   <p className="text-xs text-gray-500 leading-relaxed italic">
-                    &ldquo;I won my case but the defendant refused to pay. The Get Paid package had the wage garnishment forms ready in 24 hours. Money was in my account within 30 days.&rdquo;
+                    &ldquo;I won my case but the defendant refused to pay. Small Claims — Genie VIP had the wage garnishment forms ready in 24 hours. Money was in my account within 30 days.&rdquo;
                   </p>
                 </div>
               </div>

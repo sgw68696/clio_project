@@ -9,7 +9,10 @@ export const COMPANY = {
   legalEntity: "Los Angeles Legal Lab, Inc.",
   website: "thelegaldocumentgenie.com",
   whatItIs:
-    "A legal document preparation company that assists self-represented litigants with divorce, eviction, small claims, mediation, restraining order, and business formation documents — online, flat fee, California only.",
+    "A California legal document preparation company currently offering uncontested divorce, child custody, and restraining order document preparation online for flat fees. Other services are under development and are not currently available to purchase.",
+  /* Previous service catalog wording retained for future reference only:
+  "A legal document preparation company that assists self-represented litigants with divorce, eviction, small claims, mediation, restraining order, and business formation documents — online, flat fee, California only."
+  */
   ldaRegistration: "LDA #2018007072",
   registeredWith: "Los Angeles County, California",
   bonding: [
@@ -22,7 +25,8 @@ export const COMPANY = {
   experience: "5+ years running, 10,000+ documents prepared",
   keyStats: [
     { value: "48hrs", label: "Average turnaround" },
-    { value: "$149", label: "Starting price" },
+    { value: "$1,799", label: "Starting price" },
+    // Previous advertised starting-price copy ($149) is archived; not current scope.
     { value: "$0/hr", label: "Hourly billing" },
     { value: "24/7", label: "Availability" },
   ],
@@ -32,7 +36,8 @@ export const COMPANY = {
   vsAttorneys: {
     attorneyHourlyRate: "$250–$500/hr (site cites ~$350/hr average)",
     attorneyDivorceAverage: "$8,500 average divorce attorney cost; typical attorney totals $3,000–$15,000+",
-    genieTotalRange: "$149–$1,299+ flat fees depending on service",
+    genieTotalRange: "Currently available family-law packages range from $1,799 to $3,997; other services are under development.",
+    // Archived wording: "Phase 1 family-law packages range from $1,799 to $3,997; other service prices vary".
     turnaround: "48 hours vs attorneys' typical 2–6 weeks",
     retainer: "No retainer required (attorneys often require $1,500–$5,000)",
     keyDifference:

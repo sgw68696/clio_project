@@ -14,7 +14,7 @@ interface EvictionPlan {
 const EVICTION_PLANS: EvictionPlan[] = [
   {
     id: 'basic',
-    name: 'Basic',
+    name: "Eviction — Genie, Let's Get Started",
     price: '$499',
     tagline: 'Documents prepared and ready to file',
     popular: false,
@@ -28,12 +28,12 @@ const EVICTION_PLANS: EvictionPlan[] = [
   },
   {
     id: 'fast-track',
-    name: 'Fast Track',
+    name: 'Eviction — Genie Take This Off My Hands',
     price: '$899',
     tagline: 'Most landlords choose this to avoid delays',
     popular: true,
     features: [
-      'Everything in Basic',
+      "Everything in Eviction — Genie, Let's Get Started",
       'Reviewed for accuracy',
       'Priority preparation',
       '24–48 hour turnaround',
@@ -43,12 +43,12 @@ const EVICTION_PLANS: EvictionPlan[] = [
   },
   {
     id: 'priority',
-    name: 'Priority',
+    name: 'Eviction — Genie VIP',
     price: '$1,499',
     tagline: 'Full-service handling from start to finish',
     popular: false,
     features: [
-      'Everything in Fast Track',
+      'Everything in Eviction — Genie Take This Off My Hands',
       'Priority handling',
       'Direct support',
       'Faster turnaround',
@@ -181,7 +181,7 @@ const EvictionPricingSection = () => {
                 <div className="w-20 h-20 flex items-center justify-center rounded-full border-4 border-emerald-500 bg-white">
                   <div className="flex flex-col items-center">
                     <i className="ri-medal-line text-emerald-500 text-2xl"></i>
-                    <span className="text-[9px] font-black text-emerald-600 leading-tight text-center">100%<br/>SATISFIED</span>
+                    <span className="text-12px font-black text-emerald-600 leading-tight text-center">100%<br/>SATISFIED</span>
                   </div>
                 </div>
               </div>
