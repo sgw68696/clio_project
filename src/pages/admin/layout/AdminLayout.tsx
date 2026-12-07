@@ -4,6 +4,7 @@ import Sidebar from './Sidebar';
 import TopBar from './TopBar';
 import { useAuth } from '@/hooks/useAuth';
 import { authUserToAdminUser } from '../lib/admin-user';
+import { AdminDataProvider } from '../context/AdminDataContext';
 
 const AdminLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -27,20 +28,22 @@ const AdminLayout = () => {
     // `portal-scope` applies the compact type scale from index.css. See the
     // comment block there for why it is scoped to the portal root instead of
     // being applied globally.
-    <div className="portal-scope min-h-screen bg-gray-50 flex">
-      <Sidebar
-        user={adminUser}
-        open={sidebarOpen}
-        onClose={() => setSidebarOpen(false)}
-        onNavigate={() => setSidebarOpen(false)}
-      />
-      <div className="flex-1 flex flex-col min-w-0">
-        <TopBar user={adminUser} onMenuClick={() => setSidebarOpen(true)} />
-        <main className="flex-1 p-4 lg:p-5 overflow-y-auto">
-          <Outlet />
-        </main>
+    <AdminDataProvider>
+      <div className="portal-scope min-h-screen bg-gray-50 flex">
+        <Sidebar
+          user={adminUser}
+          open={sidebarOpen}
+          onClose={() => setSidebarOpen(false)}
+          onNavigate={() => setSidebarOpen(false)}
+        />
+        <div className="flex-1 flex flex-col min-w-0">
+          <TopBar user={adminUser} onMenuClick={() => setSidebarOpen(true)} />
+          <main className="flex-1 p-4 lg:p-5 overflow-y-auto">
+            <Outlet />
+          </main>
+        </div>
       </div>
-    </div>
+    </AdminDataProvider>
   );
 };
 

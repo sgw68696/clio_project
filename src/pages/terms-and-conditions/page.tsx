@@ -10,7 +10,7 @@ const sections = [
 
 At checkout: By placing your order on our Shopify store, you confirm you have read and agree to these Terms and acknowledge that this is a document preparation service, not legal advice.
 
-Before work begins: You will receive a separate written Client Agreement through our secure Clio client portal. California law (Business & Professions Code §6410) requires that a written contract be signed before any document preparation work begins. No work will start until that agreement is signed.
+Before work begins: You will receive a separate written Client Agreement through our secure client portal. California law (Business & Professions Code §6410) requires that a written contract be signed before any document preparation work begins. No work will start until that agreement is signed.
 
 If you do not agree to these Terms, do not place an order or use our services.`,
   },
@@ -41,7 +41,7 @@ You, as the client, are solely responsible for selecting the documents you need,
   {
     id: 'right-to-cancel',
     title: '4. Your Right to Cancel — Statutory Notice',
-    content: `IMPORTANT: Under California Business & Professions Code §6411, you have the right to cancel this agreement within 24 hours of signing the written Client Agreement (completed in Clio) and receive a full refund of any fees paid, provided no work has begun. To cancel, contact us immediately at info@thelegaldocumentgenie.com.
+    content: `IMPORTANT: Under California Business & Professions Code §6411, you have the right to cancel this agreement within 24 hours of signing the written Client Agreement (completed in our secure client portal) and receive a full refund of any fees paid, provided no work has begun. To cancel, contact us immediately at info@thelegaldocumentgenie.com.
 
 After the 24-hour cancellation window has passed or work has begun (whichever comes first), the refund policy in Section 9 applies.`,
   },
@@ -50,11 +50,22 @@ After the 24-hour cancellation window has passed or work has begun (whichever co
     title: '5. Fee Disclosure',
     content: `In compliance with California Business & Professions Code §6410, all fees are disclosed to you before work begins. Our services are offered on a flat-fee basis as follows:
 
-• Starter Divorce — $1,299
-• Confident Divorce — $1,799
-• VIP Divorce Support — $2,499
+Uncontested Divorce:
+• Genie, Let's Get Started — $1,799
+• Genie Take This Off My Hands — $2,600
+• Genie VIP — $3,400
 
-Each package includes free court filing preparation and delivery of completed documents. A full itemized description of what is included in each package is provided at the point of purchase and in your written Client Agreement.
+Child Custody:
+• Genie, Let's Get Started — $1,799
+• Genie Take This Off My Hands — $2,600
+• Genie VIP — $3,400
+
+Domestic Violence Restraining Order:
+• Genie, Let's Get Started — $1,997
+• Genie Take This Off My Hands — $2,997
+• Genie VIP — $3,997
+
+These are fees for our document preparation services, not legal representation or court fees. Government filing fees and third-party costs are separate where applicable. Domestic violence restraining order requests do not require a court filing fee. Clients may request complimentary preparation of an FW-001 fee waiver application where applicable. A full itemized description of each package is provided at the point of purchase and in your written Client Agreement.
 
 We reserve the right to update pricing at any time. Pricing in effect at the time of your purchase governs your order.
 
@@ -82,21 +93,21 @@ We are not responsible for errors resulting from inaccurate or incomplete inform
 When you complete your purchase, you confirm agreement to these Terms by clicking the order confirmation button. The following disclosure appears at checkout:
 "By placing your order, you agree to our Terms of Service and acknowledge that The Legal Document Genie is a registered LDA, not a law firm, and does not provide legal advice."
 
-Step 2 — Written Client Agreement (Clio Portal)
-Following your purchase, you will receive access to our secure Clio client portal where you will sign a written Client Agreement as required by California Business & Professions Code §6410. This agreement will include:
+Step 2 — Written Client Agreement (Secure Client Portal)
+Following your purchase, you will receive access to our secure client portal where you will sign a written Client Agreement as required by California Business & Professions Code §6410. This agreement will include:
 • An itemized statement of all services and fees
 • Your acknowledgment of the LDA disclosure
 • Your 24-hour cancellation rights notice
 • Your confirmation that you have selected your own documents
 • Bond disclosure information
 
-No document preparation work will begin until your written Client Agreement is signed in the Clio portal.`,
+No document preparation work will begin until your written Client Agreement is signed in the secure client portal.`,
   },
   {
     id: 'sensitive-information',
     title: '8. Sensitive Information',
     content: `To prepare your legal documents, you will provide sensitive personal information including Social Security numbers, dates of birth, financial information, and information about your case. This information is:
-• Entered directly by you into our secure Clio client portal
+• Entered directly by you into our secure client portal
 • Not stored on our own servers or website
 • Used solely for the purpose of preparing your legal documents
 • Never sold, shared for marketing purposes, or disclosed to unauthorized parties
@@ -138,7 +149,6 @@ Legal outcomes depend on many factors beyond document preparation, including jud
     title: '11. Third-Party Service Providers',
     content: `We use the following third-party platforms to operate our services. Your use of these platforms is subject to their respective terms and privacy policies:
 • Shopify — payment processing and order management
-• Clio — secure client intake, case management, and written Client Agreement
 • Zapier — workflow automation between platforms
 • Readdy.ai — website hosting
 • Buy Now Pay Later providers (Klarna, Shop Pay Installments, Affirm) — financing options

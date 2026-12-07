@@ -7,11 +7,13 @@ import {
   FileText,
   MessageSquare,
   Phone,
+  CalendarDays,
   Settings,
   ExternalLink,
   LogOut,
   X,
 } from 'lucide-react';
+import { getServiceTierDisplayName } from '@/lib/service-tier';
 import type { ClientUser } from '../lib/client-user';
 
 const MAIN = [
@@ -29,6 +31,7 @@ const SUPPORT = [
   // the only client surface that read the `staff` table, which is now
   // staff-only. The three entries below are how a client reaches their team.
   { to: '/client/genie', label: 'Ask the Genie', icon: MessageSquare },
+  { to: '/client/booking', label: 'Book a Meeting', icon: CalendarDays },
   { to: '/client/callback', label: 'Callback Requests', icon: Phone },
 ];
 
@@ -141,7 +144,9 @@ const Sidebar = ({ user, open, onClose, onNavigate }: SidebarProps) => {
             </span>
             <div className="min-w-0 flex-1">
               <p className="text-white text-sm font-bold leading-tight">{user.name}</p>
-              <p className="text-gray-500 text-14px leading-tight">{user.serviceTier}</p>
+              <p className="text-gray-500 text-14px leading-tight">
+                {getServiceTierDisplayName(user.serviceTier) ?? 'Client'}
+              </p>
             </div>
           </div>
 

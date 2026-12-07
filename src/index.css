@@ -2,6 +2,111 @@
 @tailwind components;
 @tailwind utilities;
 
+/* The downloaded Readdy home page uses Tailwind's default type scale. Keep
+   that scale scoped to the home page because this project enlarges utilities
+   globally for the rest of the public site and the authenticated portals. */
+.home-page-scope [class~="text-xs"] { font-size: 0.75rem; line-height: 1rem; }
+.home-page-scope [class~="text-sm"] { font-size: 0.875rem; line-height: 1.25rem; }
+.home-page-scope [class~="text-base"] { font-size: 1rem; line-height: 1.5rem; }
+.home-page-scope [class~="text-lg"] { font-size: 1.125rem; line-height: 1.75rem; }
+.home-page-scope [class~="text-xl"] { font-size: 1.25rem; line-height: 1.75rem; }
+.home-page-scope [class~="text-2xl"] { font-size: 1.5rem; line-height: 2rem; }
+.home-page-scope [class~="text-3xl"] { font-size: 1.875rem; line-height: 2.25rem; }
+.home-page-scope [class~="text-4xl"] { font-size: 2.25rem; line-height: 2.5rem; }
+.home-page-scope [class~="text-5xl"] { font-size: 3rem; line-height: 1; }
+.home-page-scope [class~="text-6xl"] { font-size: 3.75rem; line-height: 1; }
+.home-page-scope [class~="text-7xl"] { font-size: 4.5rem; line-height: 1; }
+.home-page-scope [class~="text-8xl"] { font-size: 6rem; line-height: 1; }
+.home-page-scope [class~="text-9xl"] { font-size: 8rem; line-height: 1; }
+
+@media (min-width: 640px) {
+  .home-page-scope [class~="sm:text-xs"] { font-size: 0.75rem; line-height: 1rem; }
+  .home-page-scope [class~="sm:text-sm"] { font-size: 0.875rem; line-height: 1.25rem; }
+  .home-page-scope [class~="sm:text-base"] { font-size: 1rem; line-height: 1.5rem; }
+  .home-page-scope [class~="sm:text-lg"] { font-size: 1.125rem; line-height: 1.75rem; }
+  .home-page-scope [class~="sm:text-xl"] { font-size: 1.25rem; line-height: 1.75rem; }
+  .home-page-scope [class~="sm:text-2xl"] { font-size: 1.5rem; line-height: 2rem; }
+  .home-page-scope [class~="sm:text-3xl"] { font-size: 1.875rem; line-height: 2.25rem; }
+  .home-page-scope [class~="sm:text-4xl"] { font-size: 2.25rem; line-height: 2.5rem; }
+  .home-page-scope [class~="sm:text-5xl"] { font-size: 3rem; line-height: 1; }
+  .home-page-scope [class~="sm:text-6xl"] { font-size: 3.75rem; line-height: 1; }
+  .home-page-scope [class~="sm:text-7xl"] { font-size: 4.5rem; line-height: 1; }
+  .home-page-scope [class~="sm:text-8xl"] { font-size: 6rem; line-height: 1; }
+  .home-page-scope [class~="sm:text-9xl"] { font-size: 8rem; line-height: 1; }
+}
+
+@media (min-width: 768px) {
+  .home-page-scope [class~="md:text-xs"] { font-size: 0.75rem; line-height: 1rem; }
+  .home-page-scope [class~="md:text-sm"] { font-size: 0.875rem; line-height: 1.25rem; }
+  .home-page-scope [class~="md:text-base"] { font-size: 1rem; line-height: 1.5rem; }
+  .home-page-scope [class~="md:text-lg"] { font-size: 1.125rem; line-height: 1.75rem; }
+  .home-page-scope [class~="md:text-xl"] { font-size: 1.25rem; line-height: 1.75rem; }
+  .home-page-scope [class~="md:text-2xl"] { font-size: 1.5rem; line-height: 2rem; }
+  .home-page-scope [class~="md:text-3xl"] { font-size: 1.875rem; line-height: 2.25rem; }
+  .home-page-scope [class~="md:text-4xl"] { font-size: 2.25rem; line-height: 2.5rem; }
+  .home-page-scope [class~="md:text-5xl"] { font-size: 3rem; line-height: 1; }
+  .home-page-scope [class~="md:text-6xl"] { font-size: 3.75rem; line-height: 1; }
+  .home-page-scope [class~="md:text-7xl"] { font-size: 4.5rem; line-height: 1; }
+  .home-page-scope [class~="md:text-8xl"] { font-size: 6rem; line-height: 1; }
+  .home-page-scope [class~="md:text-9xl"] { font-size: 8rem; line-height: 1; }
+}
+
+@media (min-width: 1024px) {
+  .home-page-scope [class~="lg:text-xs"] { font-size: 0.75rem; line-height: 1rem; }
+  .home-page-scope [class~="lg:text-sm"] { font-size: 0.875rem; line-height: 1.25rem; }
+  .home-page-scope [class~="lg:text-base"] { font-size: 1rem; line-height: 1.5rem; }
+  .home-page-scope [class~="lg:text-lg"] { font-size: 1.125rem; line-height: 1.75rem; }
+  .home-page-scope [class~="lg:text-xl"] { font-size: 1.25rem; line-height: 1.75rem; }
+  .home-page-scope [class~="lg:text-2xl"] { font-size: 1.5rem; line-height: 2rem; }
+  .home-page-scope [class~="lg:text-3xl"] { font-size: 1.875rem; line-height: 2.25rem; }
+  .home-page-scope [class~="lg:text-4xl"] { font-size: 2.25rem; line-height: 2.5rem; }
+  .home-page-scope [class~="lg:text-5xl"] { font-size: 3rem; line-height: 1; }
+  .home-page-scope [class~="lg:text-6xl"] { font-size: 3.75rem; line-height: 1; }
+  .home-page-scope [class~="lg:text-7xl"] { font-size: 4.5rem; line-height: 1; }
+  .home-page-scope [class~="lg:text-8xl"] { font-size: 6rem; line-height: 1; }
+  .home-page-scope [class~="lg:text-9xl"] { font-size: 8rem; line-height: 1; }
+}
+
+@media (min-width: 1280px) {
+  .home-page-scope [class~="xl:text-xs"] { font-size: 0.75rem; line-height: 1rem; }
+  .home-page-scope [class~="xl:text-sm"] { font-size: 0.875rem; line-height: 1.25rem; }
+  .home-page-scope [class~="xl:text-base"] { font-size: 1rem; line-height: 1.5rem; }
+  .home-page-scope [class~="xl:text-lg"] { font-size: 1.125rem; line-height: 1.75rem; }
+  .home-page-scope [class~="xl:text-xl"] { font-size: 1.25rem; line-height: 1.75rem; }
+  .home-page-scope [class~="xl:text-2xl"] { font-size: 1.5rem; line-height: 2rem; }
+  .home-page-scope [class~="xl:text-3xl"] { font-size: 1.875rem; line-height: 2.25rem; }
+  .home-page-scope [class~="xl:text-4xl"] { font-size: 2.25rem; line-height: 2.5rem; }
+  .home-page-scope [class~="xl:text-5xl"] { font-size: 3rem; line-height: 1; }
+  .home-page-scope [class~="xl:text-6xl"] { font-size: 3.75rem; line-height: 1; }
+  .home-page-scope [class~="xl:text-7xl"] { font-size: 4.5rem; line-height: 1; }
+  .home-page-scope [class~="xl:text-8xl"] { font-size: 6rem; line-height: 1; }
+  .home-page-scope [class~="xl:text-9xl"] { font-size: 8rem; line-height: 1; }
+}
+
+@media (min-width: 1536px) {
+  .home-page-scope [class~="2xl:text-xs"] { font-size: 0.75rem; line-height: 1rem; }
+  .home-page-scope [class~="2xl:text-sm"] { font-size: 0.875rem; line-height: 1.25rem; }
+  .home-page-scope [class~="2xl:text-base"] { font-size: 1rem; line-height: 1.5rem; }
+  .home-page-scope [class~="2xl:text-lg"] { font-size: 1.125rem; line-height: 1.75rem; }
+  .home-page-scope [class~="2xl:text-xl"] { font-size: 1.25rem; line-height: 1.75rem; }
+  .home-page-scope [class~="2xl:text-2xl"] { font-size: 1.5rem; line-height: 2rem; }
+  .home-page-scope [class~="2xl:text-3xl"] { font-size: 1.875rem; line-height: 2.25rem; }
+  .home-page-scope [class~="2xl:text-4xl"] { font-size: 2.25rem; line-height: 2.5rem; }
+  .home-page-scope [class~="2xl:text-5xl"] { font-size: 3rem; line-height: 1; }
+  .home-page-scope [class~="2xl:text-6xl"] { font-size: 3.75rem; line-height: 1; }
+  .home-page-scope [class~="2xl:text-7xl"] { font-size: 4.5rem; line-height: 1; }
+  .home-page-scope [class~="2xl:text-8xl"] { font-size: 6rem; line-height: 1; }
+  .home-page-scope [class~="2xl:text-9xl"] { font-size: 8rem; line-height: 1; }
+}
+
+/* The shared Navbar follows Readdy's original type scale on every route. */
+.navbar-font-scale [class~="text-xs"] { font-size: 0.75rem; line-height: 1rem; }
+.navbar-font-scale [class~="text-sm"] { font-size: 0.875rem; line-height: 1.25rem; }
+.navbar-font-scale [class~="text-base"] { font-size: 1rem; line-height: 1.5rem; }
+.navbar-font-scale [class~="text-lg"] { font-size: 1.125rem; line-height: 1.75rem; }
+.navbar-font-scale [class~="text-xl"] { font-size: 1.25rem; line-height: 1.75rem; }
+.navbar-font-scale [class~="text-2xl"] { font-size: 1.5rem; line-height: 2rem; }
+
 /* ═══════════════════════════════════════════════════════════════════════════
    PORTAL TYPE SCALE — scoped, NOT global
    ═══════════════════════════════════════════════════════════════════════════

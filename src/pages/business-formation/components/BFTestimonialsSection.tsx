@@ -9,14 +9,14 @@ const testimonials = [
   {
     initials: 'D.R.',
     city: 'Los Angeles, CA',
-    quote: 'I was operating as a sole prop for 2 years with zero protection. The Full Build package had my LLC formed and filed in 48 hours. The process was so simple — I just answered a few questions and they handled everything.',
+    quote: 'I was operating as a sole prop for 2 years with zero protection. The Business Formation — Genie Take This Off My Hands package had my LLC formed and filed in 48 hours. The process was so simple — I just answered a few questions and they handled everything.',
     highlight: 'Done in 48 hours',
     icon: 'ri-time-line',
   },
   {
     initials: 'K.L.',
     city: 'San Diego, CA',
-    quote: 'I had no idea whether I needed an LLC or S-Corp. The quiz told me exactly what I needed and why. Multi-member LLC with S-Corp election — the Empire package covered everything. Incredibly thorough.',
+    quote: 'I had no idea whether I needed an LLC or S-Corp. The quiz told me exactly what I needed and why. Multi-member LLC with S-Corp election — Business Formation — Genie VIP covered everything. Incredibly thorough.',
     highlight: 'Quiz made the decision easy',
     icon: 'ri-lightbulb-line',
   },

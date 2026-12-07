@@ -17,7 +17,6 @@ import WhatWeDoPage from "../pages/what-we-do/page";
 import StorePage from "../pages/store/page";
 import ProductDetailPage from "../pages/store/product/page";
 import CategoryStorePage from "../pages/store/category/page";
-import DivorceAssistantPage from "../pages/divorce-assistant/page";
 import CheckoutPage from "../pages/checkout/page";
 import OtherLegalServicesPage from "../pages/other-legal-services/page";
 import EvictionAssistantPage from "../pages/eviction-assistant/page";
@@ -25,6 +24,7 @@ import EvictionQuizPage from "../pages/eviction-quiz/page";
 import EvictionQuizConfirmationPage from "../pages/eviction-quiz-confirmation/page";
 import DivorceConfirmationPage from "../pages/divorce-assistant-confirmation/page";
 import RestrainingOrderPage from "../pages/restraining-order/page";
+import ChildCustodyPage from "../pages/child-custody/page";
 import RestrainingOrderConfirmationPage from "../pages/restraining-order-confirmation/page";
 import ROQuizPage from "../pages/restraining-order-quiz/page";
 import ROQuizConfirmationPage from "../pages/restraining-order-quiz-confirmation/page";
@@ -45,8 +45,11 @@ import AdminConversations from "../pages/admin/conversations/page";
 import AdminEscalations from "../pages/admin/escalations/page";
 import AdminSettings from "../pages/admin/settings/page";
 import AdminClients from "../pages/admin/clients/page";
+import AdminClientDetails from "../pages/admin/clients/[clientId]";
 import AdminCallbacks from "../pages/admin/callbacks/page";
+import AdminMeetings from "../pages/admin/meetings/page";
 import AdminJourney from "../pages/admin/journey/page";
+import AdminJourneyMatter from "../pages/admin/journey/[matterId]";
 import ClientLayout from "../pages/client/layout/ClientLayout";
 import RequireClient from "../pages/client/layout/RequireClient";
 import ClientLogin from "../pages/client/login/page";
@@ -61,6 +64,7 @@ import ClientMatterDetail from "../pages/client/matters/[matterId]/page";
 import ClientGenie from "../pages/client/genie/page";
 import ClientMessages from "../pages/client/messages/page";
 import ClientCallback from "../pages/client/callback/page";
+import ClientBooking from "../pages/client/booking/page";
 import ClientSettings from "../pages/client/settings/page";
 import ClientMFASetup from "../pages/client/mfa/setup/page";
 import ClientMFAVerify from "../pages/client/mfa/verify/page";
@@ -153,7 +157,7 @@ const routes: RouteObject[] = [
   },
   {
     path: "/divorce-assistant",
-    element: <DivorceAssistantPage />,
+    element: <Navigate to="/divorces" replace />,
   },
   {
     path: "/checkout",
@@ -182,6 +186,10 @@ const routes: RouteObject[] = [
   {
     path: "/restraining-order",
     element: <RestrainingOrderPage />,
+  },
+  {
+    path: "/child-custody",
+    element: <ChildCustodyPage />,
   },
   {
     path: "/restraining-order/confirmation",
@@ -241,8 +249,11 @@ const routes: RouteObject[] = [
       { path: "conversations", element: <AdminConversations /> },
       { path: "escalations", element: <AdminEscalations /> },
       { path: "clients", element: <AdminClients /> },
+      { path: "clients/:clientId", element: <AdminClientDetails /> },
       { path: "callbacks", element: <AdminCallbacks /> },
+      { path: "meetings", element: <AdminMeetings /> },
       { path: "journey", element: <AdminJourney /> },
+      { path: "journey/:matterId", element: <AdminJourneyMatter /> },
       { path: "settings", element: <AdminSettings /> },
     ],
   },
@@ -297,6 +308,7 @@ const routes: RouteObject[] = [
       { path: "genie", element: <ClientGenie /> },
       { path: "messages", element: <ClientMessages /> },
       { path: "callback", element: <ClientCallback /> },
+      { path: "booking", element: <ClientBooking /> },
       { path: "settings", element: <ClientSettings /> },
     ],
   },

@@ -241,7 +241,7 @@ const AboutPage = () => {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div className="flex flex-col gap-6">
               <p className="text-gray-300 text-lg leading-relaxed">
-                <strong className="text-white font-black">76% of Californians who need legal help don\'t get it.</strong> Not because they don\'t deserve it. Because they can\'t afford it.
+                <strong className="text-white font-black">76% of Californians who need legal help don't get it.</strong> Not because they don't deserve it. Because they can't afford it.
               </p>
               <p className="text-gray-400 text-base leading-relaxed">
                 That statistic haunted us. It still does. Every day we meet people who were quoted $5,000, $10,000, $15,000 for paperwork that takes a few hours.
@@ -252,10 +252,10 @@ const AboutPage = () => {
               <div className="grid grid-cols-2 gap-4 mt-4">
                 <div className="bg-white/5 px-5 py-4 border border-white/10">
                   <span className="text-3xl font-black text-[#00cfff]">76%</span>
-                  <span className="text-gray-500 text-xs font-bold uppercase tracking-wider block mt-1">Can\'t Afford Legal Help</span>
+                  <span className="text-gray-500 text-xs font-bold uppercase tracking-wider block mt-1">Can't Afford Legal Help</span>
                 </div>
                 <div className="bg-white/5 px-5 py-4 border border-white/10">
-                  <span className="text-3xl font-black text-[#00cfff]">$1,299</span>
+                  <span className="text-3xl font-black text-[#00cfff]">$1,799</span>
                   <span className="text-gray-500 text-xs font-bold uppercase tracking-wider block mt-1">Divorce Starting Price</span>
                 </div>
               </div>
@@ -266,12 +266,12 @@ const AboutPage = () => {
                   <i className="ri-double-quotes-l text-[#00cfff] text-3xl"></i>
                 </div>
                 <p className="text-black text-xl font-black leading-tight">
-                  We\'re not trying to replace attorneys. We\'re trying to make sure you don\'t need one for simple paperwork.
+                  We're not trying to replace attorneys. We're trying to make sure you don't need one for simple paperwork.
                 </p>
                 <div className="border-t-2 border-black/20 pt-6">
                   <p className="text-black/60 text-sm font-bold">Our Promise</p>
                   <p className="text-black text-sm mt-2">
-                    If your case is complex, we\'ll tell you. If you need an attorney, we\'ll say so. We\'d rather lose a sale than mislead someone who genuinely needs legal representation.
+                    If your case is complex, we'll tell you. If you need an attorney, we'll say so. We'd rather lose a sale than mislead someone who genuinely needs legal representation.
                   </p>
                 </div>
               </div>
@@ -288,11 +288,11 @@ const AboutPage = () => {
               Verify Everything
             </div>
             <h2 className="text-4xl lg:text-5xl font-black text-black leading-tight">
-              We\'re Not Hiding.<br />
+              We're Not Hiding.<br />
               <span className="text-[#00cfff]">Look Us Up.</span>
             </h2>
             <p className="text-gray-500 text-base max-w-xl">
-              Anyone can make a website. Not everyone can show you their license number. Here\'s everything you need to verify we\'re legitimate.
+              Anyone can make a website. Not everyone can show you their license number. Here's everything you need to verify we're legitimate.
             </p>
           </div>
 
@@ -347,7 +347,7 @@ const AboutPage = () => {
             </div>
             <h2 className="text-4xl lg:text-5xl font-black text-black leading-tight">
               They Chose Us.<br />
-              <span className="text-[#00cfff]">Here\'s What They Saved.</span>
+              <span className="text-[#00cfff]">Here's What They Saved.</span>
             </h2>
           </div>
 
@@ -408,21 +408,21 @@ const AboutPage = () => {
                 <i className="ri-money-dollar-circle-line text-black text-xl"></i>
               </div>
               <h3 className="text-lg font-black text-white mb-3">Flat Fee. Period.</h3>
-              <p className="text-gray-400 text-sm leading-relaxed">No hourly billing. No surprise charges. No "it took longer than expected." You see the price before you pay. That\'s it.</p>
+              <p className="text-gray-400 text-sm leading-relaxed">No hourly billing. No surprise charges. No "it took longer than expected." You see the price before you pay. That's it.</p>
             </div>
             <div className="border-2 border-white/20 p-8">
               <div className="w-12 h-12 flex items-center justify-center bg-[#00cfff] mb-6">
                 <i className="ri-time-line text-black text-xl"></i>
               </div>
               <h3 className="text-lg font-black text-white mb-3">48 Hours. Not Weeks.</h3>
-              <p className="text-gray-400 text-sm leading-relaxed">Court deadlines don\'t wait. Neither should you. We turn documents around in 48 hours because your situation demands speed.</p>
+              <p className="text-gray-400 text-sm leading-relaxed">Court deadlines don't wait. Neither should you. We turn documents around in 48 hours because your situation demands speed.</p>
             </div>
             <div className="border-2 border-white/20 p-8">
               <div className="w-12 h-12 flex items-center justify-center bg-[#00cfff] mb-6">
                 <i className="ri-24-hours-line text-black text-xl"></i>
               </div>
               <h3 className="text-lg font-black text-white mb-3">24/7. Always.</h3>
-              <p className="text-gray-400 text-sm leading-relaxed">Legal emergencies don\'t happen 9-to-5. We\'re here when you need us — midnight, Sunday, holiday. Doesn\'t matter.</p>
+              <p className="text-gray-400 text-sm leading-relaxed">Legal emergencies don't happen 9-to-5. We're here when you need us — midnight, Sunday, holiday. Doesn't matter.</p>
             </div>
           </div>
 
@@ -432,14 +432,14 @@ const AboutPage = () => {
                 <i className="ri-translate-2 text-black text-xl"></i>
               </div>
               <h3 className="text-lg font-black text-white mb-3">Bilingual. No Upcharge.</h3>
-              <p className="text-gray-400 text-sm leading-relaxed">Hablamos Español. Fluently. No translator fees. No "bilingual premium." You get the same service in the language you\'re comfortable in.</p>
+              <p className="text-gray-400 text-sm leading-relaxed">Hablamos Español. Fluently. No translator fees. No "bilingual premium." You get the same service in the language you're comfortable in.</p>
             </div>
             <div className="border-2 border-white/20 p-8">
               <div className="w-12 h-12 flex items-center justify-center bg-[#00cfff] mb-6">
                 <i className="ri-shield-check-line text-black text-xl"></i>
               </div>
               <h3 className="text-lg font-black text-white mb-3">Licensed & Verifiable.</h3>
-              <p className="text-gray-400 text-sm leading-relaxed">LDA #2018007072. Look it up. We\'re registered, bonded, and accountable. Not a random website. A real business.</p>
+              <p className="text-gray-400 text-sm leading-relaxed">LDA #2018007072. Look it up. We're registered, bonded, and accountable. Not a random website. A real business.</p>
             </div>
             <div className="border-2 border-white/20 p-8">
               <div className="w-12 h-12 flex items-center justify-center bg-[#00cfff] mb-6">
@@ -468,7 +468,7 @@ const AboutPage = () => {
           <p className="text-[#00cfff] text-xs font-black tracking-widest uppercase">The Choice Is Yours</p>
           <h2 className="text-4xl lg:text-6xl font-black text-white leading-tight">
             Overpay for Paperwork.<br />
-            <span className="text-[#00cfff]">Or Don\'t.</span>
+            <span className="text-[#00cfff]">Or Don't.</span>
           </h2>
           <p className="text-gray-400 text-base max-w-2xl leading-relaxed">
             We started The Legal Document Genie because we were tired of watching people get ripped off. The court forms are the same. The outcome is the same. The only difference is how much money you keep.

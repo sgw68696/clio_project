@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ArrowRight, Scale } from 'lucide-react';
 import { useClientJourney } from '@/hooks/useClientJourney';
 import { prettyDate, type Matter } from '@/lib/client-journey';
+import { getServiceTierDisplayName } from '@/lib/service-tier';
 
 /**
  * The client's "My Services" list: one card per purchased matter.
@@ -12,7 +13,7 @@ import { prettyDate, type Matter } from '@/lib/client-journey';
  */
 const ClientMatters = () => {
   const { t } = useTranslation();
-  const { loading, matters, purchaseStatus } = useClientJourney();
+  const { initialLoading, matters, purchaseStatus } = useClientJourney();
 
   const intakeLabelKey = (status: string) =>
     status === 'completed'
@@ -21,7 +22,7 @@ const ClientMatters = () => {
         ? 'journey.matters.intakeInProgress'
         : 'journey.intake.awaitingLink';
 
-  if (loading) {
+  if (initialLoading) {
     return (
       <div className="flex items-center justify-center py-24">
         <div className="text-sm text-gray-500">{t('journey.loading')}</div>
@@ -98,7 +99,7 @@ const ClientMatters = () => {
 
               <div className="flex flex-wrap gap-1.5">
                 <span className="text-13px font-bold text-gray-600 bg-gray-50 border border-gray-100 px-2 py-0.5 rounded-full">
-                  {m.service_tier}
+                  {getServiceTierDisplayName(m.service_tier) ?? '—'}
                 </span>
                 <span className="text-13px font-bold text-[#009ab8] bg-[#00cfff]/10 px-2 py-0.5 rounded-full">
                   {t(intakeLabelKey(m.intake_status))}

@@ -1,10 +1,15 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Loader2, RefreshCw, Search } from 'lucide-react';
-import {
-  loadAdminClientDirectory,
-  type AdminClientDirectoryRow,
-} from '@/lib/admin-journey-actions';
+import { useMemo, useState } from 'react';
+import { ArrowUpRight, Loader2, RefreshCw, Search } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import type { AdminClientDirectoryRow } from '@/lib/admin-journey-actions';
 import { JOURNEY_SEQUENCE, STAGE_BADGE } from '@/lib/journey-status';
+import {
+  getServiceTierDisplayName,
+  normalizeServiceTier,
+  SERVICE_TIERS,
+  type ServiceTier,
+} from '@/lib/service-tier';
+import { useAdminData } from '../context/AdminDataContext';
 
 /**
  * Client directory. One row per `clients.user_id`, read live from Supabase.
@@ -19,13 +24,13 @@ import { JOURNEY_SEQUENCE, STAGE_BADGE } from '@/lib/journey-status';
  * be a lie.
  */
 
-type Tier = 'Standard' | 'Mid-Tier' | 'Concierge';
+type Tier = ServiceTier;
 type Lang = 'EN' | 'ES';
 
 const tierBadge: Record<Tier, string> = {
-  Standard: 'bg-gray-100 text-gray-600',
-  'Mid-Tier': 'bg-blue-50 text-blue-700',
-  Concierge: 'bg-amber-50 text-amber-700',
+  Essential: 'bg-gray-100 text-gray-600',
+  Plus: 'bg-blue-50 text-blue-700',
+  Signature: 'bg-amber-50 text-amber-700',
 };
 
 const langBadge: Record<Lang, string> = {
@@ -39,8 +44,9 @@ const intakeBadge: Record<AdminClientDirectoryRow['intakeStatus'], string> = {
   Completed: 'bg-emerald-50 text-emerald-700',
 };
 
-const TIERS: Tier[] = ['Standard', 'Mid-Tier', 'Concierge'];
+const TIERS: Tier[] = [...SERVICE_TIERS];
 const LANGS: Lang[] = ['EN', 'ES'];
+const EMPTY_CLIENT_ROWS: AdminClientDirectoryRow[] = [];
 
 /** Relative time from an ISO timestamp. Returns null for missing/!Date input. */
 function timeAgo(iso: string | null): string | null {
@@ -60,34 +66,20 @@ function timeAgo(iso: string | null): string | null {
   return `${Math.floor(months / 12)} yr ago`;
 }
 
-const asTier = (value: string | null): Tier | null =>
-  value === 'Standard' || value === 'Mid-Tier' || value === 'Concierge' ? value : null;
+const asTier = (value: string | null): Tier | null => normalizeServiceTier(value);
 
 const AdminClients = () => {
-  const [rows, setRows] = useState<AdminClientDirectoryRow[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [warning, setWarning] = useState<string | null>(null);
+  const { clients } = useAdminData();
+  const rows = clients.data?.rows ?? EMPTY_CLIENT_ROWS;
+  const loading = clients.loading;
+  const refreshing = clients.refreshing;
+  const error = clients.data?.error ?? null;
+  const warning = clients.data?.warning ?? null;
 
   const [search, setSearch] = useState('');
   const [stageFilter, setStageFilter] = useState<string>('all');
   const [tierFilter, setTierFilter] = useState<Tier | 'all'>('all');
   const [langFilter, setLangFilter] = useState<Lang | 'all'>('all');
-
-  const load = useCallback(async (isRefresh = false) => {
-    if (isRefresh) setRefreshing(true);
-    const result = await loadAdminClientDirectory();
-    setRows(result.rows);
-    setError(result.error);
-    setWarning(result.warning);
-    setLoading(false);
-    setRefreshing(false);
-  }, []);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -129,7 +121,7 @@ const AdminClients = () => {
             {rows.length} client{rows.length === 1 ? '' : 's'}
           </span>
           <button
-            onClick={() => void load(true)}
+            onClick={() => void clients.refetch(true)}
             disabled={refreshing}
             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-black text-gray-600 bg-white border border-gray-200 hover:border-gray-300 disabled:opacity-40 transition-colors"
           >
@@ -145,7 +137,7 @@ const AdminClients = () => {
 
       {warning && (
         <p role="status" className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-4 py-2.5">
-          Order and Clio links are temporarily unavailable: {warning}
+          Order links are temporarily unavailable: {warning}
         </p>
       )}
 
@@ -182,7 +174,7 @@ const AdminClients = () => {
             <option value="all">All Tiers</option>
             {TIERS.map((t) => (
               <option key={t} value={t}>
-                {t}
+                {getServiceTierDisplayName(t)}
               </option>
             ))}
           </select>
@@ -216,7 +208,7 @@ const AdminClients = () => {
                   <th className="px-5 py-3">Tier</th>
                   <th className="px-5 py-3 hidden lg:table-cell">Language</th>
                   <th className="px-5 py-3 hidden lg:table-cell">Intake</th>
-                  <th className="px-5 py-3 hidden xl:table-cell">Missing Docs</th>
+                  <th className="hidden w-24 px-5 py-3 xl:table-cell">Missing Docs</th>
                   <th className="px-5 py-3 hidden xl:table-cell">Last Activity</th>
                   <th className="px-5 py-3 text-right">Links</th>
                 </tr>
@@ -233,6 +225,7 @@ const AdminClients = () => {
                 )}
                 {filtered.map((row) => {
                   const last = timeAgo(row.lastActivityAt);
+                  const tier = asTier(row.tier);
                   return (
                     <tr key={row.userId} className="hover:bg-gray-50 transition-colors">
                       <td className="px-5 py-3.5">
@@ -264,11 +257,11 @@ const AdminClients = () => {
                         )}
                       </td>
                       <td className="px-5 py-3.5">
-                        {asTier(row.tier) ? (
+                        {tier ? (
                           <span
-                            className={`text-14px font-black px-2.5 py-1 rounded-full ${tierBadge[asTier(row.tier)!]}`}
+                            className={`text-14px font-black px-2.5 py-1 rounded-full ${tierBadge[tier]}`}
                           >
-                            {row.tier}
+                            {getServiceTierDisplayName(tier)}
                           </span>
                         ) : (
                           <span className="text-14px text-gray-400">—</span>
@@ -288,35 +281,30 @@ const AdminClients = () => {
                           {row.intakeStatus}
                         </span>
                       </td>
-                      <td className="px-5 py-3.5 hidden xl:table-cell">
-                        {row.missingDocs.length > 0 ? (
-                          <div className="flex flex-col gap-0.5">
-                            {row.missingDocs.map((doc, i) => (
-                              <span key={i} className="text-14px text-red-600 font-medium">
-                                {doc}
-                              </span>
-                            ))}
-                          </div>
-                        ) : (
-                          <span className="text-14px text-gray-400">—</span>
-                        )}
+                      <td className="hidden whitespace-nowrap px-5 py-3.5 xl:table-cell">
+                        <span
+                          className={`inline-flex min-w-7 justify-center rounded-full px-2 py-1 text-xs font-bold tabular-nums ${
+                            row.missingDocs.length > 0
+                              ? 'bg-red-50 text-red-600'
+                              : 'bg-gray-100 text-gray-500'
+                          }`}
+                          aria-label={`${row.missingDocs.length} missing document${row.missingDocs.length === 1 ? '' : 's'}`}
+                        >
+                          {row.missingDocs.length}
+                        </span>
                       </td>
                       <td className="px-5 py-3.5 hidden xl:table-cell text-xs text-gray-400">
                         {last ?? '—'}
                       </td>
                       <td className="px-5 py-3.5 text-right">
                         <div className="flex items-center justify-end gap-1.5">
-                          {row.clioMatterId ? (
-                            <a
-                              href={`https://app.clio.com/matters/${encodeURIComponent(row.clioMatterId)}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-13px font-bold bg-blue-50 text-blue-700 px-2 py-1 rounded hover:bg-blue-100 transition-colors"
-                              title="Open in Clio"
-                            >
-                              Clio
-                            </a>
-                          ) : null}
+                          <Link
+                            to={`/admin/clients/${encodeURIComponent(row.userId)}`}
+                            className="inline-flex items-center gap-1 rounded bg-cyan-50 px-2 py-1 text-13px font-bold text-cyan-800 transition-colors hover:bg-cyan-100"
+                            title={`Open ${row.name}'s details`}
+                          >
+                            Details <ArrowUpRight className="h-3 w-3" />
+                          </Link>
                           {row.shopifyOrderId ? (
                             <a
                               href={`https://admin.shopify.com/orders/${encodeURIComponent(row.shopifyOrderId.replace(/^#?/, ''))}`}

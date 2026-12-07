@@ -98,7 +98,7 @@ const Footer = () => {
             { label: 'Pricing', href: '/', external: false },
             { label: 'FAQs', href: '/faqs', external: false },
             { label: 'Contact Us', href: '/contact-us', external: false },
-            { label: 'Customer Portal', href: 'https://clients.clio.com/login', external: true },
+            { label: 'Customer Portal', href: '/client/login', external: false },
             { label: 'Español', href: 'https://translate.google.com/translate?hl=es&sl=en&u=https://thelegaldocumentgenie.com', external: true },
           ].map((link) => (
             link.external ? (

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Menu, Search } from 'lucide-react';
+import NotificationBell from '@/components/notifications/NotificationBell';
 import type { AdminUser } from '../lib/admin-user';
 
 // Every admin route must appear here. This map used to omit /admin/clients,
@@ -10,7 +11,7 @@ const TITLES: Record<string, string> = {
   '/admin/dashboard': 'Dashboard',
   '/admin/clients': 'Clients',
   '/admin/callbacks': 'Callbacks',
-  '/admin/journey': 'Journey Workbench',
+  '/admin/journey': 'Journey',
   '/admin/chat': 'Bot Chat',
   '/admin/conversations': 'Conversations',
   '/admin/escalations': 'Escalations',
@@ -27,7 +28,11 @@ const TopBar = ({ user, onMenuClick }: TopBarProps) => {
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
 
-  const title = TITLES[location.pathname] ?? 'Admin';
+  const title = location.pathname.startsWith('/admin/journey/')
+    ? 'Matter actions'
+    : location.pathname.startsWith('/admin/clients/')
+      ? 'Client details'
+    : TITLES[location.pathname] ?? 'Admin';
 
   // Submit-on-enter / submit-on-click, not navigate-on-keystroke. The previous
   // version ran this in a useEffect, so the first character typed fired a
@@ -65,11 +70,7 @@ const TopBar = ({ user, onMenuClick }: TopBarProps) => {
         />
       </form>
 
-      {/* The notification bell and its permanent unread dot were removed. The
-          dot was hardcoded markup, so it showed on every screen forever
-          regardless of whether any notification existed, which trains staff to
-          ignore the one indicator that matters. Re-add the bell once there is a
-          real notifications source to drive it. */}
+      <NotificationBell />
 
       <div className="flex items-center gap-2.5 pl-2 border-l border-gray-100">
         <span className="w-8 h-8 rounded-full bg-gray-900 flex items-center justify-center text-white font-black text-xs flex-shrink-0">

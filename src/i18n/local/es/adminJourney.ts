@@ -23,14 +23,30 @@ const es = {
   'adminJourney.action.open': 'Abrir',
   'adminJourney.action.selectHint': 'Selecciona un caso para ver sus acciones.',
   'adminJourney.panel.resize': 'Ajustar el tamaño del panel de acciones',
+  'adminJourney.fw001.label': 'FW-001 gratuita',
+  'adminJourney.fw001.pending': 'El cliente aún no ha respondido',
+  'adminJourney.fw001.requested': 'Solicitada',
+  'adminJourney.fw001.declined': 'Rechazada',
+  'adminJourney.documentPrep.title': 'Lista de preparación de documentos',
+  'adminJourney.documentPrep.body': 'Usa la elección del cliente sobre el FW-001 al preparar este caso.',
+  'adminJourney.documentPrep.fw001.requested': 'Prepara la solicitud FW-001 sin costo adicional.',
+  'adminJourney.documentPrep.fw001.declined': 'El cliente rechazó la solicitud gratuita.',
+  'adminJourney.documentPrep.fw001.pending': 'Esperando la elección del cliente.',
+  'adminJourney.documentPrep.fw001.status': 'Solicitada',
+  'adminJourney.detail.back': 'Volver al proceso',
+  'adminJourney.detail.notFound': 'No se encontró el caso.',
+  'adminJourney.detail.eyebrow': 'Caso del cliente',
+  'adminJourney.detail.currentStage': 'Etapa actual',
+  'adminJourney.detail.actionsTitle': 'Acciones del caso',
+  'adminJourney.detail.actionsSubtitle': 'Administra el intake, la información pendiente y el progreso del caso.',
 
   'adminJourney.send.title': 'Enviar el enlace de intake',
   'adminJourney.send.body':
-    'Crea el cuestionario en Clio Draft, pega aquí su enlace compartido y envíalo. El cliente lo responde desde su portal.',
-  'adminJourney.send.label': 'Enlace del cuestionario en Clio Draft',
-  'adminJourney.send.placeholder': 'Pega el enlace compartido del cuestionario en Clio Draft',
+    'Envía al cliente el enlace del cuestionario de intake. El cliente lo responde desde su portal.',
+  'adminJourney.send.label': 'Enlace del cuestionario de intake',
+  'adminJourney.send.placeholder': 'Pega el enlace del cuestionario',
   'adminJourney.send.hint':
-    'Las respuestas se quedan en Clio Draft. Nosotros solo registramos que se alcanzó la etapa.',
+    'Las respuestas se quedan en el sistema del cuestionario. Nosotros registramos que se alcanzó la etapa.',
   'adminJourney.send.cta': 'Enviar enlace de intake',
   'adminJourney.send.correct': 'Guardar nuevo enlace',
   'adminJourney.send.remove': 'Eliminar enlace',
@@ -60,6 +76,15 @@ const es = {
   'adminJourney.missing.responseSubmittedAt': 'Enviado',
   'adminJourney.missing.responseUnavailable': 'No hay texto de respuesta disponible para esta solicitud.',
   'adminJourney.missing.viewResponse': 'Ver la respuesta del cliente para {{item}}',
+  'adminJourney.missing.historyButton': 'Historial de solicitudes',
+  'adminJourney.missing.historyTitle': 'Historial de solicitudes de información',
+  'adminJourney.missing.historyEmpty': 'No se han registrado solicitudes de información.',
+  'adminJourney.missing.requestedAt': 'Solicitado',
+  'adminJourney.missing.adminNote': 'Nota del administrador',
+  'adminJourney.missing.noClientResponse': 'No se ha registrado una respuesta del cliente.',
+  'adminJourney.missing.status.pending': 'Esperando al cliente',
+  'adminJourney.missing.status.submitted': 'El cliente respondió',
+  'adminJourney.missing.status.received': 'Recibido',
 
   'adminJourney.stages.title': 'Registrar una etapa',
   'adminJourney.stages.body':
@@ -101,7 +126,6 @@ const es = {
   'adminJourney.locked':
     'Los correos al cliente aún no están conectados. Registrar una etapa no le envía un correo.',
   'adminJourney.saving': 'Guardando...',
-  'adminJourney.openClioMatter': 'Abrir caso en Clio',
 
   'adminEscalations.title': 'Cola de escalaciones',
   'adminEscalations.subtitle':

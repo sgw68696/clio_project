@@ -47,7 +47,7 @@ const HeroSection = () => {
       {/* Trust badges row */}
       <div className="headline-fadein w-full text-center px-4 sm:px-8 lg:px-10 pt-6 sm:pt-8">
         <div className="flex justify-center gap-2 flex-wrap mb-5 sm:mb-6">
-          <span className="trust-badge"><i className="ri-shield-check-line"></i> LDA #2018007072</span>
+          <span className="trust-badge"><i className="ri-shield-check-line"></i> LDA #2025055500</span>
           <span className="trust-badge"><i className="ri-map-pin-line"></i> California Licensed &amp; Bonded</span>
           <span className="trust-badge"><i className="ri-star-fill"></i> 500+ Divorces Completed</span>
         </div>
@@ -58,24 +58,21 @@ const HeroSection = () => {
         </h1>
 
         <p className="text-sm sm:text-base lg:text-lg text-gray-800 font-medium leading-relaxed max-w-[600px] mx-auto text-center mt-4 sm:mt-5 px-2">
-          We help you prepare and file your divorce documents correctly — with real support, at a fraction of attorney costs.
+          We prepare and file your divorce documents at your direction, at a fraction of attorney costs.
         </p>
 
         <p className="text-sm sm:text-base font-bold text-gray-900 mt-3 text-center">
-          We prepare AND file your divorce paperwork for you.
+          You&apos;re going through enough. Let Genie handle the paperwork.
         </p>
         <p className="text-xs sm:text-sm font-medium text-gray-800 mt-2 text-center max-w-[560px] mx-auto px-2">
-          Trusted by hundreds of Californians to complete their divorce correctly the first time.
+          Trusted by hundreds of Californians.
         </p>
 
         <div className="mt-6 sm:mt-8 flex flex-col items-center gap-3">
-          <a href="/divorce-assistant" className="cta-btn-primary">
-            Start Your Divorce Assistant
+          <a href="/divorces" className="cta-btn-primary">
+            Start Here
           </a>
-          <p className="text-xs sm:text-sm text-gray-800 font-semibold">
-            Most people finish in under 2 minutes
-          </p>
-          <p className="text-14px text-gray-600 font-normal -mt-1">
+          <p className="text-[11px] text-gray-600 font-normal -mt-1">
             No commitment required &mdash; see how it works first
           </p>
           <a

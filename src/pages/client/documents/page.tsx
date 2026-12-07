@@ -27,9 +27,8 @@ import { intakeStatusKey } from '@/lib/journey-status';
 
 const ClientDocuments = () => {
   const { t } = useTranslation();
-  const { loading, activeMatter, statusLog, missingInfo, refetch } = useClientJourney();
-  const [documents, setDocuments] = useState<DocumentRow[]>([]);
-  const [docsLoading, setDocsLoading] = useState(false);
+  const { initialLoading, activeMatter, statusLog, missingInfo, documents, refetch } =
+    useClientJourney();
 
   // Missing information response state
   const [activeItem, setActiveItem] = useState<MissingInfoRow | null>(null);
@@ -80,29 +79,13 @@ const ClientDocuments = () => {
     }, 1200);
   };
 
-  useEffect(() => {
-    if (!activeMatter) return;
-    let cancelled = false;
-    setDocsLoading(true);
-    fetchDocuments(activeMatter.id)
-      .then((rows) => {
-        if (!cancelled) setDocuments(rows);
-      })
-      .finally(() => {
-        if (!cancelled) setDocsLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [activeMatter]);
-
   const intakeStatus = t(intakeStatusKey(statusLog, missingInfo.length > 0));
   const ready = statusLog.has('Genie Portal');
   const prepared = documents.filter((d) => d.status === 'prepared').length;
   const total = documents.length;
   const progress = total > 0 ? Math.round((prepared / total) * 100) : 0;
 
-  if (loading || (docsLoading && total === 0)) {
+  if (initialLoading) {
     return (
       <div className="flex items-center justify-center py-24">
         <div className="text-sm text-gray-500">{t('journey.documents.loading')}</div>
@@ -344,12 +327,9 @@ const ClientDocuments = () => {
         </div>
       </div>
 
-      {/* ── Final docs CTA — actual files live in Clio ── */}
-      <a
-        href="https://clients.clio.com/login"
-        target="_blank"
-        rel="noopener noreferrer"
-        className={`bg-white border border-gray-100 rounded-xl shadow-sm p-4 flex items-center gap-4 no-underline transition-colors hover:border-[#00cfff] ${
+      {/* ── Final documents status ── */}
+      <div
+        className={`bg-white border border-gray-100 rounded-xl shadow-sm p-4 flex items-center gap-4 ${
           ready ? 'ring-1 ring-emerald-200' : ''
         }`}
       >
@@ -368,16 +348,13 @@ const ClientDocuments = () => {
           <p className="text-sm font-black text-gray-900">
             {ready
               ? t('journey.documents.readyTitle')
-              : t('journey.documents.clioTitle')}
+              : t('journey.documents.pendingTitle')}
           </p>
           <p className="text-xs text-gray-500">
-            {ready ? t('journey.documents.readyBody') : t('journey.documents.clioBody')}
+            {ready ? t('journey.documents.readyBody') : t('journey.documents.pendingBody')}
           </p>
         </div>
-        <span className="text-sm font-black text-[#009ab8] flex-shrink-0">
-          {t('journey.documents.readyCta')} →
-        </span>
-      </a>
+      </div>
 
       {/* ── Missing Information Response Modal ── */}
       {activeItem && (
@@ -484,15 +461,6 @@ const ClientDocuments = () => {
               <p className="mt-1 text-xs text-gray-600 leading-relaxed">
                 {t('journey.missingInfo.sensitiveCaption')}
               </p>
-              <a
-                href="https://clients.clio.com/login"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#00cfff] px-4 py-2.5 text-xs font-black text-black transition-colors hover:bg-[#00b8e6]"
-              >
-                <Send className="h-4 w-4" />
-                {t('journey.missingInfo.openClioPortal')}
-              </a>
             </section>
           </div>
         </div>

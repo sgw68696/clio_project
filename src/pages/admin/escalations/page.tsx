@@ -1,12 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
-import {
-  loadAdminConversations,
-  closeGenieConversation,
-  type AdminConversationRow,
-} from '@/lib/admin-journey-actions';
+import { closeGenieConversation, type AdminConversationRow } from '@/lib/admin-journey-actions';
+import { useAdminData } from '../context/AdminDataContext';
 
 /**
  * Escalation queue.
@@ -34,26 +31,18 @@ const timeAgo = (iso: string | null): string => {
   return `${Math.floor(days / 30)} mo ago`;
 };
 
+const EMPTY_CONVERSATIONS: AdminConversationRow[] = [];
+
 const AdminEscalations = () => {
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const [rows, setRows] = useState<AdminConversationRow[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { conversations } = useAdminData();
+  const rows = (conversations.data ?? EMPTY_CONVERSATIONS).filter((row) => row.status === 'escalated');
+  const loading = conversations.loading;
+  const error = conversations.error;
+  const [actionError, setActionError] = useState<string | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [closingId, setClosingId] = useState<string | null>(null);
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    const result = await loadAdminConversations({ onlyEscalated: true });
-    setRows(result.rows);
-    setError(result.error);
-    setLoading(false);
-  }, []);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
 
   const reasonOf = (c: AdminConversationRow): string => {
     switch (c.escalationReason) {
@@ -73,11 +62,11 @@ const AdminEscalations = () => {
     setClosingId(null);
     setConfirmId(null);
     if (!ok) {
-      setError(t('adminEscalations.closeFailed'));
+      setActionError(t('adminEscalations.closeFailed'));
       return;
     }
-    setError(null);
-    setRows((prev) => prev.filter((r) => r.id !== id));
+    setActionError(null);
+    await conversations.refetch(true);
   };
 
   return (
@@ -87,9 +76,9 @@ const AdminEscalations = () => {
         <p className="text-xs text-gray-400">{t('adminEscalations.subtitle')}</p>
       </div>
 
-      {error && (
+      {(actionError ?? error) && (
         <p className="m-4 text-sm text-red-500 bg-red-50 border border-red-100 rounded-lg px-4 py-3">
-          {error}
+          {actionError ?? error}
         </p>
       )}
 

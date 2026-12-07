@@ -21,4 +21,10 @@ interface ImportMetaEnv {
    * alone — see src/lib/intake-url.ts.
    */
   readonly VITE_CLIO_DRAFT_HOSTS?: string;
+  /** Calendly event URL for 30-minute Essential client meetings. */
+  readonly VITE_CALENDLY_30_MIN_SCHEDULING_URL?: string;
+  /** Calendly event URL for 60-minute Plus client meetings. */
+  readonly VITE_CALENDLY_60_MIN_SCHEDULING_URL?: string;
+  /** Calendly event URL for 3-hour Signature client sessions. */
+  readonly VITE_CALENDLY_SIGNATURE_SCHEDULING_URL?: string;
 }

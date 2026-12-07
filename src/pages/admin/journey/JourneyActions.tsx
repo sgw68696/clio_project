@@ -3,9 +3,10 @@ import { useTranslation } from 'react-i18next';
 import {
   AlertTriangle,
   CheckCircle2,
+  ClipboardList,
   ExternalLink,
+  History,
   Info,
-  Link2,
   Loader2,
   Mail,
   Pencil,
@@ -30,7 +31,6 @@ import {
 import {
   recordableStages,
   stageLabelKey,
-  stageStaffHintKey,
   STAGE_BADGE,
 } from '@/lib/journey-status';
 import type { JourneyStageRow, StageName } from '@/lib/client-journey';
@@ -79,13 +79,16 @@ const JourneyActions = ({
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
   const [selectedResponse, setSelectedResponse] = useState<AdminMissingItem | null>(null);
+  const [missingHistoryOpen, setMissingHistoryOpen] = useState(false);
+  const [selectedStage, setSelectedStage] = useState<StageName | ''>('');
   // A stage is an append-only log entry, so a mis-click cannot be rolled back
   // from this screen. Nothing writes until the staff member confirms.
   const [pendingStage, setPendingStage] = useState<StageName | null>(null);
 
-  // Genie Discovery is rendered by the send card above, not here, so the stage
-  // is never listed twice. Everything else stays a plain "record this stage".
+  // Genie Welcome is implied by the purchased matter, and Genie Discovery is
+  // rendered by the send card above. Neither belongs in this manual action list.
   const recordable = recordableStages(latest).filter((s) => s !== 'Genie Discovery');
+  const selectedRecordable = recordable.find((stage) => stage === selectedStage) ?? recordable[0] ?? '';
   const pendingItems = missingItems.filter((m) => m.status === 'pending' || m.status === 'submitted');
 
   // Newest Genie Discovery row: when the link went out and who sent it. Kept
@@ -102,6 +105,19 @@ const JourneyActions = ({
       hour: 'numeric',
       minute: '2-digit',
     });
+  };
+
+  const missingStatusLabel = (status: string): string => {
+    switch (status) {
+      case 'pending':
+        return t('adminJourney.missing.status.pending');
+      case 'submitted':
+        return t('adminJourney.missing.status.submitted');
+      case 'received':
+        return t('adminJourney.missing.status.received');
+      default:
+        return status;
+    }
   };
 
   // Validate as the staff member types, so the error appears before they reach
@@ -268,6 +284,69 @@ const JourneyActions = ({
         </Modal>
       )}
 
+      {missingHistoryOpen && (
+        <Modal
+          onClose={() => setMissingHistoryOpen(false)}
+          title={t('adminJourney.missing.historyTitle')}
+        >
+          {missingItems.length === 0 ? (
+            <p className="text-sm text-gray-500">
+              {t('adminJourney.missing.historyEmpty')}
+            </p>
+          ) : (
+            <ul className="flex flex-col gap-3">
+              {missingItems.map((missingItem) => (
+                <li
+                  key={missingItem.id}
+                  className="rounded-lg border border-gray-200 p-3 flex flex-col gap-2.5"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-gray-900 break-words">
+                        {missingItem.item}
+                      </p>
+                      <p className="mt-1 text-xs text-gray-500">
+                        {t('adminJourney.missing.requestedAt')}:{' '}
+                        {stampOf(missingItem.requested_at)}
+                      </p>
+                    </div>
+                    <span className="flex-shrink-0 rounded-full bg-gray-100 px-2 py-1 text-xs font-bold text-gray-600">
+                      {missingStatusLabel(missingItem.status)}
+                    </span>
+                  </div>
+
+                  {missingItem.notes && (
+                    <p className="text-sm text-gray-600 whitespace-pre-wrap">
+                      <span className="font-bold">
+                        {t('adminJourney.missing.adminNote')}:
+                      </span>{' '}
+                      {missingItem.notes}
+                    </p>
+                  )}
+
+                  <div className="rounded-lg border border-sky-100 bg-sky-50/70 p-3">
+                    <p className="text-xs font-bold text-sky-900">
+                      {t('adminJourney.missing.responseTitle')}
+                      {missingItem.submitted_at && (
+                        <span className="font-normal text-gray-500">
+                          {' · '}
+                          {t('adminJourney.missing.responseSubmittedAt')}:{' '}
+                          {stampOf(missingItem.submitted_at)}
+                        </span>
+                      )}
+                    </p>
+                    <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-gray-800">
+                      {missingItem.client_response?.trim() ||
+                        t('adminJourney.missing.noClientResponse')}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Modal>
+      )}
+
       {notice && (
         <p
           className={`text-xs font-bold px-3 py-2 rounded-lg ${
@@ -277,6 +356,76 @@ const JourneyActions = ({
           {notice.text}
         </p>
       )}
+
+      <section className="rounded-2xl border border-[#009ab8]/30 bg-white p-5 shadow-sm sm:p-6">
+        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+          <div className="max-w-2xl">
+            <p className="text-[11px] font-black uppercase tracking-[0.14em] text-[#0086a0]">Journey action</p>
+            <h3 className="mt-1 text-lg font-black text-gray-950">{t('adminJourney.stages.title')}</h3>
+            <p className="mt-1 text-sm leading-relaxed text-gray-500">{t('adminJourney.stages.body')}</p>
+          </div>
+          {recordable.length > 0 ? (
+            <div className="flex w-full flex-col gap-2 sm:flex-row lg:w-auto lg:min-w-[560px]">
+              <label className="flex min-w-0 flex-1 flex-col gap-1">
+                <span className="text-xs font-bold text-gray-600">Stage to record</span>
+                <select
+                  value={selectedRecordable}
+                  onChange={(event) => setSelectedStage(event.target.value as StageName)}
+                  className="min-h-10 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#009ab8]/30"
+                >
+                  {recordable.map((stage) => (
+                    <option key={stage} value={stage}>{t(stageLabelKey(stage))}</option>
+                  ))}
+                </select>
+              </label>
+              <button
+                type="button"
+                onClick={() => selectedRecordable && record(selectedRecordable)}
+                disabled={!selectedRecordable || busy === `stage-${selectedRecordable}`}
+                className="inline-flex min-h-10 items-center justify-center gap-2 self-end rounded-lg bg-gray-950 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50 sm:min-w-[190px]"
+              >
+                {busy === `stage-${selectedRecordable}` ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
+                Record stage
+              </button>
+            </div>
+          ) : (
+            <p className="flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-800">
+              <CheckCircle2 className="h-4 w-4" /> {t('adminJourney.stages.allDone')}
+            </p>
+          )}
+        </div>
+        {recordable.length > 0 && (
+          <p className="mt-4 border-t border-gray-100 pt-3 text-xs leading-relaxed text-gray-500">
+            {t('adminJourney.stages.anyOrder')} The stage is added to the history after confirmation.
+          </p>
+        )}
+      </section>
+
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+      <section className={`${cardClass} border-violet-100 bg-violet-50/40`}>
+        {sectionTitle(
+          t('adminJourney.documentPrep.title'),
+          t('adminJourney.documentPrep.body')
+        )}
+        <div className="flex items-start gap-3 rounded-lg border border-violet-100 bg-white p-3">
+          <ClipboardList className="mt-0.5 h-4 w-4 flex-shrink-0 text-violet-700" />
+          <div className="min-w-0">
+            <p className="text-sm font-bold text-gray-900">{t('adminJourney.fw001.label')}</p>
+            <p className="mt-0.5 text-xs leading-relaxed text-gray-600">
+              {matter.fw001_requested === true
+                ? t('adminJourney.documentPrep.fw001.requested')
+                : matter.fw001_requested === false
+                  ? t('adminJourney.documentPrep.fw001.declined')
+                  : t('adminJourney.documentPrep.fw001.pending')}
+            </p>
+          </div>
+          {matter.fw001_requested === true && (
+            <span className="ml-auto flex-shrink-0 rounded-full bg-violet-100 px-2 py-1 text-xs font-bold text-violet-800">
+              {t('adminJourney.documentPrep.fw001.status')}
+            </span>
+          )}
+        </div>
+      </section>
 
       {/* ── Send the intake link ──────────────────────────────────────
           This is the one stage that is an ACTION rather than an observation,
@@ -288,9 +437,9 @@ const JourneyActions = ({
         {sectionTitle(t('adminJourney.send.title'), t('adminJourney.send.body'))}
 
         <div className="flex flex-col gap-1.5">
-          <label className="text-14px font-black text-gray-700">
+          {/* <label className="text-14px font-black text-gray-700">
             {t('adminJourney.send.label')}
-          </label>
+          </label> */}
           <input
             type="url"
             value={link}
@@ -423,13 +572,13 @@ const JourneyActions = ({
             </button>
           )}
         </div>
-        <p className="text-14px text-gray-400 leading-relaxed">
+        {/* <p className="text-14px text-gray-400 leading-relaxed">
           {t('adminJourney.send.noEmail')}
-        </p>
+        </p> */}
       </div>
 
       {/* ── Matter type ──
-          Reconciliation stamps 'Purchased service' on creation. Clio's real
+          Reconciliation stamps 'Purchased service' on creation. The real
           practice area is known only after intake, so this is the correction
           point — an in-place edit, no new matter. */}
       <div className={cardClass}>
@@ -464,7 +613,24 @@ const JourneyActions = ({
 
       {/* ── Outstanding information ── */}
       <div className={cardClass}>
-        {sectionTitle(t('adminJourney.missing.title'), t('adminJourney.missing.body'))}
+        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+          <div className="flex-1">
+            {sectionTitle(t('adminJourney.missing.title'), t('adminJourney.missing.body'))}
+          </div>
+          {missingItems.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setMissingHistoryOpen(true)}
+              className={ghostButton}
+            >
+              <History className="w-3.5 h-3.5" />
+              {t('adminJourney.missing.historyButton')}
+              <span className="rounded-full bg-gray-100 px-1.5 py-0.5 text-xs">
+                {missingItems.length}
+              </span>
+            </button>
+          )}
+        </div>
 
         {pendingItems.length > 0 && (
           <ul className="flex flex-col gap-2">
@@ -587,55 +753,6 @@ const JourneyActions = ({
         )}
       </div>
 
-      {/* ── Record a stage ── */}
-      <div className={cardClass}>
-        {sectionTitle(
-          t('adminJourney.stages.title'),
-          t('adminJourney.stages.body')
-        )}
-
-        {recordable.length === 0 ? (
-          <p className="flex items-center gap-2 text-14px font-bold text-emerald-700 bg-emerald-50 rounded-lg px-3 py-2.5">
-            <CheckCircle2 className="w-3.5 h-3.5 flex-shrink-0" />
-            {t('adminJourney.stages.allDone')}
-          </p>
-        ) : (
-          <ul className="flex flex-col gap-1.5">
-            {recordable.map((stage, index) => (
-              <li key={stage}>
-                <button
-                  onClick={() => record(stage)}
-                  disabled={busy === `stage-${stage}`}
-                  className={`w-full text-left px-2.5 py-2 rounded-lg border border-gray-200 hover:border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed transition-colors ${
-                    index === 0 ? 'bg-[#009ab8]/[0.04]' : 'bg-white'
-                  }`}
-                >
-                  <span className="flex items-center gap-2">
-                    <span
-                      className={`px-1.5 py-0.5 rounded text-13px font-black ${STAGE_BADGE[stage]}`}
-                    >
-                      {index === 0 ? t('adminJourney.stages.next') : t('adminJourney.stages.any')}
-                    </span>
-                    <span className="text-xs font-black text-gray-900">
-                      {t(stageLabelKey(stage))}
-                    </span>
-                    {busy === `stage-${stage}` && (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin ml-auto" />
-                    )}
-                  </span>
-                  <span className="block text-14px text-gray-500 leading-relaxed mt-1">
-                    {t(stageStaffHintKey(stage))}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        <p className="flex items-start gap-2 text-14px text-gray-500 bg-gray-50 rounded-lg px-3 py-2.5 leading-relaxed">
-          <Link2 className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
-          {t('adminJourney.stages.anyOrder')}
-        </p>
       </div>
 
       {/* ── Email not wired yet ── */}
@@ -643,19 +760,6 @@ const JourneyActions = ({
         <Mail className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
         {t('adminJourney.locked')}
       </p>
-
-      {/* ── Clio matter deep link ── */}
-      {matter.clio_matter_id && (
-        <a
-          href={`https://app.clio.com/matters/${encodeURIComponent(matter.clio_matter_id)}`}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-black text-gray-700 bg-white border border-gray-200 hover:border-gray-300 no-underline"
-        >
-          <Send className="w-3.5 h-3.5" />
-          {t('adminJourney.openClioMatter')}
-        </a>
-      )}
 
       {matter.shopify_order_id && (
         <p className="flex items-center gap-1.5 text-14px text-gray-400">

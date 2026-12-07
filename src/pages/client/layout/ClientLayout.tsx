@@ -5,6 +5,7 @@ import TopBar from './TopBar';
 import { useAuth } from '@/hooks/useAuth';
 import { authUserToClientUser, resolveClientName } from '../lib/client-user';
 import { fetchClientProfile, type ClientProfile } from '@/lib/client-journey';
+import { ClientJourneyProvider } from '@/lib/client-journey-context';
 
 const ClientLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -53,7 +54,9 @@ const ClientLayout = () => {
       <div className="flex-1 flex flex-col min-w-0">
         <TopBar user={clientUser} onMenuClick={() => setSidebarOpen(true)} />
         <main className="flex-1 p-4 lg:p-5 overflow-y-auto">
-          <Outlet />
+          <ClientJourneyProvider>
+            <Outlet />
+          </ClientJourneyProvider>
         </main>
       </div>
     </div>

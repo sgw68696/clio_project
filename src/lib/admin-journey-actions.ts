@@ -52,6 +52,7 @@ export interface AdminMatterRecord {
   service_tier: string | null;
   intake_url: string | null;
   intake_submitted_at: string | null;
+  fw001_requested: boolean | null;
   /** From make_order_tracking.order_id. */
   shopify_order_id: string | null;
   /** From make_order_tracking.matter_id. */
@@ -84,6 +85,7 @@ const MATTER_COLUMNS = [
   'service_tier',
   'intake_url',
   'intake_submitted_at',
+  'fw001_requested',
   'created_at',
   'clients(user_id, email, display_name, first_name, last_name, phone, preferred_language)',
 ].join(',');
@@ -512,6 +514,28 @@ export async function fetchAdminMessages(
   return (data as { role: string; content: string; created_at: string }[]) ?? [];
 }
 
+/** Send a client-visible Care Team reply. Authorization is rechecked inside
+ * `send_genie_admin_message`; no elevated credential is present in the UI. */
+export async function sendAdminGenieMessage(
+  conversationId: string,
+  content: string
+): Promise<{ role: string; content: string; created_at: string } | null> {
+  const text = content.trim();
+  if (!text || text.length > 10000) return null;
+  const { data, error } = await supabase.rpc('send_genie_admin_message', {
+    p_conversation_id: conversationId,
+    p_content: text,
+  });
+  if (error || !data || typeof data !== 'object') return null;
+  const row = data as { role?: unknown; content?: unknown; created_at?: unknown };
+  if (
+    typeof row.role !== 'string' ||
+    typeof row.content !== 'string' ||
+    typeof row.created_at !== 'string'
+  ) return null;
+  return { role: row.role, content: row.content, created_at: row.created_at };
+}
+
 /**
  * Close an open or escalated Genie conversation.
  *
@@ -569,7 +593,7 @@ export async function recordStage(params: {
   if (params.stage === 'Genie Discovery') {
     const checked = validateIntakeUrl(params.questionnaireUrl);
     if (!checked.ok) {
-      return { ok: false, error: checked.message ?? 'That questionnaire link is not valid.' };
+      return { ok: false, error: checked.message ?? 'That intake or meeting link is not valid.' };
     }
     intakeUrl = checked.value;
   }
@@ -621,14 +645,14 @@ export async function clearIntakeLink(params: {
   });
 
   if (error) {
-    return { ok: false, error: messageOf(error, 'Could not remove the questionnaire link.') };
+    return { ok: false, error: messageOf(error, 'Could not remove the intake or meeting link.') };
   }
 
   const result = data as { ok?: boolean; error?: string } | null;
   if (result?.ok !== true) {
     return {
       ok: false,
-      error: result?.error ?? 'Could not remove the questionnaire link.',
+      error: result?.error ?? 'Could not remove the intake or meeting link.',
     };
   }
 
@@ -663,7 +687,7 @@ export async function correctIntakeLink(params: {
 }): Promise<ActionResult> {
   const checked = validateIntakeUrl(params.questionnaireUrl);
   if (!checked.ok) {
-    return { ok: false, error: checked.message ?? 'That questionnaire link is not valid.' };
+    return { ok: false, error: checked.message ?? 'That intake or meeting link is not valid.' };
   }
 
   const { data, error } = await supabase.rpc('correct_intake_url', {
@@ -672,14 +696,14 @@ export async function correctIntakeLink(params: {
   });
 
   if (error) {
-    return { ok: false, error: messageOf(error, 'Could not correct the questionnaire link.') };
+    return { ok: false, error: messageOf(error, 'Could not update the intake or meeting link.') };
   }
 
   const result = data as { ok?: boolean; error?: string } | null;
   if (result?.ok !== true) {
     return {
       ok: false,
-      error: result?.error ?? 'Could not correct the questionnaire link.',
+      error: result?.error ?? 'Could not update the intake or meeting link.',
     };
   }
 

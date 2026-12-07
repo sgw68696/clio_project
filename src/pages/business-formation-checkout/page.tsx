@@ -35,7 +35,7 @@ interface BFPlan {
 const BF_PLANS: BFPlan[] = [
   {
     id: 'foundation',
-    name: 'Foundation',
+    name: "Business Formation — Genie, Let's Get Started",
     price: 399,
     priceDisplay: '$399',
     tagline: 'For simple, solo setups',
@@ -51,14 +51,14 @@ const BF_PLANS: BFPlan[] = [
   },
   {
     id: 'fullbuild',
-    name: 'Full Build',
+    name: 'Business Formation — Genie Take This Off My Hands',
     price: 649,
     priceDisplay: '$649',
     tagline: 'Most Popular — We file everything for you',
     bnpl: 'as low as $55/mo',
     keyword: 'full build',
     benefits: [
-      { icon: 'ri-file-text-line', label: 'Everything in Foundation', detail: 'All document preparation and filing instructions included' },
+      { icon: 'ri-file-text-line', label: "Everything in Business Formation — Genie, Let's Get Started", detail: 'All document preparation and filing instructions included' },
       { icon: 'ri-building-2-line', label: 'State filing service — we file for you', detail: 'We submit your formation documents directly to the state' },
       { icon: 'ri-file-list-line', label: 'Statement of Information', detail: 'Required annual filing prepared and submitted on your behalf' },
       { icon: 'ri-bank-line', label: 'Banking & Initial Resolutions', detail: 'Corporate resolutions needed to open your business bank account' },
@@ -67,14 +67,14 @@ const BF_PLANS: BFPlan[] = [
   },
   {
     id: 'empire',
-    name: 'Empire',
+    name: 'Business Formation — Genie VIP',
     price: 999,
     priceDisplay: '$999',
     tagline: 'For advanced or multi-member businesses',
     bnpl: 'as low as $84/mo',
     keyword: 'empire',
     benefits: [
-      { icon: 'ri-file-text-line', label: 'Everything in Full Build', detail: 'All documents, filing, and priority support included' },
+      { icon: 'ri-file-text-line', label: 'Everything in Business Formation — Genie Take This Off My Hands', detail: 'All documents, filing, and priority support included' },
       { icon: 'ri-government-line', label: 'S-Corp Election (Form 2553)', detail: 'Tax election filed correctly to maximize your savings' },
       { icon: 'ri-team-line', label: 'Multi-member Operating Agreement', detail: 'Comprehensive agreement covering all members and ownership' },
       { icon: 'ri-shake-hands-line', label: 'Buy-Sell Agreement template', detail: 'Protects all members if someone exits the business' },

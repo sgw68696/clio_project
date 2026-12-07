@@ -1,9 +1,11 @@
 /** Mirrors `client-user.ts`; `matterNumber`/`assignedTo` are gone. */
+import type { ServiceTier } from './client-user';
+
 export interface ClientUser {
   name: string;
   email: string;
   service: string;
-  serviceTier: 'Standard' | 'Mid-Tier' | 'Concierge';
+  serviceTier: ServiceTier | null;
 }
 
 const KEY = 'genie_client_session';

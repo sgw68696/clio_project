@@ -1,7 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import { FunctionsFetchError, FunctionsHttpError, FunctionsRelayError } from '@supabase/supabase-js';
 
-export type GenieRole = 'user' | 'assistant';
+export type GenieRole = 'user' | 'assistant' | 'admin';
 
 export interface GenieChatMessage {
   role: GenieRole;
@@ -65,22 +65,12 @@ export interface GenieRoute {
 export const GENIE_ROUTES: GenieRoute[] = [
   { path: '/services', label: 'Services' },
   { path: '/divorces', label: 'Divorce Services' },
-  { path: '/evictions', label: 'Eviction Services' },
-  { path: '/mediations', label: 'Mediation Services' },
-  { path: '/small-claims', label: 'Small Claims' },
-  { path: '/business-formation', label: 'Business Formation' },
+  { path: '/child-custody', label: 'Child Custody' },
   { path: '/restraining-order', label: 'Restraining Order' },
-  { path: '/other-legal-services', label: 'Other Legal Services' },
   { path: '/divorce-assistant', label: 'Divorce Assistant' },
-  { path: '/eviction-assistant', label: 'Eviction Assistant' },
-  { path: '/eviction-quiz', label: 'Eviction Quiz' },
   { path: '/restraining-order-quiz', label: 'Restraining Order Quiz' },
   { path: '/store', label: 'Store' },
-  { path: '/store/evictions', label: 'Eviction Store' },
   { path: '/store/divorces', label: 'Divorce Store' },
-  { path: '/store/mediations', label: 'Mediation Store' },
-  { path: '/store/small-claims', label: 'Small Claims Store' },
-  { path: '/store/business-formation', label: 'Business Store' },
   { path: '/faqs', label: 'FAQs' },
   { path: '/contact-us', label: 'Contact Us' },
   { path: '/about-us', label: 'About Us' },
@@ -93,6 +83,10 @@ export const GENIE_ROUTES: GenieRoute[] = [
   { path: '/disclaimer', label: 'Disclaimer' },
   { path: '/cookies-policy', label: 'Cookies Policy' },
 ];
+
+// Archived chatbot-link targets retained for possible reactivation:
+// /evictions, /eviction-assistant, /eviction-quiz, /mediations, /small-claims,
+// /business-formation, /other-legal-services, and their store categories.
 
 const ROUTE_PATTERN = new RegExp(
   `\\[?(${GENIE_ROUTES.map((r) => r.path.replace(/\//g, '\\/')).sort((a, b) => b.length - a.length).join('|')})\\]?(?=$|[\\s.,!?;)\\]]|(?<=\\]))`,

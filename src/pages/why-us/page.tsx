@@ -147,7 +147,7 @@ const testimonials = [
 ];
 
 const services = [
-  { name: 'Divorce', price: '$1,299', href: '/divorces' },
+  { name: 'Divorce', price: 'From $1,799', href: '/divorces' },
   { name: 'Eviction', price: '$399', href: '/evictions' },
   { name: 'Small Claims', price: '$199', href: '/small-claims' },
   { name: 'Mediation', price: '$499', href: '/mediations' },
@@ -173,7 +173,7 @@ const WhyUsPage = () => {
             <span className="text-white">IS INSANE.</span>
           </h1>
           <p className="text-gray-400 text-lg max-w-2xl leading-relaxed">
-            The average California divorce attorney costs $8,500. We charge $1,299. The court forms are identical. The only difference is who fills them out — and how much they charge you for it.
+            The average California divorce attorney costs $8,500. Our document preparation packages start at $1,799. The court forms are identical. The difference is the service you choose and how much support you want.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 mt-2">
             <a
@@ -532,7 +532,7 @@ const WhyUsPage = () => {
           <p className="text-[#00cfff] text-xs font-black tracking-widest uppercase">The Math Is Simple</p>
           <h2 className="text-4xl lg:text-6xl font-black text-white leading-tight">
             $8,500 to an Attorney.<br />
-            <span className="text-[#00cfff]">Or $1,299 to Us.</span><br />
+            <span className="text-[#00cfff]">Our packages start at $1,799.</span><br />
             <span className="text-gray-500 text-3xl lg:text-4xl">Same Forms. Same Court.</span>
           </h2>
           <p className="text-gray-400 text-base max-w-2xl leading-relaxed">

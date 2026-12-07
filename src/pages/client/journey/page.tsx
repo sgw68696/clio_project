@@ -112,6 +112,7 @@ const ClientJourney = () => {
   const { t } = useTranslation();
   const {
     loading,
+    initialLoading,
     timeline,
     currentStep,
     hasMatter,
@@ -134,7 +135,7 @@ const ClientJourney = () => {
   // state that could disagree with the page around it.
   const questionnaireUrl = safeIntakeUrl(activeMatter?.intake_url);
 
-  if (loading) {
+  if (initialLoading) {
     return (
       <div className="flex items-center justify-center py-24">
         <div className="text-sm text-gray-500">{t('journey.loading')}</div>

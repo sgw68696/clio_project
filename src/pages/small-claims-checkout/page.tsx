@@ -143,7 +143,7 @@ const SmallClaimsCheckoutPage = () => {
                 <div className="bg-gray-900 rounded-xl px-5 py-4 flex items-center justify-between gap-4">
                   <div>
                     <p className="text-xs font-black text-[#00cfff] uppercase tracking-widest mb-0.5">Selected Service</p>
-                    <p className="text-base font-black text-white">Done-For-You Case</p>
+                    <p className="text-base font-black text-white">Small Claims — Genie Take This Off My Hands</p>
                     <p className="text-xs text-white/50 mt-0.5">Complete document preparation &amp; filing</p>
                   </div>
                   <div className="text-right flex-shrink-0">
@@ -324,7 +324,7 @@ const SmallClaimsCheckoutPage = () => {
                 {/* Header */}
                 <div className="bg-gray-900 px-6 py-5">
                   <p className="text-xs font-semibold tracking-widest text-[#00cfff] uppercase mb-1">Order Summary</p>
-                  <h3 className="text-xl font-black text-white">Done-For-You Case</h3>
+                  <h3 className="text-xl font-black text-white">Small Claims — Genie Take This Off My Hands</h3>
                   <p className="text-sm text-white/60 mt-0.5">Complete document preparation &amp; filing</p>
                 </div>
 

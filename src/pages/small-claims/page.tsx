@@ -25,13 +25,13 @@ const steps = [
   { num: '01', title: 'Choose Your Package', desc: 'Pick the tier that matches your situation — basic filing, full prep, or judgment enforcement. Not sure? We\'ll help you decide.' },
   { num: '02', title: 'Complete Your Intake Form', desc: 'After checkout, you\'ll receive a secure intake form. Fill it out at your own pace — usually takes 10–15 minutes.' },
   { num: '03', title: 'We Prepare Your Documents', desc: 'We ask a few questions, then prepare everything correctly based on your situation. Our licensed California LDA specialists review every form within 48 hours.' },
-  { num: '04', title: 'File, Serve & Show Up Ready', desc: 'We provide step-by-step filing and service instructions. Full Done-For-You tier includes filing service and a hearing prep guide.' },
+  { num: '04', title: 'File, Serve & Show Up Ready', desc: 'We provide step-by-step filing and service instructions. Small Claims — Genie Take This Off My Hands includes filing service and a hearing prep guide.' },
 ];
 
 const testimonials = [
-  { initials: 'C.H.', city: 'San Francisco, CA', quote: 'My landlord kept $2,400 of my deposit. I filed in small claims, showed up with my documents perfectly organized, and won. The Done-For-You Case was worth every penny.', service: 'Done-For-You Case' },
-  { initials: 'B.N.', city: 'Anaheim, CA', quote: 'Contractor took my money and disappeared. I had no idea how to file. The Starter Filing walked me through everything. Case accepted first try.', service: 'Starter Filing' },
-  { initials: 'P.O.', city: 'Stockton, CA', quote: 'I won my case but the defendant refused to pay. The Get Paid package had the wage garnishment forms ready in 24 hours. Money was in my account within 30 days.', service: 'Get Paid (After You Win)' },
+  { initials: 'C.H.', city: 'San Francisco, CA', quote: 'My landlord kept $2,400 of my deposit. I filed in small claims, showed up with my documents perfectly organized, and won. Small Claims — Genie Take This Off My Hands was worth every penny.', service: 'Small Claims — Genie Take This Off My Hands' },
+  { initials: 'B.N.', city: 'Anaheim, CA', quote: 'Contractor took my money and disappeared. I had no idea how to file. Small Claims — Genie, Let\'s Get Started walked me through everything. Case accepted first try.', service: 'Small Claims — Genie, Let\'s Get Started' },
+  { initials: 'P.O.', city: 'Stockton, CA', quote: 'I won my case but the defendant refused to pay. Small Claims — Genie VIP had the wage garnishment forms ready in 24 hours. Money was in my account within 30 days.', service: 'Small Claims — Genie VIP' },
 ];
 
 const comparisonRows = [
@@ -48,7 +48,7 @@ const comparisonRows = [
 
 const tiers = [
   {
-    name: 'Starter Filing',
+    name: "Small Claims — Genie, Let's Get Started",
     tagline: '"I just need to file my case."',
     price: '$199',
     bnpl: '~$17/mo with Klarna',
@@ -70,13 +70,13 @@ const tiers = [
     ctaNote: null,
   },
   {
-    name: 'Done-For-You Case',
+    name: 'Small Claims — Genie Take This Off My Hands',
     tagline: '"I want everything prepared and filed."',
     price: '$349',
     bnpl: '~$29/mo with Klarna',
     bestFor: 'Plaintiffs who want complete document prep and court filing handled',
     guidance: 'Best if you want everything handled correctly with no guesswork',
-    items: ['Everything in Starter Filing', 'Evidence organization checklist', 'Demand letter (pre-filing)', 'Court filing service (we file for you)', 'Hearing preparation guide', 'Continuance request form (if needed)'],
+    items: ["Everything in Small Claims — Genie, Let's Get Started", 'Evidence organization checklist', 'Demand letter (pre-filing)', 'Court filing service (we file for you)', 'Hearing preparation guide', 'Continuance request form (if needed)'],
     retail: '$575',
     savings: 'You save $226 — 39% off',
     ctaLabel: 'Handle Everything For Me',
@@ -92,7 +92,7 @@ const tiers = [
     ctaNote: null,
   },
   {
-    name: 'Get Paid (After You Win)',
+    name: 'Small Claims — Genie VIP',
     tagline: '"I won — now I need to collect."',
     price: '$449',
     bnpl: '~$38/mo with Klarna',
@@ -119,8 +119,8 @@ const faqs = [
   { q: 'How much can I sue for in California Small Claims Court?', a: 'Individuals can sue for up to $12,500. Businesses can sue for up to $6,250. If your claim exceeds these limits, you\'ll need to either reduce your claim or file in a higher court. We can help you determine the right court for your situation.' },
   { q: 'Do I need an attorney for small claims?', a: 'No — in fact, attorneys are generally not allowed to represent parties in California Small Claims Court. That\'s exactly why our document preparation service is perfect: we prepare all your forms correctly so you walk in confident and ready.' },
   { q: 'What kinds of cases can I file in Small Claims Court?', a: 'Common cases include: unpaid loans, security deposit disputes, property damage, bad contractor work, bounced checks, minor car accidents, and unpaid wages. If you\'re unsure whether your case qualifies, reach out — we\'ll let you know.' },
-  { q: 'How do I serve the defendant?', a: 'California law requires the defendant to be properly served before your hearing. We include a Proof of Service form and step-by-step service instructions with every package. The Full Case tier includes guidance on certified mail and process server options.' },
-  { q: 'What if I win but the defendant doesn\'t pay?', a: 'Winning a judgment is step one — collecting is step two. Our Judgment tier prepares all the enforcement documents you need: wage garnishment, bank levy, and abstract of judgment to put a lien on their property.' },
+  { q: 'How do I serve the defendant?', a: 'California law requires the defendant to be properly served before your hearing. We include a Proof of Service form and step-by-step service instructions with every package. Small Claims — Genie Take This Off My Hands includes guidance on certified mail and process server options.' },
+  { q: 'What if I win but the defendant doesn\'t pay?', a: 'Winning a judgment is step one — collecting is step two. Small Claims — Genie VIP prepares the enforcement documents you need: wage garnishment, bank levy, and abstract of judgment to put a lien on their property.' },
   { q: 'Are court filing fees included?', a: 'Court filing fees are paid directly to the court and are not included in our packages. Fees typically range from $30–$75 depending on the claim amount. We\'ll tell you exactly what to expect before you file.' },
 ];
 
@@ -341,7 +341,7 @@ const SmallClaimsPage = () => {
             <div className="min-w-[400px]">
               <div className="grid grid-cols-3 bg-black text-white text-xs font-black uppercase tracking-widest">
                 <div className="p-3 sm:p-4">What You Get</div>
-                <div className="p-3 sm:p-4 text-center text-[#00cfff]">Done-For-You</div>
+                <div className="p-3 sm:p-4 text-center text-[#00cfff]">Small Claims — Genie Take This Off My Hands</div>
                 <div className="p-3 sm:p-4 text-center text-white/40">Attorney</div>
               </div>
               {comparisonRows.map((row, i) => (
@@ -425,7 +425,7 @@ const SmallClaimsPage = () => {
               We don't argue your case — we make sure it's filed correctly so you actually get your chance to win.
             </p>
             <div className="flex flex-col gap-2 mt-1 sm:mt-2">
-              {['Same forms used in court — SC-100, POS-020, EJ-001, EJ-130 & more', 'Reviewed for accuracy before delivery', 'Step-by-step filing & service instructions included', 'We file for you in the Done-For-You Case tier'].map((item) => (
+              {['Same forms used in court — SC-100, POS-020, EJ-001, EJ-130 & more', 'Reviewed for accuracy before delivery', 'Step-by-step filing & service instructions included', 'We file for you with Small Claims — Genie Take This Off My Hands'].map((item) => (
                 <div key={item} className="flex items-start gap-2 text-sm text-white/80">
                   <i className="ri-check-line text-[#00cfff] font-black flex-shrink-0 mt-0.5"></i>
                   {item}
@@ -526,9 +526,9 @@ const SmallClaimsPage = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 items-stretch">
             {tiers.map((tier, idx) => (
-              <div key={tier.name} className={`bg-white rounded-2xl overflow-hidden flex flex-col border-2 transition-all ${tier.borderClass} ${tier.highlight ? 'lg:scale-105' : ''}`}>
+              <div key={tier.name} className={`h-full bg-white rounded-2xl overflow-hidden flex flex-col border-2 transition-all ${tier.borderClass} ${tier.highlight ? 'lg:scale-105' : ''}`}>
                 {tier.badge && (
                   <div className={`text-xs font-black tracking-widest uppercase text-center py-2.5 ${tier.badgeBg}`}>
                     ⭐ {tier.badge}

@@ -243,7 +243,7 @@ const DivorceAssistantPage = () => {
               <ResultPricing plans={PRICING_PLANS} answers={answers} documents={documents} />
             </div>
 
-            <div className="max-w-2xl mx-auto px-6 pb-10 md:pb-16 animate-fadeIn">
+            <div className="max-w-5xl mx-auto px-6 pb-10 md:pb-16 animate-fadeIn">
               {/* Product Grid — Shopify-connected document packages */}
               <ShopifyProductGrid />
 

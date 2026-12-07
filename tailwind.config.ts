@@ -48,10 +48,15 @@ export default {
             '0%, 100%': { opacity: '0.35', transform: 'scale(1)' },
             '50%': { opacity: '0.6', transform: 'scale(1.12)' },
           },
+          'notification-timer': {
+            from: { transform: 'scaleX(1)' },
+            to: { transform: 'scaleX(0)' },
+          },
         },
         animation: {
           'genie-float': 'genie-float 3s ease-in-out infinite',
           'genie-glow': 'genie-glow 3s ease-in-out infinite',
+          'notification-timer': 'notification-timer 6s linear forwards',
         },
       },
     },

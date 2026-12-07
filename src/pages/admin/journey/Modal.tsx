@@ -22,6 +22,8 @@ const Modal = ({ onClose, title, children, size = 'md' }: ModalProps) => {
   const { t } = useTranslation();
   const panelRef = useRef<HTMLDivElement>(null);
   const restoreTo = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     restoreTo.current = document.activeElement as HTMLElement | null;
@@ -29,7 +31,7 @@ const Modal = ({ onClose, title, children, size = 'md' }: ModalProps) => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.stopPropagation();
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (e.key !== 'Tab' || !panelRef.current) return;
@@ -51,15 +53,18 @@ const Modal = ({ onClose, title, children, size = 'md' }: ModalProps) => {
     document.addEventListener('keydown', onKeyDown);
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    // Move focus in without scrolling the page behind the overlay.
-    panelRef.current?.querySelector<HTMLElement>('button, [href], input')?.focus();
+    // Move focus in without scrolling the page behind the overlay. Respect an
+    // autoFocus target (or anything already focused) inside the dialog.
+    if (!panelRef.current?.contains(document.activeElement)) {
+      panelRef.current?.querySelector<HTMLElement>('button, [href], input')?.focus();
+    }
 
     return () => {
       document.removeEventListener('keydown', onKeyDown);
       document.body.style.overflow = previousOverflow;
       restoreTo.current?.focus();
     };
-  }, [onClose]);
+  }, []);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">

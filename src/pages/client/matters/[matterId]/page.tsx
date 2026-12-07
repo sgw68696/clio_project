@@ -2,6 +2,7 @@ import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, ArrowLeft, ArrowRight, FileText, Scale } from 'lucide-react';
+import { useAuth } from '@/hooks/useAuth';
 import { useClientJourney } from '@/hooks/useClientJourney';
 import { StepRow } from '../../components/StepRow';
 import {
@@ -15,6 +16,7 @@ import {
   type MissingInfoRow,
 } from '@/lib/client-journey';
 import { PREPARATION_BAND, deriveTimeline } from '@/lib/journey-status';
+import { getServiceTierDisplayName } from '@/lib/service-tier';
 
 /**
  * One purchased service in full: header, nine-stage timeline, outstanding
@@ -25,36 +27,84 @@ import { PREPARATION_BAND, deriveTimeline } from '@/lib/journey-status';
  * back into the shared selection (`selectMatter`) so Dashboard / My Journey /
  * Documents describe the service the client was just reading.
  */
+interface MatterDetailCacheItem {
+  stages: JourneyStageRow[];
+  missing: MissingInfoRow[];
+  documents: DocumentRow[];
+  fetchedAt: number;
+}
+const MATTER_DETAIL_FRESHNESS_MS = 30_000;
+const matterDetailCache = new Map<string, MatterDetailCacheItem>();
+const matterDetailRequests = new Map<string, Promise<MatterDetailCacheItem>>();
+
+const loadMatterDetail = (
+  cacheKey: string,
+  matterId: string
+): Promise<MatterDetailCacheItem> => {
+  const pending = matterDetailRequests.get(cacheKey);
+  if (pending) return pending;
+
+  const request = Promise.all([
+    fetchJourneyStages(matterId),
+    fetchMissingInfo(matterId),
+    fetchDocuments(matterId),
+  ])
+    .then(([stages, missing, documents]) => {
+      const result = { stages, missing, documents, fetchedAt: Date.now() };
+      matterDetailCache.set(cacheKey, result);
+      return result;
+    })
+    .finally(() => {
+      if (matterDetailRequests.get(cacheKey) === request) {
+        matterDetailRequests.delete(cacheKey);
+      }
+    });
+
+  matterDetailRequests.set(cacheKey, request);
+  return request;
+};
+
 const MatterDetail = () => {
   const { t } = useTranslation();
   const { matterId } = useParams<{ matterId: string }>();
-  const { loading, matters, selectedMatterId, selectMatter, purchaseStatus } =
+  const { user } = useAuth();
+  const cacheKey = user && matterId ? `${user.id}:${matterId}` : null;
+  const { initialLoading, matters, selectedMatterId, selectMatter, purchaseStatus } =
     useClientJourney();
 
-  const [stages, setStages] = useState<JourneyStageRow[]>([]);
-  const [missing, setMissing] = useState<MissingInfoRow[]>([]);
-  const [documents, setDocuments] = useState<DocumentRow[]>([]);
-  const [detailLoading, setDetailLoading] = useState(true);
+  const cached = cacheKey ? matterDetailCache.get(cacheKey) : undefined;
+  const [stages, setStages] = useState<JourneyStageRow[]>(() => cached?.stages ?? []);
+  const [missing, setMissing] = useState<MissingInfoRow[]>(() => cached?.missing ?? []);
+  const [documents, setDocuments] = useState<DocumentRow[]>(() => cached?.documents ?? []);
+  const [detailLoading, setDetailLoading] = useState(() => !cached);
 
   const matter = matters.find((m) => m.id === matterId) ?? null;
 
   useEffect(() => {
-    if (!matterId) {
+    if (!matterId || !cacheKey) {
       setDetailLoading(false);
       return;
     }
     let cancelled = false;
-    setDetailLoading(true);
-    Promise.all([
-      fetchJourneyStages(matterId),
-      fetchMissingInfo(matterId),
-      fetchDocuments(matterId),
-    ])
-      .then(([stageRows, missingRows, docRows]) => {
+    const cachedItem = matterDetailCache.get(cacheKey);
+    if (cachedItem) {
+      setStages(cachedItem.stages);
+      setMissing(cachedItem.missing);
+      setDocuments(cachedItem.documents);
+      setDetailLoading(false);
+    } else {
+      setDetailLoading(true);
+    }
+    if (cachedItem && Date.now() - cachedItem.fetchedAt < MATTER_DETAIL_FRESHNESS_MS) {
+      return;
+    }
+
+    loadMatterDetail(cacheKey, matterId)
+      .then((result) => {
         if (cancelled) return;
-        setStages(stageRows);
-        setMissing(missingRows);
-        setDocuments(docRows);
+        setStages(result.stages);
+        setMissing(result.missing);
+        setDocuments(result.documents);
       })
       .finally(() => {
         if (!cancelled) setDetailLoading(false);
@@ -62,7 +112,7 @@ const MatterDetail = () => {
     return () => {
       cancelled = true;
     };
-  }, [matterId]);
+  }, [cacheKey, matterId]);
 
   // Persist this matter as the portal-wide selection, but only when this URL
   // actually changes it — otherwise every render of an already-selected
@@ -98,7 +148,7 @@ const MatterDetail = () => {
     </Link>
   );
 
-  if (loading || detailLoading) {
+  if (initialLoading || detailLoading) {
     return (
       <div className="flex items-center justify-center py-24">
         <div className="text-sm text-gray-500">{t('journey.loading')}</div>
@@ -155,7 +205,7 @@ const MatterDetail = () => {
             </h1>
             <div className="flex flex-wrap items-center gap-1.5 mt-2">
               <span className="text-13px font-bold text-gray-600 bg-gray-50 border border-gray-100 px-2 py-0.5 rounded-full">
-                {matter.service_tier}
+                {getServiceTierDisplayName(matter.service_tier) ?? '—'}
               </span>
               <span className="text-13px font-bold text-[#009ab8] bg-[#00cfff]/10 px-2 py-0.5 rounded-full">
                 {t(intakeLabelKey)}

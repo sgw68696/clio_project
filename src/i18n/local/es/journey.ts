@@ -37,6 +37,17 @@ const es = {
   'journey.matterDetail.notFound.body':
     'Este servicio no existe o no pertenece a tu cuenta.',
 
+  'journey.fw001.title': 'Solicitud de exención de tarifas gratuita (FW-001)',
+  'journey.fw001.question':
+    '¿Deseas que preparemos una solicitud de exención de tarifas para este caso sin costo adicional?',
+  'journey.fw001.note': 'El tribunal decide si aprueba la exención de tarifas.',
+  'journey.fw001.yes': 'Sí, por favor prepárenla',
+  'journey.fw001.no': 'No, gracias',
+  'journey.fw001.saving': 'Guardando…',
+  'journey.fw001.requested': 'Solicitaste la solicitud FW-001 gratuita.',
+  'journey.fw001.declined': 'Rechazaste la solicitud FW-001 gratuita.',
+  'journey.fw001.error': 'No pudimos guardar tu respuesta. Inténtalo de nuevo.',
+
   'journey.stage.welcome': 'Bienvenida del Genie',
   'journey.stage.discovery': 'Descubrimiento del Genie',
   'journey.stage.received': 'Genie Recibió tu Info',
@@ -49,8 +60,9 @@ const es = {
 
   'journey.stageDesc.welcome': 'Tu cuenta está lista y tu pedido está confirmado.',
   'journey.stageDesc.discovery':
-    'Completa el cuestionario para que podamos ayudarte mejor.',
-  'journey.stageDesc.received': 'Recibimos tu cuestionario y lo estamos revisando.',
+    'Abre tu enlace de admisión o reunión para comenzar.',
+  'journey.stageDesc.received':
+    'Recibimos tu actualización de admisión y la estamos revisando.',
   'journey.stageDesc.goldReview':
     'Nuestro equipo revisa que todo sea preciso y esté completo.',
   'journey.stageDesc.followUp': 'Estamos esperando algunos datos adicionales de tu parte.',
@@ -62,11 +74,11 @@ const es = {
     'Todo listo. Gracias por elegir The Legal Document Genie.',
 
   'journey.staffHint.welcome':
-    'Make.com creó el contacto y el caso en Clio a partir del pedido de Shopify.',
+    'Tu pedido fue recibido y tu caso se está configurando.',
   'journey.staffHint.discovery':
-    'Enlace del cuestionario guardado y listo para que el cliente lo abra.',
+    'Enlace de admisión o reunión guardado para que el cliente lo abra.',
   'journey.staffHint.received':
-    'El cuestionario llegó y ya revisaste las respuestas en Clio Draft.',
+    'El cliente indicó que completó este paso y el equipo lo está revisando.',
   'journey.staffHint.goldReview':
     'Información requerida, documentos de apoyo, firmas y contenido verificados.',
   'journey.staffHint.followUp': 'Todo lo que el cliente debía enviarnos ya llegó.',
@@ -75,7 +87,7 @@ const es = {
   'journey.staffHint.finalCheck':
     'Formato, formularios judiciales, anexos y entrega confirmados.',
   'journey.staffHint.portal':
-    'Documentos generados y compartidos por el portal de clientes de Clio.',
+    'Documentos generados y listos en tu portal de Genie.',
   'journey.staffHint.wishGranted':
     'Fase posterior: agradecimiento, encuesta y solicitud de reseña.',
 
@@ -83,38 +95,38 @@ const es = {
 
   'journey.preparing.title': 'Preparando tus documentos',
   'journey.preparing.body':
-    'Nuestro equipo tiene tu cuestionario. Lo estamos revisando y preparando tus documentos.',
+    'Nuestro equipo tiene tu información de admisión. La estamos revisando y preparando tus documentos.',
 
   'journey.next.awaitingWelcome':
     'Estamos preparando tu caso. Tu proceso comenzará aquí en breve.',
   'journey.next.awaitingLink':
-    'El enlace a tu cuestionario aparecerá aquí en breve. Te avisaremos cuando esté listo.',
+    'El enlace de admisión o reunión aparecerá aquí en breve. Te avisaremos cuando esté listo.',
   'journey.next.completeQuestionnaire':
-    'Por favor completa tu cuestionario para que podamos preparar tus documentos.',
+    'Usa el enlace de admisión o asiste a tu reunión programada para que podamos continuar con tu caso.',
   'journey.next.waitingForInfo':
     'Estamos esperando algunos datos adicionales. Envíalos para poder continuar.',
   'journey.next.confirmationPending':
-    'Gracias, recibimos tu cuestionario. Nuestro equipo lo está revisando.',
+    'Gracias, registramos tu actualización de admisión. Nuestro equipo la está revisando.',
   'journey.next.preparing':
     'El equipo del Genie está preparando tus documentos. Te avisaremos por correo cuando estén listos.',
   'journey.next.ready':
-    'Tus documentos están listos. Inicia sesión en el Portal de Clio para verlos y descargarlos.',
+    'Tus documentos están listos. Inicia sesión en tu portal de Genie para verlos y descargarlos.',
 
-  'journey.questionnaire.title': 'Completa tu cuestionario',
+  'journey.questionnaire.title': 'Tu enlace de admisión o reunión',
   'journey.questionnaire.body':
-    'Tu cuestionario se abre en un formulario seguro. Toma unos minutos, y tus respuestas van directo a tu equipo legal.',
-  'journey.questionnaire.cta': 'Abrir cuestionario',
+    'Usa este enlace para completar tu admisión o unirte a tu reunión programada. Sigue las instrucciones del servicio vinculado.',
+  'journey.questionnaire.cta': 'Abrir enlace',
   'journey.questionnaire.unavailable':
-    'Estamos preparando tu cuestionario. Aparecerá aquí en breve.',
-  'journey.questionnaire.pendingTitle': 'Estamos preparando tu cuestionario',
+    'Estamos preparando tu enlace de admisión o reunión. Aparecerá aquí en breve.',
+  'journey.questionnaire.pendingTitle': 'Estamos preparando tu enlace',
   'journey.questionnaire.pendingBody':
-    'Estamos poniendo el enlace final. Aparecerá aquí en cuanto esté listo — no tienes que hacer nada todavía.',
-  'journey.questionnaire.doneTitle': 'Cuestionario recibido',
+    'Estamos preparando el enlace. Aparecerá aquí en cuanto esté listo — no tienes que hacer nada todavía.',
+  'journey.questionnaire.doneTitle': 'Paso de admisión marcado como completo',
   'journey.questionnaire.doneBody':
-    'Gracias — tus respuestas ya están con nuestro equipo y el enlace ya no está activo. Ahora estamos preparando tus documentos.',
+    'Gracias — registramos que completaste este paso. Nuestro equipo te contactará si necesita algo más.',
 
-  'journey.questionnaire.markDone': 'Ya completé este cuestionario',
-  'journey.questionnaire.markedDone': 'Gracias — ya lo sabemos.',
+  'journey.questionnaire.markDone': 'Ya completé este paso',
+  'journey.questionnaire.markedDone': 'Gracias — registramos tu actualización.',
 
   'journey.missingInfo.title': 'Información que aún necesitamos',
   'journey.missingInfo.none': 'Nada por ahora — estás al día.',
@@ -127,8 +139,7 @@ const es = {
   'journey.missingInfo.modalDesc': 'Por favor proporcione los detalles o la explicación solicitada a continuación para que nuestro equipo pueda continuar con su caso.',
   'journey.missingInfo.sensitiveTitle': 'Información confidencial',
   'journey.missingInfo.sensitiveCaption':
-    'Recomendamos enviar la información confidencial y los documentos a través del Portal de Clientes de Clio.',
-  'journey.missingInfo.openClioPortal': 'Abrir el Portal de Clientes de Clio',
+    'Comparte información confidencial o documentos solo cuando nuestro equipo los solicite. Te indicaremos una forma segura de enviarlos.',
   'journey.missingInfo.placeholder': 'Escriba su respuesta o explicación aquí...',
   'journey.missingInfo.submit': 'Enviar información',
   'journey.missingInfo.submitting': 'Enviando...',
@@ -137,7 +148,7 @@ const es = {
   'journey.missingInfo.success': '¡Gracias! Su información ha sido enviada.',
 
   'journey.intake.awaitingLink': 'Sin iniciar',
-  'journey.intake.questionnaire': 'Cuestionario enviado',
+  'journey.intake.questionnaire': 'Enlace de admisión/reunión enviado',
   'journey.intake.submitted': 'Enviado',
   'journey.intake.completed': 'Completo',
   'journey.intake.waitingForInfo': 'Esperándote',
@@ -152,16 +163,14 @@ const es = {
   'journey.documents.loading': 'Cargando tus documentos...',
   'journey.documents.readyTitle': 'Tus documentos están listos',
   'journey.documents.readyBody':
-    'Inicia sesión en el Portal de Clio para ver y descargar tus documentos de forma segura.',
-  'journey.documents.readyCta': 'Abrir Clio',
-  'journey.documents.clioTitle': 'Tus documentos finales están en el Portal de Clio',
-  'journey.documents.clioBody':
-    'Inicia sesión en Clio para ver y descargar tus documentos completos de forma segura.',
+    'Tus documentos completos están listos. El equipo de Genie te los compartirá de forma segura.',
+  'journey.documents.pendingTitle': 'Estamos preparando tus documentos',
+  'journey.documents.pendingBody':
+    'Tus documentos finales aparecerán aquí cuando la preparación y la revisión de calidad estén completas.',
   'journey.documents.weStillNeed': 'Aún necesitamos',
 
   'journey.quickActions.title': 'Acciones rápidas',
   'journey.quickActions.call': 'Solicitar una llamada',
-  'journey.quickActions.clio': 'Abrir el portal de Clio',
 };
 
 export default es;

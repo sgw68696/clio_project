@@ -41,12 +41,12 @@ const getRecommendedPlan = (answers: QuizAnswer[]) => {
   const complexity = answers.find((a) => a.questionId === 'complexity')?.value;
 
   if (urgency === 'immediate' || support === 'full_support' || complexity === 'ongoing') {
-    return 'Emergency Protection';
+    return 'Genie VIP';
   }
   if (urgency === 'soon' || support === 'help_reviewing' || complexity === 'multiple') {
-    return 'Urgent Protection';
+    return 'Genie Take This Off My Hands';
   }
-  return 'Basic Protection';
+  return "Genie, Let's Get Started";
 };
 
 interface ROQuizModalProps {
@@ -198,7 +198,7 @@ const ROQuizModal = ({ isOpen, onClose }: ROQuizModalProps) => {
 
         {/* Scrollable content */}
         <div className="flex-1 overflow-y-auto">
-          <div className="max-w-2xl mx-auto px-6 py-8 md:py-12">
+          <div className={`${stage === 'result' ? 'max-w-4xl' : 'max-w-2xl'} mx-auto px-6 py-8 md:py-12`}>
 
             {/* ── INTRO ── */}
             {stage === 'intro' && (

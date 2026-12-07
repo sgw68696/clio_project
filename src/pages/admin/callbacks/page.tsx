@@ -1,6 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Phone, Clock, Loader2, ChevronRight, CheckCircle2 } from 'lucide-react';
-import { fetchAdminCallbackRequests, updateCallbackRequestStatus, type AdminCallbackRequestRow } from '@/lib/admin-requests';
+import { updateCallbackRequestStatus, type AdminCallbackRequestRow } from '@/lib/admin-requests';
+import { useAdminData } from '../context/AdminDataContext';
+
+const EMPTY_CALLBACKS: AdminCallbackRequestRow[] = [];
 
 const timeAgo = (iso: string | null): string => {
   if (!iso) return '—';
@@ -36,22 +39,12 @@ const nextStatus = (status: AdminCallbackRequestRow['status']): AdminCallbackReq
 };
 
 const AdminCallbacks = () => {
-  const [rows, setRows] = useState<AdminCallbackRequestRow[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { callbacks } = useAdminData();
+  const rows = callbacks.data ?? EMPTY_CALLBACKS;
+  const loading = callbacks.loading;
+  const error = callbacks.error;
+  const [actionError, setActionError] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    const res = await fetchAdminCallbackRequests({ status: ['open', 'in_progress', 'completed'] });
-    setRows(res.rows);
-    setError(res.error);
-    setLoading(false);
-  }, []);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
 
   const sorted = useMemo(
     () => [...rows].sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1)),
@@ -65,10 +58,11 @@ const AdminCallbacks = () => {
     const { error } = await updateCallbackRequestStatus(id, ns);
     setUpdatingId(null);
     if (error) {
-      setError(error);
+      setActionError(error);
       return;
     }
-    await load();
+    setActionError(null);
+    await callbacks.refetch(true);
   };
 
   const clientName = (r: AdminCallbackRequestRow) => {
@@ -97,9 +91,9 @@ const AdminCallbacks = () => {
         </span>
       </div>
 
-      {error && (
+      {(actionError ?? error) && (
         <p className="text-sm text-red-500 bg-red-50 border border-red-100 rounded-lg px-4 py-3">
-          {error}
+          {actionError ?? error}
         </p>
       )}
 

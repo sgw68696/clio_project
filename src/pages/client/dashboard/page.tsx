@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import StatCard from '../../admin/components/StatCard';
 import MatterSelector from '../components/MatterSelector';
+import FeeWaiverRequest from '../components/FeeWaiverRequest';
 import { useClientJourney } from '@/hooks/useClientJourney';
 import { intakeStatusKey, stageLabelKey } from '@/lib/journey-status';
 import { safeIntakeUrl } from '@/lib/intake-url';
@@ -41,6 +42,7 @@ const ClientDashboard = () => {
     hasMatter,
     purchaseStatus,
     needsQuestionnaire: owesQuestionnaire,
+    initialLoading,
   } = useClientJourney();
 
   const hasPendingMissingInfo = missingInfo.some((m) => m.status === 'pending');
@@ -57,7 +59,7 @@ const ClientDashboard = () => {
   // dangerous call to action.
   const questionnaireUrl = safeIntakeUrl(activeMatter?.intake_url);
 
-  if (loading) {
+  if (initialLoading) {
     return (
       <div className="flex items-center justify-center py-24">
         <div className="text-sm text-gray-500">{t('journey.loading')}</div>
@@ -125,6 +127,14 @@ const ClientDashboard = () => {
         selectedMatterId={selectedMatterId}
         onSelect={selectMatter}
       />
+
+      {activeMatter && (
+        <FeeWaiverRequest
+          key={activeMatter.id}
+          matterId={activeMatter.id}
+          response={activeMatter.fw001_requested}
+        />
+      )}
 
       {/* ── Questionnaire call to action ──
           The single highest-value block on the page: if the client owes a
@@ -363,15 +373,6 @@ const ClientDashboard = () => {
                 <FileText className="w-4 h-4 text-blue-500 flex-shrink-0" />
                 {t('journey.documents.title')}
               </Link>
-              <a
-                href="https://clients.clio.com/login"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
-              >
-                <ExternalLink className="w-4 h-4 text-indigo-500 flex-shrink-0" />
-                {t('journey.quickActions.clio')}
-              </a>
             </div>
           </div>
 

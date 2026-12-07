@@ -38,7 +38,7 @@ export interface Matter {
   client_id: string;
   /** Admin-editable in place; written as 'Purchased service' by reconciliation. */
   matter_type: string;
-  service_tier: string;
+  service_tier: string | null;
   intake_status: string;
   status: string;
   created_at: string;
@@ -47,11 +47,13 @@ export interface Matter {
   intake_url: string | null;
   intake_submitted_at: string | null;
   completed_at: string | null;
+  /** null until the client answers the optional FW-001 question. */
+  fw001_requested: boolean | null;
 }
 
 export interface ConsumerStatus {
   client_id: string;
-  matter_id: string | null;
+  matter_id: string;
   current_stage: string | null;
   service_tier: string | null;
   preferred_language: string;
@@ -117,7 +119,7 @@ export interface GenieConversation {
 export interface GenieMessageRow {
   id: string;
   conversation_id: string;
-  role: 'user' | 'assistant';
+  role: 'user' | 'assistant' | 'admin';
   content: string;
   created_at: string;
 }
@@ -174,11 +176,19 @@ export async function fetchMatters(): Promise<Matter[]> {
     .from('matters')
     .select(
       'id, client_id, matter_type, service_tier, intake_status, status, ' +
-        'created_at, service_name, intake_url, intake_submitted_at, completed_at'
+        'created_at, service_name, intake_url, intake_submitted_at, completed_at, fw001_requested'
     )
     .order('created_at', { ascending: false });
   if (error || !data) return [];
   return data as unknown as Matter[];
+}
+
+export async function submitFw001Request(matterId: string, requested: boolean): Promise<void> {
+  const { error } = await supabase.rpc('submit_fw001_request', {
+    p_matter_id: matterId,
+    p_requested: requested,
+  });
+  if (error) throw error;
 }
 
 export type ClientPurchaseStatus = 'purchased' | 'none' | 'unavailable';
@@ -192,31 +202,14 @@ export async function fetchClientPurchaseStatus(): Promise<{
   return { status: data === true ? 'purchased' : 'none', error: null };
 }
 
-export async function fetchConsumerStatus(): Promise<ConsumerStatus | null> {
-  // A NULL-matter consumer_status row can coexist with per-matter rows (the
-  // backfill upserts per matter_id and never touches the NULL one), so the
-  // row set for a client is not guaranteed to be size one. Deterministic
-  // selection: prefer the most recently updated row that references a matter,
-  // and fall back to the NULL-matter row only when there are none.
+export async function fetchConsumerStatus(matterId: string): Promise<ConsumerStatus | null> {
   const { data, error } = await supabase
     .from('consumer_status')
     .select('*')
-    .not('matter_id', 'is', null)
-    .order('updated_at', { ascending: false })
-    .limit(1)
+    .eq('matter_id', matterId)
     .maybeSingle();
-  if (error) return null;
-  if (data) return data as ConsumerStatus;
-
-  const { data: fallback, error: fallbackError } = await supabase
-    .from('consumer_status')
-    .select('*')
-    .is('matter_id', null)
-    .order('updated_at', { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  if (fallbackError || !fallback) return null;
-  return fallback as ConsumerStatus;
+  if (error || !data) return null;
+  return data as ConsumerStatus;
 }
 
 /**
@@ -313,8 +306,8 @@ export async function fetchDocuments(matterId: string): Promise<DocumentRow[]> {
  * that team are the ones that never needed a staff record: /client/genie,
  * /client/messages and /client/callback.
  *
- * Staff-side readers of the same table live in src/lib/admin-journey-actions.ts
- * and are unaffected.
+ * There are no staff-side readers in the repo either:
+ * `src/lib/admin-journey-actions.ts` does not query `staff` today.
  */
 
 // ── Genie conversation helpers (writes are allowed by existing RLS) ──
@@ -410,6 +403,9 @@ export interface ClientCallbackRequestRow {
   resolved_at: string | null;
 }
 
+export const getLocalDateInputValue = (date = new Date()): string =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+
 /** Returns all callback requests for the signed-in client (RLS scopes automatically). */
 export async function fetchClientCallbackRequests(): Promise<ClientCallbackRequestRow[]> {
   const { data, error } = await supabase
@@ -427,6 +423,10 @@ export async function logCallbackRequest(
   matterId: string | null | undefined,
   details: { phone: string; preferredDate: string; preferredTime: string; reason: string }
 ): Promise<boolean> {
+  if (details.preferredDate && details.preferredDate < getLocalDateInputValue()) {
+    return false;
+  }
+
   const summary =
     details.reason?.trim() ||
     `Callback requested for ${details.preferredDate || ''}`;

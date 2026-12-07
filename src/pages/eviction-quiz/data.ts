@@ -264,7 +264,7 @@ export const TENANT_DOCUMENTS: DocumentItem[] = [
 
 export const LANDLORD_PRICING: PricingPlan[] = [
   {
-    name: 'Basic',
+    name: "Eviction — Genie, Let's Get Started",
     price: '$499',
     tagline: 'Documents prepared and ready to file',
     popular: false,
@@ -280,12 +280,12 @@ export const LANDLORD_PRICING: PricingPlan[] = [
     productKeyword: 'evictions for landlords (3 day',
   },
   {
-    name: 'Fast Track',
+    name: 'Eviction — Genie Take This Off My Hands',
     price: '$899',
     tagline: 'Most landlords choose this to avoid delays',
     popular: true,
     features: [
-      'Everything in Basic',
+      "Everything in Eviction — Genie, Let's Get Started",
       'Reviewed for accuracy',
       'Priority preparation',
       '24–48 hour turnaround',
@@ -297,12 +297,12 @@ export const LANDLORD_PRICING: PricingPlan[] = [
     productKeyword: 'unlawful detainer',
   },
   {
-    name: 'Priority',
+    name: 'Eviction — Genie VIP',
     price: '$1,499',
     tagline: 'Full-service, fastest turnaround',
     popular: false,
     features: [
-      'Everything in Fast Track',
+      'Everything in Eviction — Genie Take This Off My Hands',
       'Priority handling',
       'Direct support',
       'Faster turnaround',
@@ -318,7 +318,7 @@ export const LANDLORD_PRICING: PricingPlan[] = [
 
 export const TENANT_PRICING: PricingPlan[] = [
   {
-    name: 'The Response',
+    name: "Eviction — Genie, Let's Get Started",
     price: '$399',
     tagline: 'File your Answer and protect your rights',
     popular: false,
@@ -333,12 +333,12 @@ export const TENANT_PRICING: PricingPlan[] = [
     productKeyword: 'eviction response',
   },
   {
-    name: 'The Defense',
+    name: 'Eviction — Genie Take This Off My Hands',
     price: '$699',
     tagline: 'Most tenants facing eviction choose this',
     popular: true,
     features: [
-      'Everything in The Response',
+      "Everything in Eviction — Genie, Let's Get Started",
       'Written response support',
       'Step-by-step guidance',
       'Priority preparation',
@@ -349,12 +349,12 @@ export const TENANT_PRICING: PricingPlan[] = [
     productKeyword: 'eviction defense',
   },
   {
-    name: 'The Full Shield',
+    name: 'Eviction — Genie VIP',
     price: '$999',
     tagline: 'Comprehensive document support',
     popular: false,
     features: [
-      'Everything in The Defense',
+      'Everything in Eviction — Genie Take This Off My Hands',
       'Additional applicable forms',
       'Direct support',
       'Post-filing assistance',

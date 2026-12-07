@@ -283,15 +283,13 @@ const EvictionQuizConfirmationPage = () => {
               Start a New Quiz
             </Link>
             <span className="hidden sm:block text-gray-200">·</span>
-            <a
-              href="https://clients.clio.com/login"
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              to="/client/login"
               className="flex items-center gap-2 text-sm font-semibold text-[#00cfff] hover:text-[#00b8e6] cursor-pointer transition-colors whitespace-nowrap"
             >
-              <i className="ri-external-link-line"></i>
+              <i className="ri-arrow-right-line"></i>
               Client Portal
-            </a>
+            </Link>
           </div>
 
         </div>

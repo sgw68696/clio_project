@@ -3,9 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { checkoutGenieIdGuard, handleCheckoutGuard, shopifyAuthHeaders } from '@/lib/genie-checkout';
 import type { PricingPlan, QuizAnswer, DocumentItem } from '../types';
-
-const SUPABASE_URL = import.meta.env.VITE_PUBLIC_SUPABASE_URL;
-
+import { SUPABASE_FUNCTIONS_URL } from '@/lib/supabase-functions';
 const openShopifyProductWithGenie = (productUrl: string, genieId: string): void => {
   const url = new URL(productUrl);
   url.searchParams.set('genie_id', genieId);
@@ -121,7 +119,7 @@ const ResultPricing = ({ plans, answers, documents }: ResultPricingProps) => {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const res = await fetch(`${SUPABASE_URL}/functions/v1/shopify-store-products`);
+        const res = await fetch(`${SUPABASE_FUNCTIONS_URL}/shopify-store-products`);
         const data = await res.json();
         if (data.products) setShopifyProducts(data.products);
       } catch {
@@ -233,7 +231,7 @@ const ResultPricing = ({ plans, answers, documents }: ResultPricingProps) => {
 
     try {
       const res = await fetch(
-        `${SUPABASE_URL}/functions/v1/shopify-store-products?action=createCart`,
+        `${SUPABASE_FUNCTIONS_URL}/shopify-store-products?action=createCart`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', ...await shopifyAuthHeaders() },

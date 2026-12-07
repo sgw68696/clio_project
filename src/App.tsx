@@ -16,6 +16,8 @@ import {
 import CartDrawer from "@/components/feature/CartDrawer";
 import CookieConsent from "@/components/feature/CookieConsent";
 import GenieWidget from "@/components/feature/genie/GenieWidget";
+import { NotificationProvider } from "@/components/notifications/NotificationProvider";
+import NotificationToasts from "@/components/notifications/NotificationToast";
 
 function PendingCheckoutResume() {
   const navigate = useNavigate();
@@ -98,11 +100,14 @@ function App() {
       <AuthProvider>
         <BrowserRouter basename={__BASE_PATH__}>
           <CartProvider>
-            <PendingCheckoutResume />
-            <AppRoutes />
-            <CartDrawer />
-            <CookieConsent />
-            <GenieWidget />
+            <NotificationProvider>
+              <PendingCheckoutResume />
+              <AppRoutes />
+              <CartDrawer />
+              <CookieConsent />
+              <GenieWidget />
+              <NotificationToasts />
+            </NotificationProvider>
           </CartProvider>
         </BrowserRouter>
       </AuthProvider>

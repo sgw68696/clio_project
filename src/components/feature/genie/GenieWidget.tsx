@@ -52,15 +52,17 @@ const GenieWidget = () => {
 
   return (
     <>
-      <div className={`fixed bottom-6 right-6 z-[55] group transition-all duration-300 ${open ? 'opacity-0 scale-90 pointer-events-none' : 'opacity-100'}`}>
+      <div className="fixed bottom-6 right-6 z-[60] group transition-all duration-300">
         <span
           className="absolute inset-0 rounded-full bg-[#00cfff] blur-md animate-genie-glow pointer-events-none"
           aria-hidden="true"
         ></span>
 
         <button
-          onClick={() => setOpen(true)}
-          aria-label={t('genie.launcher')}
+          onClick={() => setOpen((prev) => !prev)}
+          aria-label={open ? t('genie.close') : t('genie.launcher')}
+          aria-expanded={open}
+          aria-controls="genie-chat-panel"
           className="relative w-20 h-20 cursor-pointer animate-genie-float focus:outline-none focus-visible:ring-4 focus-visible:ring-[#00cfff]/50 rounded-full"
         >
           {imageFailed ? (
@@ -82,14 +84,15 @@ const GenieWidget = () => {
           aria-hidden="true"
         >
           <span className="bg-gray-900 text-white text-xs font-black px-3 py-1.5 rounded-full whitespace-nowrap shadow-lg">
-            {t('genie.launcher')}
+            {open ? t('genie.close') : t('genie.launcher')}
           </span>
           <span className="w-2 h-2 bg-gray-900 rotate-45 -ml-1"></span>
         </span>
       </div>
 
       <div
-        className={`fixed inset-0 z-[55] sm:inset-auto sm:bottom-24 sm:right-6 sm:w-[380px] sm:h-[600px] sm:max-h-[calc(100vh-7rem)] transition-all duration-300 ease-in-out ${
+        id="genie-chat-panel"
+        className={`fixed inset-x-0 top-0 bottom-28 z-[55] sm:inset-auto sm:bottom-28 sm:right-6 sm:w-[420px] sm:h-[660px] sm:max-h-[calc(100vh-8rem)] transition-all duration-300 ease-in-out ${
           open ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-4 pointer-events-none'
         }`}
       >

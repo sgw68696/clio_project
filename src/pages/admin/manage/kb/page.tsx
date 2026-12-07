@@ -8,7 +8,7 @@ const TOPICS = [
   { name: 'faq', desc: '16 Q&As across 5 categories', tokens: '~700' },
   { name: 'purchase_flow', desc: 'Buying journey and post-checkout', tokens: '~300' },
   { name: 'payments', desc: 'Payment methods, tracking, refunds', tokens: '~250' },
-  { name: 'accounts', desc: 'Accounts, login, Clio portal', tokens: '~120' },
+    { name: 'accounts', desc: 'Accounts, login, client portal', tokens: '~120' },
   { name: 'support', desc: 'Contact info, hours, escalation rules', tokens: '~150' },
   { name: 'policies', desc: 'Published policy summaries', tokens: '~300' },
   { name: 'navigation', desc: 'Question-type to page mapping', tokens: '~150' },

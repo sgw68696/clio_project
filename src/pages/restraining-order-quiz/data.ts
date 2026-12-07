@@ -131,8 +131,8 @@ export const RO_DOCUMENTS: DocumentItem[] = [
 
 export const RO_PRICING: PricingPlan[] = [
   {
-    name: 'Basic Protection',
-    price: '$699',
+    name: "Genie, Let's Get Started",
+    price: '$1,997',
     tagline: 'Get your restraining order documents prepared correctly and ready to file.',
     popular: false,
     features: [
@@ -141,33 +141,33 @@ export const RO_PRICING: PricingPlan[] = [
       'Filing instructions included',
       'Standard processing time',
     ],
-    cta: 'Start Basic Protection →',
+    cta: 'Get Protected Now →',
     productKeyword: 'basic-protection',
     fallbackUrl: 'https://puzzfn-jt.myshopify.com/products/basic-protection',
   },
   {
-    name: 'Urgent Protection',
-    price: '$1,299',
+    name: 'Genie Take This Off My Hands',
+    price: '$2,997',
     tagline: 'Fast-track your protection — without mistakes',
     popular: true,
     features: [
-      'Everything in Basic',
+      "Everything in Genie, Let's Get Started",
       'Priority document preparation',
       'Reviewed for accuracy',
       '24–48 hour turnaround',
       'Step-by-step guidance support',
     ],
-    cta: 'Start Urgent Protection →',
+    cta: 'Get Protected Now →',
     productKeyword: 'fast-protection',
     fallbackUrl: 'https://puzzfn-jt.myshopify.com/products/fast-protection',
   },
   {
-    name: 'Emergency Protection',
-    price: '$1,999',
+    name: 'Genie VIP',
+    price: '$3,997',
     tagline: 'Immediate support when you need protection NOW',
     popular: false,
     features: [
-      'Everything in Urgent',
+      'Everything in Genie Take This Off My Hands',
       'Same-day priority handling (when possible)',
       'Direct support access',
       'Fastest turnaround available',

@@ -1,0 +1,8 @@
+[functions.calendly-webhook]
+verify_jwt = false
+
+[functions.calendly-admin]
+verify_jwt = false
+
+[functions.calendly-notetaker-webhook]
+verify_jwt = false

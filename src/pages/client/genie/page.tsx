@@ -84,6 +84,24 @@ const ClientGenie = () => {
     };
   }, [user]);
 
+  // Staff replies are written by the admin portal. Poll only the conversation
+  // the client is actively viewing so a client sees a Care Team response
+  // without having to navigate away and back. This does not rely on the table
+  // being configured for Supabase Realtime replication.
+  useEffect(() => {
+    if (!user || !activeId) return;
+    let cancelled = false;
+    const refreshMessages = async () => {
+      const rows = await fetchGenieConversationMessages(activeId);
+      if (!cancelled) setMessages(rows.map((row) => ({ role: row.role, content: row.content })));
+    };
+    const interval = window.setInterval(() => void refreshMessages(), 15_000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(interval);
+    };
+  }, [user, activeId]);
+
   const applySendError = async (code: PersonalGenieCode) => {
     if (code === 'mfa_required') {
       // Same setup-vs-verify decision the route guard makes (aal-guard.tsx).

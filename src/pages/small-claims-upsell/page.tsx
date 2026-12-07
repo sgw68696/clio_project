@@ -22,7 +22,7 @@ const SmallClaimsUpsellPage = () => {
     const currentUrl = window.location.pathname + window.location.search;
 
     try {
-      // Fetch products and find Get Paid ($449) product
+      // Fetch products and find Small Claims — Genie VIP ($449) product
       const productsRes = await fetch(`${SUPABASE_URL}/functions/v1/shopify-store-products`);
       const productsData = await productsRes.json();
       const products: Array<{
@@ -59,7 +59,7 @@ const SmallClaimsUpsellPage = () => {
           ],
           attributes: [
             { key: 'Case Type', value: 'Small Claims' },
-            { key: 'Selected Package', value: 'Get Paid (After You Win)' },
+            { key: 'Selected Package', value: 'Small Claims — Genie VIP' },
           ],
         });
         if (result.ok === true) {
@@ -139,7 +139,7 @@ const SmallClaimsUpsellPage = () => {
             <div className="w-6 h-6 rounded-full bg-emerald-500 flex items-center justify-center flex-shrink-0">
               <i className="ri-check-line text-white text-xs font-black"></i>
             </div>
-            <p className="text-sm font-semibold text-emerald-700">Your Done-For-You Case is confirmed</p>
+            <p className="text-sm font-semibold text-emerald-700">Your Small Claims — Genie Take This Off My Hands is confirmed</p>
           </div>
 
           {/* Main upsell card */}
@@ -173,7 +173,7 @@ const SmallClaimsUpsellPage = () => {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-xs font-black tracking-widest uppercase text-white/40 mb-1">Add to your order</p>
-                    <h2 className="text-xl font-black text-white leading-tight">Get Paid Package</h2>
+                    <h2 className="text-xl font-black text-white leading-tight">Small Claims — Genie VIP</h2>
                   </div>
                   <div className="text-right flex-shrink-0">
                     <p className="text-3xl font-black text-white">$449</p>
@@ -229,7 +229,7 @@ const SmallClaimsUpsellPage = () => {
                 <div>
                   <p className="text-xs font-black text-gray-700 mb-0.5">P.O. — Stockton, CA</p>
                   <p className="text-xs text-gray-500 leading-relaxed italic">
-                    &ldquo;I won my case but the defendant refused to pay. The Get Paid package had the wage garnishment forms ready in 24 hours. Money was in my account within 30 days.&rdquo;
+                    &ldquo;I won my case but the defendant refused to pay. Small Claims — Genie VIP had the wage garnishment forms ready in 24 hours. Money was in my account within 30 days.&rdquo;
                   </p>
                 </div>
               </div>

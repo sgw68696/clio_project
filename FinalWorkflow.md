@@ -160,7 +160,7 @@ The core legal case record. **This table has been deliberately slimmed — sever
 | `id` | `uuid` | **PK** |
 | `client_id` | `uuid` | FK → `clients.user_id`, `ON DELETE CASCADE` |
 | `matter_type` | `text` | NOT NULL, **editable by admin** |
-| `service_tier` | `text` | **CHECK `in ('Standard','Mid-Tier','Concierge')`**, default `'Standard'` |
+| `service_tier` | `text` | Nullable; **CHECK `in ('Basic','Essential','Signature')`** when non-null. Derived from recognized `service_name` package labels by `supabase/migrations/20261028100000_derive_matter_service_tier.sql`; unknown labels remain unclassified. |
 | `intake_status` | `text` | **CHECK `in ('not_started','in_progress','completed')`**, default `'not_started'` |
 | `status` | `text` | default `'pending'` (no CHECK constraint) |
 | `created_at` / `updated_at` | `timestamptz` | `updated_at` trigger |

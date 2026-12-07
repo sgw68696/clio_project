@@ -3,12 +3,14 @@ import { useNavigate } from 'react-router-dom';
 import { Lock } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useClientJourney } from '@/hooks/useClientJourney';
+import { getServiceTierDisplayName } from '@/lib/service-tier';
+import NotificationPreferences from '@/components/notifications/NotificationPreferences';
 
 /* ── Component ───────────────────────────────────────────────────── */
 const ClientSettings = () => {
   const navigate = useNavigate();
   const { updatePassword, signOut } = useAuth();
-  const { loading, profile, activeMatter } = useClientJourney();
+  const { initialLoading, profile, activeMatter } = useClientJourney();
 
   const [pw, setPw] = useState({ visible: false, password: '', confirm: '', busy: false, error: '', success: false });
 
@@ -36,7 +38,7 @@ const ClientSettings = () => {
     navigate('/client/login');
   };
 
-  if (loading) {
+  if (initialLoading) {
     return (
       <div className="flex items-center justify-center py-24">
         <div className="text-sm text-gray-500">Loading your settings...</div>
@@ -91,13 +93,15 @@ const ClientSettings = () => {
             <span className="text-xs font-black uppercase tracking-wider text-gray-500">Service Tier</span>
             <input
               type="text"
-              value={activeMatter?.service_tier ?? '—'}
+              value={getServiceTierDisplayName(activeMatter?.service_tier) ?? '—'}
               readOnly
               className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-gray-500 cursor-not-allowed"
             />
           </div>
         </div>
       </div>
+
+      <NotificationPreferences />
 
       {/* ── Security ── */}
       <div className="bg-white border border-gray-100 rounded-xl shadow-sm overflow-hidden">

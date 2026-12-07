@@ -44,12 +44,12 @@ const getRecommendedPlan = (answers: QuizAnswer[]): string => {
   const complexity = answers.find((a) => a.questionId === 'complexity')?.value;
 
   if (urgency === 'immediate' || support === 'full_support' || complexity === 'ongoing') {
-    return 'Emergency Protection';
+    return 'Genie VIP';
   }
   if (urgency === 'soon' || support === 'help_reviewing' || complexity === 'multiple') {
-    return 'Urgent Protection';
+    return 'Genie Take This Off My Hands';
   }
-  return 'Basic Protection';
+  return "Genie, Let's Get Started";
 };
 
 const ROQuizPage = () => {

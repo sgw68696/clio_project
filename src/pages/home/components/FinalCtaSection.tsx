@@ -12,25 +12,26 @@ const FinalCtaSection = () => {
         </h2>
 
         <p className="text-sm sm:text-base md:text-lg text-white/60 leading-relaxed max-w-xl px-2">
-          Answer a few simple questions and we&apos;ll guide you through the rest.
+          Choose your forms from our library and we&apos;ll prepare them for you. Not sure which forms
+          you need? We&apos;ll point you to free court resources.
         </p>
 
         <div className="flex flex-col items-center gap-3 mt-2">
           <a
-            href="/divorce-assistant"
+            href="/divorces"
             className="bg-[#00cfff] text-gray-900 font-black text-sm sm:text-base px-10 sm:px-12 py-3.5 sm:py-4 rounded-lg whitespace-nowrap cursor-pointer hover:bg-[#00b8e6] transition-all hover:scale-[1.02] inline-block"
           >
-            Start Your Divorce Assistant
+            Start Here
           </a>
           <p className="text-xs text-white/40 font-medium">
-            Most people finish in under 2 minutes &middot; No commitment required
+            No commitment required
           </p>
         </div>
 
         <div className="flex flex-wrap justify-center gap-4 sm:gap-6 mt-4 pt-5 sm:pt-6 border-t border-white/10 w-full">
           <div className="flex items-center gap-2 text-xs text-white/50">
             <i className="ri-shield-check-line text-[#00cfff]"></i>
-            LDA #2018007072
+            LDA #2025055500
           </div>
           <div className="flex items-center gap-2 text-xs text-white/50">
             <i className="ri-map-pin-line text-[#00cfff]"></i>

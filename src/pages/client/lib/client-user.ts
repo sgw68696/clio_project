@@ -1,4 +1,7 @@
 import type { User } from '@supabase/supabase-js';
+import { normalizeServiceTier, type ServiceTier } from '@/lib/service-tier';
+
+export { normalizeServiceTier, type ServiceTier } from '@/lib/service-tier';
 
 /**
  * A reduced view of the auth session for the client shell.
@@ -11,7 +14,7 @@ export interface ClientUser {
   name: string;
   email: string;
   service: string;
-  serviceTier: 'Standard' | 'Mid-Tier' | 'Concierge';
+  serviceTier: ServiceTier | null;
 }
 
 const TITLE_CASE = (s: string) =>
@@ -26,10 +29,7 @@ export function authUserToClientUser(user: User): ClientUser {
         : TITLE_CASE(user.email?.split('@')[0] || 'Client'),
     email: user.email || '',
     service: typeof meta.service === 'string' ? meta.service : '',
-    serviceTier:
-      meta.service_tier === 'Mid-Tier' || meta.service_tier === 'Concierge'
-        ? meta.service_tier
-        : 'Standard',
+    serviceTier: normalizeServiceTier(meta.service_tier),
   };
 }
 

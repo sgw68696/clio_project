@@ -5,3 +5,6 @@ supabase/functions/.env
 /doc
 /docs
 Intake_Form_Mapping
+supabase/functions/generate-document
+/Clandly+Deepgram
+Genie 2.0

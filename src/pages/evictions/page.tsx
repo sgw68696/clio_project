@@ -7,9 +7,7 @@ import EvictionBulkSection from './components/EvictionBulkSection';
 import { useCart } from '@/hooks/useCart';
 import { useAuth } from '@/hooks/useAuth';
 import { checkoutGenieIdGuard, handleCheckoutGuard } from '@/lib/genie-checkout';
-
-const SUPABASE_URL = import.meta.env.VITE_PUBLIC_SUPABASE_URL;
-
+import { SUPABASE_FUNCTIONS_URL } from '@/lib/supabase-functions';
 interface ShopifyVariant {
   id: string;
   title: string;
@@ -57,19 +55,19 @@ const steps = [
   { num: '01', title: 'Choose Your Role & Package', desc: 'Select whether you\'re a landlord or tenant, then pick the package that fits your situation.' },
   { num: '02', title: 'Complete Your Intake Form', desc: 'After checkout, you\'ll receive a secure intake form. Takes about 15 minutes to complete.' },
   { num: '03', title: 'We Prepare Your Documents', desc: 'Our licensed California LDA specialists prepare every form within 48 hours of your completed intake.' },
-  { num: '04', title: 'Serve, File &amp; Move Forward', desc: 'We provide step-by-step filing and service instructions. Confident &amp; VIP tiers include filing service.', },
+  { num: '04', title: 'Serve, File &amp; Move Forward', desc: 'We provide step-by-step filing and service instructions. Eviction — Genie Take This Off My Hands and Eviction — Genie VIP include filing service.', },
 ];
 
 const landlordTestimonials = [
-  { initials: 'M.R.', city: 'Los Angeles, CA', quote: 'Tenant stopped paying in January. I had the UD filed by February 3rd. The Eviction package had everything — I didn\'t need to touch a single form myself.', service: 'The Eviction Package' },
-  { initials: 'J.P.', city: 'Oakland, CA', quote: 'I was quoted $3,200 by an attorney. Paid $549 here and got the same result. The instructions were so clear even I could follow them.', service: 'The Eviction Package' },
-  { initials: 'S.W.', city: 'San Jose, CA', quote: 'Commercial tenant, complex situation. The Full Case package had every document I needed including the Writ of Possession. Couldn\'t be happier.', service: 'The Full Case Package' },
+  { initials: 'M.R.', city: 'Los Angeles, CA', quote: 'Tenant stopped paying in January. I had the UD filed by February 3rd. Eviction — Genie Take This Off My Hands had everything — I didn\'t need to touch a single form myself.', service: 'Eviction — Genie Take This Off My Hands' },
+  { initials: 'J.P.', city: 'Oakland, CA', quote: 'I was quoted $3,200 by an attorney. Paid $549 here and got the same result. The instructions were so clear even I could follow them.', service: 'Eviction — Genie, Let\'s Get Started' },
+  { initials: 'S.W.', city: 'San Jose, CA', quote: 'Commercial tenant, complex situation. Eviction — Genie VIP had every document I needed including the Writ of Possession. Couldn\'t be happier.', service: 'Eviction — Genie VIP' },
 ];
 
 const tenantTestimonials = [
-  { initials: 'A.G.', city: 'Riverside, CA', quote: 'I got served on a Friday. By Sunday I had my response ready. The Defense package gave me everything I needed to fight back properly.', service: 'The Defense Package' },
-  { initials: 'L.T.', city: 'Long Beach, CA', quote: 'My landlord was retaliating after I complained about mold. The Defense package included the exact forms I needed to raise that defense.', service: 'The Defense Package' },
-  { initials: 'K.B.', city: 'Bakersfield, CA', quote: 'I needed more time to find a new place. The Full Shield package helped me negotiate a cash-for-keys deal. Saved me from a judgment on my record.', service: 'The Full Shield Package' },
+  { initials: 'A.G.', city: 'Riverside, CA', quote: 'I got served on a Friday. By Sunday I had my response ready. Eviction — Genie Take This Off My Hands gave me everything I needed to fight back properly.', service: 'Eviction — Genie Take This Off My Hands' },
+  { initials: 'L.T.', city: 'Long Beach, CA', quote: 'My landlord was retaliating after I complained about mold. Eviction — Genie Take This Off My Hands included the exact forms I needed to raise that defense.', service: 'Eviction — Genie Take This Off My Hands' },
+  { initials: 'K.B.', city: 'Bakersfield, CA', quote: 'I needed more time to find a new place. Eviction — Genie VIP helped me negotiate a cash-for-keys deal. Saved me from a judgment on my record.', service: 'Eviction — Genie VIP' },
 ];
 
 const landlordComparisonRows = [
@@ -104,7 +102,7 @@ const faqs = [
 
 const landlordTiers = [
   {
-    name: 'Basic',
+    name: "Eviction — Genie, Let's Get Started",
     tagline: '"I need to get started quickly."',
     price: '$499',
     bnpl: '~$42/mo with Klarna',
@@ -123,12 +121,12 @@ const landlordTiers = [
     icon: '📋',
   },
   {
-    name: 'Fast Track',
+    name: 'Eviction — Genie Take This Off My Hands',
     tagline: '"Most property managers choose this to avoid delays."',
     price: '$899',
     bnpl: '~$75/mo with Klarna',
     bestFor: 'Landlords who need accuracy, speed, and step-by-step guidance',
-    items: ['Everything in Basic', 'Reviewed for accuracy', 'Priority preparation', '24–48 hour turnaround', 'Step-by-step guidance'],
+    items: ["Everything in Eviction — Genie, Let's Get Started", 'Reviewed for accuracy', 'Priority preparation', '24–48 hour turnaround', 'Step-by-step guidance'],
     retail: '$1,400',
     savings: 'You save $501 — 36% off',
     ctaLabel: 'Start Eviction Assistant',
@@ -142,12 +140,12 @@ const landlordTiers = [
     icon: '⚡',
   },
   {
-    name: 'Priority',
+    name: 'Eviction — Genie VIP',
     tagline: '"I need everything handled start to finish."',
     price: '$1,499',
     bnpl: '~$125/mo with Klarna',
     bestFor: 'Complex evictions, commercial properties, or contested cases',
-    items: ['Everything in Fast Track', 'Priority handling', 'Direct support', 'Faster turnaround'],
+    items: ['Everything in Eviction — Genie Take This Off My Hands', 'Priority handling', 'Direct support', 'Faster turnaround'],
     retail: '$2,200',
     savings: 'You save $701 — 32% off',
     ctaLabel: 'Start Eviction Assistant',
@@ -164,7 +162,7 @@ const landlordTiers = [
 
 const tenantTiers = [
   {
-    name: 'The Response',
+    name: "Eviction — Genie, Let's Get Started",
     tagline: '"I need to respond to the eviction."',
     price: '$399',
     bnpl: '~$34/mo with Klarna',
@@ -183,12 +181,12 @@ const tenantTiers = [
     icon: '✍️',
   },
   {
-    name: 'The Defense',
+    name: 'Eviction — Genie Take This Off My Hands',
     tagline: '"I want to respond with confidence."',
     price: '$699',
     bnpl: '~$59/mo with Klarna',
     bestFor: 'Tenants who need written response support and step-by-step guidance',
-    items: ['Everything in The Response', 'Written response support', 'Step-by-step guidance', 'Priority preparation'],
+    items: ["Everything in Eviction — Genie, Let's Get Started", 'Written response support', 'Step-by-step guidance', 'Priority preparation'],
     retail: '$1,050',
     savings: 'You save $351 — 33% off',
     ctaLabel: 'Respond to Eviction Now',
@@ -202,12 +200,12 @@ const tenantTiers = [
     icon: '🛡️',
   },
   {
-    name: 'The Full Shield',
+    name: 'Eviction — Genie VIP',
     tagline: '"I need maximum support."',
     price: '$999',
     bnpl: '~$84/mo with Klarna',
     bestFor: 'Tenants facing complex evictions or needing post-filing assistance',
-    items: ['Everything in The Defense', 'Additional applicable forms', 'Direct support', 'Post-filing assistance'],
+    items: ['Everything in Eviction — Genie Take This Off My Hands', 'Additional applicable forms', 'Direct support', 'Post-filing assistance'],
     retail: '$1,500',
     savings: 'You save $501 — 33% off',
     ctaLabel: 'Respond to Eviction Now',
@@ -234,7 +232,7 @@ const EvictionsPage = () => {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const res = await fetch(`${SUPABASE_URL}/functions/v1/shopify-store-products`);
+        const res = await fetch(`${SUPABASE_FUNCTIONS_URL}/shopify-store-products`);
         const data = await res.json();
         if (data.products) {
           setShopifyProducts(data.products);
@@ -428,7 +426,7 @@ const EvictionsPage = () => {
           <div className="bg-white rounded-2xl overflow-hidden border-2 border-black/10">
             <div className="grid grid-cols-3 bg-black text-white text-xs font-black uppercase tracking-widest">
               <div className="p-4">What You Get</div>
-              <div className="p-4 text-center text-[#00cfff]">{role === 'landlord' ? 'The Eviction' : 'The Defense'}</div>
+              <div className="p-4 text-center text-[#00cfff]">Eviction — Genie Take This Off My Hands</div>
               <div className="p-4 text-center text-white/40">Attorney</div>
             </div>
             {comparisonRows.map((row, i) => (
@@ -507,7 +505,7 @@ const EvictionsPage = () => {
               As a licensed Legal Document Assistant (LDA #2018007072), we prepare the exact same California court forms that attorneys use — at a fraction of the cost. For straightforward evictions, you don't need a $3,000 lawyer. You need the right paperwork, done right.
             </p>
             <div className="flex flex-col gap-2 mt-2">
-              {['Same forms attorneys use — UD-100, SUM-130, EJ-130 & more', 'Reviewed for accuracy before delivery', 'Step-by-step filing & service instructions included', 'We file for you in Eviction & Full Case tiers'].map((item) => (
+              {['Same forms attorneys use — UD-100, SUM-130, EJ-130 & more', 'Reviewed for accuracy before delivery', 'Step-by-step filing & service instructions included', 'We file for you with Eviction — Genie Take This Off My Hands and Eviction — Genie VIP'].map((item) => (
                 <div key={item} className="flex items-start gap-2 text-sm text-white/80">
                   <i className="ri-check-line text-[#00cfff] font-black flex-shrink-0 mt-0.5"></i>
                   {item}

@@ -20,8 +20,8 @@ const INITIAL_THREADS: Thread[] = [
     title: 'Divorce pricing review',
     updated: '2 min ago',
     messages: [
-      { role: 'user', content: 'Verify the Confident divorce package is still $1,799' },
-      { role: 'assistant', content: 'Yes — the **Confident Divorce** package is **$1,799** and includes full support plus property division. See [/divorces] for details.' },
+      { role: 'user', content: 'What does Genie Take This Off My Hands cost for an uncontested divorce?' },
+      { role: 'assistant', content: '**Genie Take This Off My Hands** for an uncontested divorce is **$2,600**. See [/divorces] for details.' },
     ],
   },
   {

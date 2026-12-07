@@ -1,5 +1,6 @@
 import { useLocation } from 'react-router-dom';
 import { Menu } from 'lucide-react';
+import NotificationBell from '@/components/notifications/NotificationBell';
 import type { ClientUser } from '../lib/client-user';
 
 const TITLES: Record<string, string> = {
@@ -40,11 +41,7 @@ const TopBar = ({ user, onMenuClick }: TopBarProps) => {
 
       <div className="flex-1" />
 
-      {/* The service-tier pill was removed from here: the sidebar identity block
-          already shows it, and the dashboard had a third copy as a stat card.
-          Two was redundant, three was noise. Same reasoning for the bell — it
-          was a hardcoded button with a permanent unread dot and no data behind
-          it, so it never once told a client anything true. */}
+      <NotificationBell />
 
       <div className="flex items-center gap-2.5 pl-2 border-l border-gray-100">
         <span className="w-8 h-8 rounded-full bg-gray-900 flex items-center justify-center text-white font-black text-xs flex-shrink-0">

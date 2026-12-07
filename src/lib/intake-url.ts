@@ -1,11 +1,11 @@
 /**
- * One validator for `matters.intake_url` — the Clio Draft questionnaire link
- * that staff paste in the workbench and the client clicks on the dashboard.
+ * One validator for `matters.intake_url` — the intake or meeting link that
+ * staff paste in the workbench and the client opens from the portal.
  *
  * It exists because that value is rendered as a trusted call to action. Without
  * validation, anything pasted into a plain text input (a `javascript:` URL, an
  * attacker-controlled host, a 20kB payload) is stored in the database and then
- * shown to the client as "complete your intake". The staff input is the only
+ * shown to the client as an intake or meeting link. The staff input is the only
  * place it enters, but a staff session is a session, and one careless paste is
  * all it takes.
  *
@@ -24,7 +24,7 @@
 
 const MAX_LENGTH = 2048;
 
-/** Build-time allowlist of hosts permitted to host a questionnaire. */
+/** Build-time allowlist of hosts permitted for intake and meeting links. */
 const CONFIGURED_HOSTS = (import.meta.env.VITE_CLIO_DRAFT_HOSTS ?? '')
   .split(',')
   .map((host) => host.trim().toLowerCase())
@@ -34,14 +34,14 @@ const allowlistIsEmpty = CONFIGURED_HOSTS.length === 0;
 
 if (allowlistIsEmpty) {
   // TODO(config): set VITE_CLIO_DRAFT_HOSTS in every deployment (comma-separated,
-  // e.g. "app.clio.com,www.clio.com"). Until then intake links are accepted on
-  // https:// alone, so any https host can be stored as a questionnaire link.
+  // e.g. "app.clio.com,calendly.com"). Until then links are accepted on
+  // https:// alone, so any https host can be stored as an intake or meeting link.
   // This is intentional and loud rather than silent, because the build is
   // insecure in that state and the console is where a misconfigured deploy gets
   // noticed. It is not gated on DEV: a production bundle is exactly the case
   // that needs saying.
   console.warn(
-    '[intake-url] VITE_CLIO_DRAFT_HOSTS is not set. Questionnaire links are ' +
+    '[intake-url] VITE_CLIO_DRAFT_HOSTS is not set. Intake and meeting links are ' +
       'accepted on https:// with no host allowlist. Set it before production.'
   );
 }
@@ -66,7 +66,7 @@ const fail = (reason: IntakeUrlRejection, message: string): IntakeUrlResult => (
 });
 
 /**
- * Validate a questionnaire link.
+ * Validate an intake or meeting link.
  *
  * Returns a result object rather than throwing, because there are three call
  * sites with three different reactions: the workbench shows the message, the
@@ -77,7 +77,7 @@ export function validateIntakeUrl(input: string | null | undefined): IntakeUrlRe
   const raw = (input ?? '').trim();
 
   if (!raw) {
-    return fail('empty', 'Paste the Clio Draft questionnaire link first.');
+    return fail('empty', 'Paste the intake or meeting link first.');
   }
 
   if (raw.length > MAX_LENGTH) {
@@ -92,7 +92,7 @@ export function validateIntakeUrl(input: string | null | undefined): IntakeUrlRe
   }
 
   if (parsed.protocol !== 'https:') {
-    return fail('not-https', 'Questionnaire links must use https://.');
+    return fail('not-https', 'Intake and meeting links must use https://.');
   }
 
   if (allowlistIsEmpty) {
@@ -110,7 +110,7 @@ export function validateIntakeUrl(input: string | null | undefined): IntakeUrlRe
   if (!CONFIGURED_HOSTS.includes(host)) {
     return fail(
       'host-not-allowed',
-      `Questionnaire links must be hosted on ${CONFIGURED_HOSTS.join(', ')}.`
+      `Intake and meeting links must be hosted on ${CONFIGURED_HOSTS.join(', ')}.`
     );
   }
 

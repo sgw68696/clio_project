@@ -422,6 +422,15 @@ serve(async (req) => {
     // 9. Already-escalated conversation: fixed acknowledgement, no model call.
     if (conversationStatus === "escalated") {
       const ack = language === "es" ? ESCALATED_NOTICE_ES : ESCALATED_NOTICE_EN;
+      const serviceClient = createClient(supabaseUrl, serviceKey, {
+        auth: { persistSession: false, autoRefreshToken: false },
+      });
+      const { error: insertAckError } = await serviceClient
+        .from("genie_messages")
+        .insert({ conversation_id: conversationId, role: "assistant", content: ack });
+      if (insertAckError) {
+        return finish(ERROR_HTTP_STATUS.server_error, { ...errorJson("server_error"), conversation_id: conversationId }, { error_code: "server_error" });
+      }
       return finish(200, { conversation_id: conversationId, reply: ack, escalated: true }, {
         escalated: true,
         escalation_source: "already_escalated",

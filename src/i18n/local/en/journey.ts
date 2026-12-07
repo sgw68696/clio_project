@@ -37,6 +37,17 @@ const en = {
   'journey.matterDetail.notFound.body':
     'This service does not exist or does not belong to your account.',
 
+  'journey.fw001.title': 'Complimentary fee waiver application (FW-001)',
+  'journey.fw001.question':
+    'Would you like us to prepare a fee waiver application for this matter at no extra charge?',
+  'journey.fw001.note': 'The court decides whether a fee waiver is approved.',
+  'journey.fw001.yes': 'Yes, please prepare it',
+  'journey.fw001.no': 'No, thank you',
+  'journey.fw001.saving': 'Saving…',
+  'journey.fw001.requested': 'You requested the complimentary FW-001 application.',
+  'journey.fw001.declined': 'You declined the complimentary FW-001 application.',
+  'journey.fw001.error': 'We could not save your answer. Please try again.',
+
   'journey.stage.welcome': 'Genie Welcome',
   'journey.stage.discovery': 'Genie Discovery',
   'journey.stage.received': 'Genie Received',
@@ -48,8 +59,8 @@ const en = {
   'journey.stage.wishGranted': 'Wish Granted',
 
   'journey.stageDesc.welcome': 'Your account is set up and your order is confirmed.',
-  'journey.stageDesc.discovery': 'Complete the questionnaire so we know how to help you.',
-  'journey.stageDesc.received': 'We have your questionnaire and are reviewing it.',
+  'journey.stageDesc.discovery': 'Open your intake or meeting link to get started.',
+  'journey.stageDesc.received': 'Our team has received your intake update and is reviewing it.',
   'journey.stageDesc.goldReview': 'Our team checks everything for accuracy and completeness.',
   'journey.stageDesc.followUp': 'We are waiting on a few extra details from you.',
   'journey.stageDesc.workshop': 'Your documents are being prepared by the Genie team.',
@@ -57,51 +68,51 @@ const en = {
   'journey.stageDesc.portal': 'Your completed documents are ready to view and download.',
   'journey.stageDesc.wishGranted': 'All done. Thank you for choosing The Legal Document Genie.',
 
-  'journey.staffHint.welcome': 'Make.com created the Clio contact and matter from the Shopify order.',
-  'journey.staffHint.discovery': 'Questionnaire link saved and ready for the client to open.',
-  'journey.staffHint.received': 'Questionnaire is in and you have reviewed the answers in Clio Draft.',
+  'journey.staffHint.welcome': 'Your order was received and your matter is being set up.',
+  'journey.staffHint.discovery': 'Intake or meeting link saved and ready for the client to open.',
+  'journey.staffHint.received': 'The client marked the intake step complete and the team is reviewing it.',
   'journey.staffHint.goldReview': 'Required information, supporting documents, signatures and completeness checked.',
   'journey.staffHint.followUp': 'Everything the client owes you has arrived.',
   'journey.staffHint.workshop': 'Correct package, branding and language applied. Documents built.',
   'journey.staffHint.finalCheck': 'Formatting, court forms, attachments and delivery readiness confirmed.',
-  'journey.staffHint.portal': 'Documents generated and shared through the Clio client portal.',
+  'journey.staffHint.portal': 'Documents generated and ready in your Genie portal.',
   'journey.staffHint.wishGranted': 'Later phase: thank you, survey and review request.',
 
   'journey.awaitingYourInfo': 'Waiting on you',
 
   'journey.preparing.title': 'Preparing your documents',
   'journey.preparing.body':
-    'Your questionnaire is with our team. We are reviewing it and preparing your documents.',
+    'Your intake information is with our team. We are reviewing it and preparing your documents.',
 
   'journey.next.awaitingWelcome':
     'We are setting up your matter now. Your journey will begin here shortly.',
   'journey.next.awaitingLink':
-    'Your questionnaire link will appear here shortly. We will let you know as soon as it is ready.',
+    'Your intake or meeting link will appear here shortly. We will let you know as soon as it is ready.',
   'journey.next.completeQuestionnaire':
-    'Please complete your questionnaire so we can start preparing your documents.',
+    'Please use your intake link or attend your scheduled meeting so we can move your case forward.',
   'journey.next.waitingForInfo':
     'We are waiting on a few extra details. Please send them over so we can keep going.',
   'journey.next.confirmationPending':
-    'Thanks — we have your questionnaire. Our team is reviewing it now.',
+    'Thanks — we have recorded your intake update. Our team is reviewing it now.',
   'journey.next.preparing':
     'Your documents are being prepared by the Genie team. We will email you when they are ready.',
   'journey.next.ready':
-    'Your documents are ready. Sign in to the Clio Client Portal to view and download them.',
+    'Your documents are ready. Sign in to your Genie portal to view and download them.',
 
-  'journey.questionnaire.title': 'Complete your questionnaire',
+  'journey.questionnaire.title': 'Your intake or meeting link',
   'journey.questionnaire.body':
-    'Your questionnaire opens in a secure form. It takes a few minutes, and your answers go straight to your legal team.',
-  'journey.questionnaire.cta': 'Open questionnaire',
+    'Use this link to complete your intake or join your scheduled meeting. Follow any instructions provided by the linked service.',
+  'journey.questionnaire.cta': 'Open link',
   'journey.questionnaire.unavailable':
-    'Your questionnaire is being prepared. It will appear here shortly.',
-  'journey.questionnaire.pendingTitle': 'Your questionnaire is being prepared',
+    'Your intake or meeting link is being prepared. It will appear here shortly.',
+  'journey.questionnaire.pendingTitle': 'Your link is being prepared',
   'journey.questionnaire.pendingBody':
-    'We are putting the final link in place. It will appear here as soon as it is ready — you do not need to do anything yet.',
-  'journey.questionnaire.doneTitle': 'Questionnaire received',
+    'We are preparing the link. It will appear here as soon as it is ready — you do not need to do anything yet.',
+  'journey.questionnaire.doneTitle': 'Intake step marked complete',
   'journey.questionnaire.doneBody':
-    'Thank you — your answers are with our team and the link is no longer active. We are now preparing your documents.',
-  'journey.questionnaire.markDone': 'I have finished this questionnaire',
-  'journey.questionnaire.markedDone': 'Thank you — we have your signal.',
+    'Thank you — we recorded that you completed this step. Our team will follow up if we need anything else.',
+  'journey.questionnaire.markDone': 'I have completed this step',
+  'journey.questionnaire.markedDone': 'Thank you — we recorded your update.',
 
   'journey.missingInfo.title': 'Information we still need',
   'journey.missingInfo.none': 'Nothing at this time — you are all set.',
@@ -114,8 +125,7 @@ const en = {
   'journey.missingInfo.modalDesc': 'Please provide the requested details or explanation below so our team can proceed with your case.',
   'journey.missingInfo.sensitiveTitle': 'Sensitive Information',
   'journey.missingInfo.sensitiveCaption':
-    'We advise you to send sensitive information and documents through the Clio Client Portal.',
-  'journey.missingInfo.openClioPortal': 'Open Clio Client Portal',
+    'Please share sensitive information or documents only when our team requests them. We will provide a secure way to send them.',
   'journey.missingInfo.placeholder': 'Type your response or explanation here...',
   'journey.missingInfo.submit': 'Send Information',
   'journey.missingInfo.submitting': 'Sending...',
@@ -124,7 +134,7 @@ const en = {
   'journey.missingInfo.success': 'Thank you! Your information has been submitted.',
 
   'journey.intake.awaitingLink': 'Not started',
-  'journey.intake.questionnaire': 'Questionnaire sent',
+  'journey.intake.questionnaire': 'Intake/meeting link sent',
   'journey.intake.submitted': 'Submitted',
   'journey.intake.completed': 'Complete',
   'journey.intake.waitingForInfo': 'Waiting on you',
@@ -139,11 +149,10 @@ const en = {
   'journey.documents.loading': 'Loading your documents...',
   'journey.documents.readyTitle': 'Your documents are ready',
   'journey.documents.readyBody':
-    'Sign in to the Clio Client Portal to view and download your completed documents securely.',
-  'journey.documents.readyCta': 'Open Clio',
-  'journey.documents.clioTitle': 'Your final documents live in the Clio Client Portal',
-  'journey.documents.clioBody':
-    'Sign in to Clio to view and download your completed documents securely.',
+    'Your completed documents are ready. Your Genie team will share them with you securely.',
+  'journey.documents.pendingTitle': 'Your documents are being prepared',
+  'journey.documents.pendingBody':
+    'Your final documents will appear here once preparation and quality review are complete.',
   'journey.documents.weStillNeed': 'We still need',
 
   // Dashboard quick actions. These were hardcoded English inside
@@ -151,7 +160,6 @@ const en = {
   // "Quick Actions" in English on a page where everything else translated.
   'journey.quickActions.title': 'Quick Actions',
   'journey.quickActions.call': 'Request a Call',
-  'journey.quickActions.clio': 'Open Clio Portal',
 };
 
 export default en;

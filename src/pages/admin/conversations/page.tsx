@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Search, X, Mail, Clock, Loader2 } from 'lucide-react';
+import { Search, X, Mail, Clock, Loader2, Send } from 'lucide-react';
 import MessageContent from '../components/MessageContent';
 import {
-  loadAdminConversations,
   fetchAdminMessages,
   closeGenieConversation,
+  sendAdminGenieMessage,
   type AdminConversationRow,
 } from '@/lib/admin-journey-actions';
+import { useAdminData } from '../context/AdminDataContext';
+
+const EMPTY_CONVERSATIONS: AdminConversationRow[] = [];
 
 /**
  * Conversation inbox.
@@ -67,7 +70,7 @@ const languageName = (code: string | null | undefined): string => {
 };
 
 const PANEL_MIN_WIDTH = 384;
-const PANEL_MAX_WIDTH = 584;
+const PANEL_MAX_WIDTH = 1250;
 
 interface Msg {
   role: string;
@@ -81,14 +84,19 @@ const AdminConversations = () => {
   const query = params.get('q') ?? '';
   const conversationParam = params.get('c');
   const autoOpenedId = useRef<string | null>(null);
-  const [rows, setRows] = useState<AdminConversationRow[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { conversations } = useAdminData();
+  const refetchConversations = conversations.refetch;
+  const rows = conversations.data ?? EMPTY_CONVERSATIONS;
+  const loading = conversations.loading;
+  const error = conversations.error;
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
 
   const [selected, setSelected] = useState<AdminConversationRow | null>(null);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [loadingThread, setLoadingThread] = useState(false);
+  const [replyDraft, setReplyDraft] = useState('');
+  const [sendingReply, setSendingReply] = useState(false);
+  const [replyError, setReplyError] = useState<string | null>(null);
 
   const [confirmClose, setConfirmClose] = useState(false);
   const [closing, setClosing] = useState(false);
@@ -109,9 +117,8 @@ const AdminConversations = () => {
     const startX = e.clientX;
     const onMove = (ev: MouseEvent) => {
       const next = startW + (startX - ev.clientX);
-      setPanelWidth(
-        Math.min(PANEL_MAX_WIDTH, Math.max(PANEL_MIN_WIDTH, Math.round(next)))
-      );
+      const maxWidth = Math.min(PANEL_MAX_WIDTH, window.innerWidth - 32);
+      setPanelWidth(Math.min(maxWidth, Math.max(PANEL_MIN_WIDTH, Math.round(next))));
     };
     const onUp = () => {
       lastResizeEnd.current = Date.now();
@@ -122,27 +129,33 @@ const AdminConversations = () => {
     window.addEventListener('mouseup', onUp);
   };
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    const result = await loadAdminConversations();
-    setRows(result.rows);
-    setError(result.error);
-    setLoading(false);
-  }, []);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
-
   const openThread = useCallback(async (row: AdminConversationRow) => {
     setSelected(row);
     setConfirmClose(false);
     setCloseError(null);
+    setReplyDraft('');
+    setReplyError(null);
     setLoadingThread(true);
     const thread = await fetchAdminMessages(row.id);
     setMessages(thread);
     setLoadingThread(false);
   }, []);
+
+  // Client follow-ups can arrive while a staff member has this thread open.
+  // Polling keeps this working even when Realtime publication is not enabled.
+  useEffect(() => {
+    if (!selected) return;
+    let cancelled = false;
+    const refreshMessages = async () => {
+      const thread = await fetchAdminMessages(selected.id);
+      if (!cancelled) setMessages(thread);
+    };
+    const interval = window.setInterval(() => void refreshMessages(), 10_000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(interval);
+    };
+  }, [selected?.id]);
 
   /**
    * Resolve an escalated conversation from inside the transcript: same
@@ -163,8 +176,25 @@ const AdminConversations = () => {
     }
     setCloseError(null);
     setSelected((prev) => (prev && prev.id === id ? { ...prev, status: 'closed' } : prev));
-    setRows((prev) => prev.map((r) => (r.id === id ? { ...r, status: 'closed' } : r)));
-  }, [selected, closing, t]);
+    await refetchConversations(true);
+  }, [selected, closing, t, refetchConversations]);
+
+  const sendReply = useCallback(async () => {
+    if (!selected || sendingReply || selected.status !== 'escalated') return;
+    const content = replyDraft.trim();
+    if (!content) return;
+    setSendingReply(true);
+    setReplyError(null);
+    const message = await sendAdminGenieMessage(selected.id, content);
+    setSendingReply(false);
+    if (!message) {
+      setReplyError('Your reply could not be sent. Please try again.');
+      return;
+    }
+    setMessages((current) => [...current, message]);
+    setReplyDraft('');
+    await refetchConversations(true);
+  }, [selected, sendingReply, replyDraft, refetchConversations]);
 
   // Escalations deep-link: `/admin/conversations?c=<id>` opens that
   // conversation's transcript on load.
@@ -297,7 +327,7 @@ const AdminConversations = () => {
           <div
             ref={panelRef}
             style={panelWidth !== null ? { width: panelWidth } : undefined}
-            className="relative w-full max-w-md lg:w-[30rem] lg:max-w-[36.5rem] lg:min-w-[24rem] bg-white h-full flex flex-col shadow-2xl"
+            className="relative w-full max-w-md lg:w-[60rem] lg:max-w-[calc(100vw-2rem)] lg:min-w-[24rem] bg-white h-full flex flex-col shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div
@@ -385,6 +415,12 @@ const AdminConversations = () => {
               </p>
             )}
 
+            {replyError && (
+              <p className="px-5 py-2 text-xs text-red-500 bg-red-50 border-b border-red-100 flex-shrink-0">
+                {replyError}
+              </p>
+            )}
+
             <div className="flex-1 overflow-y-auto px-4 py-4 bg-gray-50 space-y-3">
               {loadingThread && (
                 <p className="text-center text-xs text-gray-400 py-6">
@@ -396,20 +432,29 @@ const AdminConversations = () => {
               )}
               {messages.map((m, idx) =>
                 m.role === 'user' ? (
-                  <div key={idx} className="flex justify-end">
-                    <div className="max-w-[85%] bg-gray-900 text-white text-sm leading-relaxed px-4 py-2.5 rounded-2xl rounded-br-sm whitespace-pre-wrap break-words">
+                  <div key={idx} className="flex justify-start">
+                    <div className="max-w-[85%] bg-white border border-gray-200 text-gray-900 text-sm leading-relaxed px-4 py-2.5 rounded-2xl rounded-bl-sm shadow-sm whitespace-pre-wrap break-words">
                       {m.content}
-                      <p className="text-13px text-white/50 mt-1">
+                      <p className="text-13px text-gray-400 mt-1">
                         {fmtDateTime(m.created_at)}
                       </p>
                     </div>
                   </div>
-                ) : (
-                  <div key={idx} className="flex justify-start gap-2">
-                    <div className="w-6 h-6 rounded-full bg-[#00cfff] flex items-center justify-center flex-shrink-0 mt-0.5 text-black font-black text-xs">
-                      G
+                ) : m.role === 'admin' ? (
+                  <div key={idx} className="flex justify-end">
+                    <div className="max-w-[85%]">
+                      <p className="text-[11px] font-black text-gray-600 mb-1 mr-1 text-right">Care Team</p>
+                      <div className="bg-amber-50 border border-amber-200 text-gray-900 text-sm leading-relaxed px-4 py-2.5 rounded-2xl rounded-br-sm shadow-sm whitespace-pre-wrap break-words">
+                        {m.content}
+                        <p className="text-13px text-gray-400 mt-1">
+                          {fmtDateTime(m.created_at)}
+                        </p>
+                      </div>
                     </div>
-                    <div className="bg-white border border-gray-100 text-gray-900 text-sm leading-relaxed px-4 py-2.5 rounded-2xl rounded-bl-sm shadow-sm whitespace-pre-wrap break-words max-w-[85%]">
+                  </div>
+                ) : (
+                  <div key={idx} className="flex justify-end">
+                    <div className="bg-[#00cfff]/15 border border-[#00cfff]/40 text-gray-900 text-sm leading-relaxed px-4 py-2.5 rounded-2xl rounded-br-sm shadow-sm whitespace-pre-wrap break-words max-w-[85%]">
                       <MessageContent content={m.content} />
                       <p className="text-13px text-gray-400 mt-1">
                         {fmtDateTime(m.created_at)}
@@ -419,6 +464,40 @@ const AdminConversations = () => {
                 )
               )}
             </div>
+
+            {selected.status === 'escalated' && (
+            <div className="border-t border-gray-100 bg-white px-4 py-3 flex-shrink-0">
+              <label htmlFor="care-team-reply" className="block text-xs font-black text-gray-700 mb-1.5">
+                Reply as Care Team
+              </label>
+              <div className="flex items-end gap-2">
+                <textarea
+                  id="care-team-reply"
+                  rows={2}
+                  value={replyDraft}
+                  onChange={(event) => setReplyDraft(event.target.value.slice(0, 10000))}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' && !event.shiftKey) {
+                      event.preventDefault();
+                      void sendReply();
+                    }
+                  }}
+                  disabled={sendingReply}
+                  placeholder="Ask the client for what is needed…"
+                  className="flex-1 resize-none border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#00cfff] disabled:bg-gray-50 disabled:cursor-not-allowed"
+                />
+                <button
+                  onClick={() => void sendReply()}
+                  disabled={sendingReply || !replyDraft.trim()}
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-gray-900 text-white hover:bg-gray-800 disabled:opacity-40 disabled:cursor-not-allowed"
+                  aria-label="Send Care Team reply"
+                >
+                  {sendingReply ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                </button>
+              </div>
+              <p className="mt-1 text-[11px] text-gray-400">Enter sends. Shift+Enter adds a new line.</p>
+            </div>
+            )}
           </div>
         </div>
       )}

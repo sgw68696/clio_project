@@ -116,14 +116,16 @@ export function reachedCount(latest: Map<StageName, JourneyStageRow>): number {
 }
 
 /**
- * Stages staff have NOT yet recorded. A matter you can advance is any of these;
- * the workbench lists them in journey order so a step can never be recorded
- * twice by accident.
+ * Stages staff have NOT yet recorded. Genie Welcome is established by the
+ * purchased matter itself, so it is never a manual workbench action—even when
+ * its historical stage row is missing.
  */
 export function recordableStages(
   latest: Map<StageName, JourneyStageRow>
 ): StageName[] {
-  return JOURNEY_SEQUENCE.filter((stage) => !latest.has(stage));
+  return JOURNEY_SEQUENCE.filter(
+    (stage) => stage !== 'Genie Welcome' && !latest.has(stage)
+  );
 }
 
 /** The furthest stage recorded, or null if none. */

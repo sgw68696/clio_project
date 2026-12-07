@@ -155,8 +155,8 @@ export const ALL_DOCUMENTS: DocumentItem[] = [
 // resolves the variant deterministically; shopifyProductUrl is the fallback.
 export const PRICING_PLANS: PricingPlan[] = [
   {
-    name: 'Starter Divorce',
-    price: '$1,299',
+    name: "Genie, Let's Get Started",
+    price: '$1,799',
     tagline: '"I just need the paperwork done."',
     popular: false,
     features: [
@@ -170,33 +170,33 @@ export const PRICING_PLANS: PricingPlan[] = [
     shopifyProductUrl: 'https://thelegaldocumentgenie.myshopify.com/products/the-genie',
   },
   {
-    name: 'Confident Divorce',
-    price: '$1,799',
+    name: 'Genie Take This Off My Hands',
+    price: '$2,600',
     tagline: '"We handle the filing for you."',
     popular: true,
     features: [
-      'Everything in Starter',
+      "Everything in Genie, Let's Get Started",
       'Reviewed for accuracy',
       'Filing INCLUDED — we handle it for you',
       '48-hour turnaround',
       'Court acceptance guarantee',
     ],
-    cta: 'Start With Confident',
+    cta: 'Get Started',
     productKeyword: 'the-escape',
     shopifyProductUrl: 'https://thelegaldocumentgenie.myshopify.com/products/the-escape',
   },
   {
-    name: 'VIP Divorce Support',
-    price: '$2,499',
+    name: 'Genie VIP',
+    price: '$3,400',
     tagline: '"I want white-glove service, start to finish."',
     popular: false,
     features: [
-      'Everything in Confident',
+      'Everything in Genie Take This Off My Hands',
       'Priority handling',
       'VIP support',
       'Fastest turnaround',
     ],
-    cta: 'Go VIP',
+    cta: 'Choose Genie VIP',
     productKeyword: 'the-full-wish',
     shopifyProductUrl: 'https://thelegaldocumentgenie.myshopify.com/products/the-full-wish',
   },

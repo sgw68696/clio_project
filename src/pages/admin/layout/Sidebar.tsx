@@ -12,6 +12,7 @@ import {
   Users,
   Phone,
   Route,
+  CalendarDays,
 } from 'lucide-react';
 import type { AdminUser } from '../lib/admin-user';
 
@@ -23,6 +24,7 @@ const MAIN = [
   { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/admin/clients', label: 'Clients', icon: Users },
   { to: '/admin/callbacks', label: 'Callbacks', icon: Phone },
+  { to: '/admin/meetings', label: 'Meetings', icon: CalendarDays },
   { to: '/admin/journey', label: 'Journey Workbench', icon: Route },
   { to: '/admin/chat', label: 'Bot Chat', icon: MessageSquare },
   { to: '/admin/conversations', label: 'Conversations', icon: MessagesSquare },

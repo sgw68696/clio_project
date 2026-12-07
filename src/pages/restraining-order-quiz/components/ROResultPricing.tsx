@@ -66,7 +66,7 @@ const ROResultPricing = ({ plans, answers, documents, recommendedPlanName }: ROR
     : plans.find((p) => p.popular)!;
   const { user } = useAuth();
   const navigate = useNavigate();
-  const basicPlan = plans.find((p) => p.name === 'Basic Protection')!;
+  const basicPlan = plans.find((p) => p.name === "Genie, Let's Get Started")!;
 
   const [shopifyProducts, setShopifyProducts] = useState<ShopifyProduct[]>([]);
   const [productsLoaded, setProductsLoaded] = useState(false);
@@ -209,7 +209,7 @@ const ROResultPricing = ({ plans, answers, documents, recommendedPlanName }: ROR
               Recommended for Your Situation
             </p>
             <h3 className="text-white font-black text-lg leading-tight">
-              For most situations like yours, we recommend <span className="text-[#00cfff]">Urgent Protection</span> to ensure everything is prepared quickly and correctly.
+              For most situations like yours, we recommend <span className="text-[#00cfff]">Genie Take This Off My Hands</span> to ensure everything is prepared quickly and correctly.
             </h3>
             <p className="text-white/50 text-xs mt-2 leading-relaxed">
               {popularPlan.tagline}
@@ -240,7 +240,7 @@ const ROResultPricing = ({ plans, answers, documents, recommendedPlanName }: ROR
             disabled={buyingNow === basicPlan.name || !productsLoaded}
             className="text-white/70 underline cursor-pointer hover:text-white transition-colors disabled:opacity-50"
           >
-            Start with Basic Protection ({basicPlan.price})
+            Start with Genie, Let's Get Started ({basicPlan.price})
           </button>
         </p>
       </div>
@@ -350,7 +350,7 @@ const ROResultPricing = ({ plans, answers, documents, recommendedPlanName }: ROR
       <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
         {[
           { icon: 'ri-shield-check-line', label: 'Licensed & Bonded LDA', sub: 'LDA #2018007072 · California' },
-          { icon: 'ri-time-line', label: '24–48 Hour Turnaround', sub: 'Urgent Protection package' },
+          { icon: 'ri-time-line', label: '24–48 Hour Turnaround', sub: 'Genie Take This Off My Hands package' },
           { icon: 'ri-lock-2-line', label: 'Flat Fee — No Surprises', sub: 'One price, everything included' },
         ].map((item) => (
           <div key={item.label} className="flex items-center gap-3 bg-white border border-gray-100 rounded-xl px-4 py-3.5">

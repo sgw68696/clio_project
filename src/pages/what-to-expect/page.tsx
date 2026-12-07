@@ -337,7 +337,7 @@ const WhatToExpectPage = () => {
               ['Communication', 'Secure portal, direct messaging', 'Phone tag, billed per call'],
               ['Delivery', 'Secure portal download', 'Mailed or picked up, extra fees'],
               ['Ongoing Support', 'Always available in your portal', 'New retainer required'],
-              ['Total Cost', '$149 – $1,299 flat', '$3,000 – $15,000+'],
+              ['Total Cost', 'Phase 1 packages: $1,799–$3,997', '$3,000 – $15,000+'],
             ].map(([step, us, them], i) => (
               <>
                 <div key={`step-${i}`} className={`p-4 border-b border-gray-100 text-sm font-bold text-gray-700 ${i % 2 === 0 ? 'bg-white' : 'bg-gray-50/50'}`}>{step}</div>

@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Phone, CheckCircle, ArrowLeft, AlertTriangle, Clock, ChevronRight, Loader2 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useClientJourney } from '@/hooks/useClientJourney';
-import { logCallbackRequest, fetchClientCallbackRequests, type ClientCallbackRequestRow } from '@/lib/client-journey';
+import { getLocalDateInputValue, logCallbackRequest, fetchClientCallbackRequests, type ClientCallbackRequestRow } from '@/lib/client-journey';
 
 /* ── Helpers ─────────────────────────────────────────────────────── */
 const STATUS_META: Record<ClientCallbackRequestRow['status'], { label: string; classes: string }> = {
@@ -22,10 +22,18 @@ const timeAgo = (iso: string): string => {
   return `${d}d ago`;
 };
 
+const CALLBACK_CACHE_FRESHNESS_MS = 30_000;
+const cachedClientCallbackRows = new Map<
+  string,
+  { rows: ClientCallbackRequestRow[]; fetchedAt: number }
+>();
+const clientCallbackRequests = new Map<string, Promise<ClientCallbackRequestRow[]>>();
+
 /* ── Component ───────────────────────────────────────────────────── */
 const ClientCallback = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const userId = user?.id ?? null;
   const { profile, activeMatter } = useClientJourney();
 
   const displayName =
@@ -43,30 +51,67 @@ const ClientCallback = () => {
   const [error, setError] = useState<string | null>(null);
 
   // ── History list ──────────────────────────────────────────────────
-  const [requests, setRequests] = useState<ClientCallbackRequestRow[]>([]);
-  const [loadingHistory, setLoadingHistory] = useState(true);
+  const [requests, setRequests] = useState<ClientCallbackRequestRow[]>(
+    () => (userId ? cachedClientCallbackRows.get(userId)?.rows : undefined) ?? []
+  );
+  const [loadingHistory, setLoadingHistory] = useState(
+    () => !userId || !cachedClientCallbackRows.has(userId)
+  );
 
-  const loadHistory = async () => {
-    setLoadingHistory(true);
-    const rows = await fetchClientCallbackRequests();
-    setRequests(rows);
-    setLoadingHistory(false);
-  };
+  const loadHistory = useCallback(async (force = false) => {
+    if (!userId) {
+      setLoadingHistory(false);
+      return;
+    }
+
+    const cached = cachedClientCallbackRows.get(userId);
+    if (cached) {
+      setRequests(cached.rows);
+      setLoadingHistory(false);
+    } else {
+      setLoadingHistory(true);
+    }
+
+    if (!force && cached && Date.now() - cached.fetchedAt < CALLBACK_CACHE_FRESHNESS_MS) {
+      return;
+    }
+
+    let request = clientCallbackRequests.get(userId);
+    if (!request || force) {
+      request = fetchClientCallbackRequests();
+      clientCallbackRequests.set(userId, request);
+    }
+    try {
+      const rows = await request;
+      if (clientCallbackRequests.get(userId) !== request) return;
+      cachedClientCallbackRows.set(userId, { rows, fetchedAt: Date.now() });
+      setRequests(rows);
+    } finally {
+      if (clientCallbackRequests.get(userId) === request) {
+        clientCallbackRequests.delete(userId);
+        setLoadingHistory(false);
+      }
+    }
+  }, [userId]);
 
   useEffect(() => {
     void loadHistory();
-  }, []);
+  }, [loadHistory]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
+    if (form.preferredDate && form.preferredDate < getLocalDateInputValue()) {
+      setError('Please choose today or a future date.');
+      return;
+    }
     setBusy(true);
     setError(null);
     const ok = await logCallbackRequest(user.id, activeMatter?.id, form);
     if (ok) {
       setBusy(false);
       setSubmitted(true);
-      void loadHistory(); // refresh list in background
+      void loadHistory(true); // refresh list in background
     } else {
       setBusy(false);
       setError("Couldn't submit your request. Please try again.");
@@ -150,6 +195,7 @@ const ClientCallback = () => {
               <input
                 type="date"
                 value={form.preferredDate}
+                min={getLocalDateInputValue()}
                 onChange={(e) => setForm((p) => ({ ...p, preferredDate: e.target.value }))}
                 required
                 className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-[#00cfff] transition-colors"

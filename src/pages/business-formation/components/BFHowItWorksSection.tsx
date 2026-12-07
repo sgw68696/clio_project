@@ -34,7 +34,7 @@ const BFHowItWorksSection = ({ onStartQuiz }: BFHowItWorksSectionProps) => (
             num: '03',
             icon: 'ri-rocket-line',
             title: "You're ready to launch",
-            desc: "We provide step-by-step filing instructions. Full Build tier includes state filing service — we file for you.",
+            desc: "We provide step-by-step filing instructions. Business Formation — Genie Take This Off My Hands includes state filing service — we file for you.",
             color: 'bg-[#00cfff]',
           },
         ].map((step, i) => (

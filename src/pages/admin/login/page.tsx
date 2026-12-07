@@ -139,14 +139,13 @@ const AdminLogin = () => {
               <ArrowLeft className="w-4 h-4" />
               Back to site
             </button>
-            <a
-              href="https://clients.clio.com/login"
-              target="_blank"
-              rel="noopener noreferrer"
+            <button
+              type="button"
+              onClick={() => navigate('/client/login')}
               className="text-gray-700 hover:text-black text-sm font-semibold cursor-pointer transition-colors"
             >
               Client Portal
-            </a>
+            </button>
           </div>
 
           <div className="flex lg:hidden items-center gap-3 mb-8">
