@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Mail, Lock, ArrowLeft, Shield, MailCheck, EyeOff, Eye, CheckCircle2, Star } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
-import { getMFAGateState } from '@/lib/auth';
+import { getMFAGateState, isMFAEnabled } from '@/lib/auth';
 import { postAuthTarget } from '@/lib/genie-checkout';
 
 const GENIE_IMG = `${import.meta.env.BASE_URL}genie.webp`;
@@ -68,8 +68,14 @@ const ClientSignUp = () => {
     // returning client happens to browse. Make.com confirms it from the order
     // once the purchase completes.
 
-    const gate = await getMFAGateState();
     const target = postAuthTarget();
+    if (!isMFAEnabled()) {
+      navigate(target, { replace: true });
+      setLoading(false);
+      return;
+    }
+
+    const gate = await getMFAGateState();
 
     if (gate === 'ok') {
       navigate(target, { replace: true });
@@ -124,10 +130,12 @@ const ClientSignUp = () => {
                 <CheckCircle2 className="w-4 h-4 text-gray-900 shrink-0 mt-0.5" />
                 Track case status and documents in real time
               </li>
-              <li className="flex items-start gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-gray-900 shrink-0 mt-0.5" />
-                Secured with two-factor authentication
-              </li>
+              {isMFAEnabled() && (
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-gray-900 shrink-0 mt-0.5" />
+                  Secured with two-factor authentication
+                </li>
+              )}
             </ul>
 
             <div className="mt-3 rounded-2xl border border-white/30 bg-white/15 p-4">

@@ -154,6 +154,11 @@ const es = {
   'journey.intake.waitingForInfo': 'Esperándote',
 
   'journey.documents.title': 'Documentos',
+  'journey.documents.released.title': 'Sus documentos terminados',
+  'journey.documents.released.subtitle': 'Aprobados por el equipo Genie y listos para descargar.',
+  'journey.documents.released.releasedOn': 'Entregado el {{date}}',
+  'journey.documents.released.download': 'Descargar',
+  'journey.documents.released.error': 'Este documento no está disponible en este momento. Comuníquese con su equipo Genie.',
   'journey.documents.subtitle': 'Estado de todos los documentos de tu caso.',
   'journey.documents.preparedCount': '{{prepared}} de {{total}} listos',
   'journey.documents.progress': 'Progreso de Documentos',

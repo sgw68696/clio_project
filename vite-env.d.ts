@@ -14,6 +14,8 @@ interface ImportMetaEnv {
    * client's record and carried on the Shopify order.
    */
   readonly VITE_SITE_LANGUAGE?: 'en' | 'es';
+  /** Multi-Factor Authentication toggle. "true" (default) enforces MFA, "false" bypasses it. */
+  readonly VITE_MFA_ENABLED?: string;
   /**
    * Comma-separated hostnames permitted to host a Clio Draft questionnaire
    * link, e.g. `clio.com,app.clio.com`. A subdomain of an allowlisted host is

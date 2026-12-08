@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import TopBar from './TopBar';
+import StaffRouteGuard from './StaffRouteGuard';
 import { useAuth } from '@/hooks/useAuth';
 import { authUserToAdminUser } from '../lib/admin-user';
 import { AdminDataProvider } from '../context/AdminDataContext';
@@ -39,7 +40,9 @@ const AdminLayout = () => {
         <div className="flex-1 flex flex-col min-w-0">
           <TopBar user={adminUser} onMenuClick={() => setSidebarOpen(true)} />
           <main className="flex-1 p-4 lg:p-5 overflow-y-auto">
-            <Outlet />
+            <StaffRouteGuard>
+              <Outlet />
+            </StaffRouteGuard>
           </main>
         </div>
       </div>

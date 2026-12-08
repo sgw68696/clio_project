@@ -92,7 +92,7 @@ interface StaffIdentityRecord {
   display_name: string;
 }
 
-interface CaseOpsEventRecord extends Omit<CaseOpsEventRow, 'actor_name'> {}
+type CaseOpsEventRecord = Omit<CaseOpsEventRow, 'actor_name'>;
 
 function throwOnError(error: { message?: string } | null, fallback: string): void {
   if (error) throw new Error(error.message || fallback);

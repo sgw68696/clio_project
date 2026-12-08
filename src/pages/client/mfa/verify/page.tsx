@@ -2,10 +2,11 @@ import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Shield, ArrowLeft, RefreshCw } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import { isMFAEnabled } from '@/lib/auth';
 
 function fallbackNext(): string {
   return window.location.pathname.startsWith('/admin')
-    ? '/admin/dashboard'
+    ? '/admin'
     : '/client/dashboard';
 }
 
@@ -18,7 +19,7 @@ function safeNext(raw: string | null): string {
 
 const MFAVerify = () => {
   const navigate = useNavigate();
-  const { user, mfaVerified, aalLevel, verifyTOTP, listMFAMethods, loading: authLoading } = useAuth();
+  const { user, mfaVerified, aalLevel, verifyTOTP, listMFAMethods, signOut, loading: authLoading } = useAuth();
   const [code, setCode] = useState(['', '', '', '', '', '']);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -32,10 +33,14 @@ const MFAVerify = () => {
   const next = safeNext(new URLSearchParams(window.location.search).get('next'));
 
   useEffect(() => {
+    if (!isMFAEnabled()) {
+      navigate(next, { replace: true });
+      return;
+    }
     if (!authLoading && !user) {
       navigate(LOGIN_PATH, { replace: true });
     }
-  }, [user, authLoading, navigate, LOGIN_PATH]);
+  }, [user, authLoading, navigate, LOGIN_PATH, next]);
 
   useEffect(() => {
     if (!authLoading && user && mfaVerified && aalLevel === 'aal2') {
@@ -121,7 +126,10 @@ const MFAVerify = () => {
 
       <div className="w-full max-w-md relative">
         <button
-          onClick={() => navigate(LOGIN_PATH)}
+          onClick={async () => {
+            await signOut();
+            navigate(LOGIN_PATH, { replace: true });
+          }}
           className="flex items-center gap-2 text-gray-400 hover:text-white text-sm font-semibold cursor-pointer transition-colors mb-8"
         >
           <ArrowLeft className="w-4 h-4" />

@@ -199,11 +199,19 @@ export async function getAALLevel(): Promise<string> {
   return (await getAssuranceLevel()) || 'aal1';
 }
 
+export function isMFAEnabled(): boolean {
+  const v = import.meta.env.VITE_MFA_ENABLED;
+  if (v === undefined || v === '') return true;
+  return String(v).toLowerCase() === 'true';
+}
+
 export async function getMFAGateState(): Promise<MFAGateState> {
   const {
     data: { session },
   } = await supabase.auth.getSession();
   if (!session) return 'none';
+
+  if (!isMFAEnabled()) return 'ok';
 
   const aal = await getAssuranceLevel();
   if (aal === 'aal2') return 'ok';

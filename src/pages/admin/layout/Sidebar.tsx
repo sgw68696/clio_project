@@ -1,5 +1,7 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
+import { usePermissions } from '@/hooks/usePermissions';
+import { DEPARTMENTS, hasFullAccess, visibleDepartments } from '@/lib/department-actions';
 import {
   LayoutDashboard,
   MessageSquare,
@@ -13,6 +15,7 @@ import {
   Phone,
   Route,
   CalendarDays,
+  Building2,
 } from 'lucide-react';
 import type { AdminUser } from '../lib/admin-user';
 
@@ -44,6 +47,13 @@ interface SidebarProps {
 const Sidebar = ({ user, open, onClose, onNavigate }: SidebarProps) => {
   const navigate = useNavigate();
   const { signOut } = useAuth();
+  const { profile, unavailable } = usePermissions();
+  // Owner, Operations Manager, and every admin before the department
+  // migrations: the full menu. Department staff: their departments only.
+  const showGeneral = unavailable || hasFullAccess(profile);
+  const departmentItems = DEPARTMENTS
+    .filter((d) => visibleDepartments(profile).includes(d.key))
+    .map((d) => ({ to: `/admin/departments/${d.key}`, label: d.label, icon: Building2 }));
 
   const handleLogout = async () => {
     await signOut();
@@ -117,8 +127,9 @@ const Sidebar = ({ user, open, onClose, onNavigate }: SidebarProps) => {
 
         {/* Nav */}
         <nav className="sidebar-scrollbar flex-1 overflow-y-auto px-3 py-3 flex flex-col gap-1">
-          {group('Casework', MAIN)}
-          {group('Monitoring', MONITORING)}
+          {departmentItems.length > 0 && group('Departments', departmentItems)}
+          {showGeneral && group('Casework', MAIN)}
+          {showGeneral && group('Monitoring', MONITORING)}
         </nav>
 
         {/* Bottom */}
@@ -152,7 +163,7 @@ const Sidebar = ({ user, open, onClose, onNavigate }: SidebarProps) => {
             <div className="min-w-0 flex-1">
               <p className="text-white text-sm font-bold truncate leading-tight">{user.name}</p>
               <p className="text-14px text-gray-500 leading-tight">
-                {user.role === 'admin' ? 'Administrator' : 'Staff'}
+                {profile?.access_level === 'owner' ? 'Owner' : profile?.access_level === 'ops_manager' ? 'Operations Manager' : 'Staff'}
               </p>
             </div>
           </div>

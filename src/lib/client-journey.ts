@@ -218,13 +218,15 @@ export async function fetchConsumerStatus(matterId: string): Promise<ConsumerSta
  * the client-facing timeline is derived from them via `deriveTimeline`.
  */
 export async function fetchJourneyStages(matterId: string): Promise<JourneyStageRow[]> {
-  const { data, error } = await supabase
-    .from('journey_stages')
-    .select('*')
-    .eq('matter_id', matterId)
-    .order('entered_at', { ascending: true });
+  // client_journey_stages() is the client's only read path: it never returns
+  // staff notes, updated_by or internal details (see migration 20261207120000).
+  const { data, error } = await supabase.rpc('client_journey_stages', { p_matter_id: matterId });
   if (error || !data) return [];
-  return data as JourneyStageRow[];
+  return (data as Omit<JourneyStageRow, 'notes' | 'updated_by'>[]).map((row) => ({
+    ...row,
+    notes: null,
+    updated_by: null,
+  }));
 }
 
 /** Admin workbench: the status log for many matters in one round trip. */

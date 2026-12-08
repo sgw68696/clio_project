@@ -50,6 +50,7 @@ import AdminCallbacks from "../pages/admin/callbacks/page";
 import AdminMeetings from "../pages/admin/meetings/page";
 import AdminJourney from "../pages/admin/journey/page";
 import AdminJourneyMatter from "../pages/admin/journey/[matterId]";
+import AdminDepartment from "../pages/admin/departments/page";
 import ClientLayout from "../pages/client/layout/ClientLayout";
 import RequireClient from "../pages/client/layout/RequireClient";
 import ClientLogin from "../pages/client/login/page";
@@ -243,7 +244,7 @@ const routes: RouteObject[] = [
       </RequireAdmin>
     ),
     children: [
-      { index: true, element: <Navigate to="/admin/dashboard" replace /> },
+      { index: true, element: null }, // StaffRouteGuard sends /admin to the right dashboard
       { path: "dashboard", element: <AdminDashboard /> },
       { path: "chat", element: <AdminChat /> },
       { path: "conversations", element: <AdminConversations /> },
@@ -254,6 +255,8 @@ const routes: RouteObject[] = [
       { path: "meetings", element: <AdminMeetings /> },
       { path: "journey", element: <AdminJourney /> },
       { path: "journey/:matterId", element: <AdminJourneyMatter /> },
+      { path: "departments", element: <Navigate to="/admin/departments/operations" replace /> },
+      { path: "departments/:department", element: <AdminDepartment /> },
       { path: "settings", element: <AdminSettings /> },
     ],
   },

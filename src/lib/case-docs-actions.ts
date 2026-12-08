@@ -22,7 +22,7 @@ export interface CaseDocumentVersion {
   version_note: string | null;
   prepared_by: string | null;
   prepared_at: string | null;
-  status: 'draft' | 'ready_for_qc' | 'qc_passed' | 'qc_failed' | 'superseded';
+  status: 'draft' | 'ready_for_qc' | 'qc_passed' | 'qc_failed' | 'rejected' | 'superseded';
   reviews: CaseDocumentReview[];
 }
 

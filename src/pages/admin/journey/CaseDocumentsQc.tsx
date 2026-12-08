@@ -25,13 +25,14 @@ type DialogState =
   | null;
 
 const STATUS_LABEL: Record<CaseDocumentVersion['status'], string> = {
-  draft: 'Draft', ready_for_qc: 'Ready for QC', qc_passed: 'QC passed', qc_failed: 'QC failed', superseded: 'Superseded',
+  draft: 'Draft', ready_for_qc: 'Ready for QC', qc_passed: 'QC passed', qc_failed: 'QC failed', rejected: 'Rejected at Gold Review', superseded: 'Superseded',
 };
 const STATUS_CLASS: Record<CaseDocumentVersion['status'], string> = {
   draft: 'bg-gray-100 text-gray-700',
   ready_for_qc: 'bg-sky-50 text-sky-700',
   qc_passed: 'bg-emerald-50 text-emerald-700',
   qc_failed: 'bg-red-50 text-red-700',
+  rejected: 'bg-red-50 text-red-700',
   superseded: 'bg-gray-100 text-gray-500',
 };
 

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ArrowLeft, AlertTriangle } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useClientJourney } from '@/hooks/useClientJourney';
-import { getMFAGateState } from '@/lib/auth';
+import { getMFAGateState, isMFAEnabled } from '@/lib/auth';
 import { stageLabelKey } from '@/lib/journey-status';
 import {
   fetchClientGenieConversations,
@@ -40,7 +40,7 @@ const ERROR_MESSAGE_KEYS: Partial<Record<PersonalGenieCode, string>> = {
 const ClientGenie = () => {
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const { user } = useAuth();
+  const { user, refreshSession } = useAuth();
   const { profile, currentStep } = useClientJourney();
 
   const [threads, setThreads] = useState<ClientGenieConversationRow[]>([]);
@@ -104,6 +104,10 @@ const ClientGenie = () => {
 
   const applySendError = async (code: PersonalGenieCode) => {
     if (code === 'mfa_required') {
+      if (!isMFAEnabled()) {
+        await refreshSession();
+        return;
+      }
       // Same setup-vs-verify decision the route guard makes (aal-guard.tsx).
       const gate = await getMFAGateState();
       const mfaPath = gate === 'setup' ? 'setup' : 'verify';
