@@ -24,6 +24,7 @@ import { getServiceTierDisplayName } from '@/lib/service-tier';
 import { useAdminData } from '../context/AdminDataContext';
 import JourneyActions from './JourneyActions';
 import CaseAssignmentSection from './CaseAssignmentSection';
+import CaseWorkflowPanel from './CaseWorkflowPanel';
 import Modal from './Modal';
 import StatusHistory from './StatusHistory';
 
@@ -346,6 +347,7 @@ export default function AdminJourneyMatter() {
               <p className="mt-1 text-sm text-gray-500">Private staff assignments, operational checklist and document QC.</p>
             </div>
           </div>
+          <CaseWorkflowPanel key={`wf-${matter.id}`} matterId={matter.id} />
           <CaseAssignmentSection matterId={matter.id} defaultOpen />
       </section>
 

@@ -28,17 +28,17 @@ const AdminLogin = () => {
     }
     if (!isAdminUser(user)) return;
     if (!isMFAEnabled()) {
-      setRedirectTarget('/admin/dashboard');
+      setRedirectTarget('/admin');
       return;
     }
     let active = true;
     getMFAGateState().then((gate) => {
       if (!active) return;
-      if (gate === 'ok') setRedirectTarget('/admin/dashboard');
+      if (gate === 'ok') setRedirectTarget('/admin');
       else if (gate === 'setup')
-        setRedirectTarget('/admin/mfa/setup?next=/admin/dashboard');
+        setRedirectTarget('/admin/mfa/setup?next=/admin');
       else if (gate === 'verify')
-        setRedirectTarget('/admin/mfa/verify?next=/admin/dashboard');
+        setRedirectTarget('/admin/mfa/verify?next=/admin');
       else setRedirectTarget(null);
     });
     return () => {

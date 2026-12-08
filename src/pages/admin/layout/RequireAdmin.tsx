@@ -4,7 +4,7 @@ const RequireAdmin = ({ children }: { children: React.ReactNode }) => {
   return (
     <AALUGuard
       loginPath="/admin/login"
-      defaultNext="/admin/dashboard"
+      defaultNext="/admin"
       adminOnly
     >
       {children}

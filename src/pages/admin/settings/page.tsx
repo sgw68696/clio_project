@@ -3,8 +3,10 @@ import { Loader2, Plus, ShieldCheck, User, UserMinus } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
 import { authUserToAdminUser } from '../lib/admin-user';
+import { usePermissions } from '@/hooks/usePermissions';
+import { hasFullAccess, setOpsManagerAccess } from '@/lib/department-actions';
 
-type OpsRole = 'preparer' | 'qc_reviewer' | 'approver';
+type OpsRole = 'intake_agent' | 'preparer' | 'qc_reviewer' | 'approver';
 
 interface OpsRoleAssignment {
   id: string;
@@ -17,16 +19,22 @@ interface OpsRoleAssignment {
 }
 
 const ROLE_LABELS: Record<OpsRole, string> = {
+  intake_agent: 'Intake Agent',
   preparer: 'Preparer',
   qc_reviewer: 'QC reviewer',
-  approver: 'Approver',
+  approver: 'Case Manager',
 };
 
 const AdminSettings = () => {
+  const { profile, unavailable } = usePermissions();
+  // Department staff manage only their own profile; role management is for
+  // the Owner and Operations Manager (and every admin before the migrations).
+  const canManageStaff = unavailable || hasFullAccess(profile);
   return (
     <div className="max-w-4xl flex flex-col gap-4">
       <ProfileCard />
-      <StaffRolesCard />
+      <OpsManagerCard />
+      {canManageStaff && <StaffRolesCard />}
     </div>
   );
 };
@@ -39,8 +47,9 @@ function errorMessage(error: { code?: string; message?: string } | null, fallbac
   if (message.toLowerCase().includes('not an admin')) {
     return 'This account is not an admin staff account. Operational roles can only be assigned to an existing admin account.';
   }
+  if (error?.code === '42501' && message) return message;
   if (error?.code === '42501' || message.toLowerCase().includes('admin access')) {
-    return 'Admin access with verified MFA is required to manage staff roles.';
+    return 'Only the Owner or the Operations Manager (with verified MFA) can manage staff roles.';
   }
   return message || fallback;
 }
@@ -129,7 +138,7 @@ function StaffRolesCard() {
         </span>
         <div>
           <h2 className="text-sm font-black text-gray-900">Staff Roles</h2>
-          <p className="text-xs text-gray-500">Assign operational roles to existing admin staff accounts.</p>
+          <p className="text-xs text-gray-500">Department roles for existing admin accounts. A role alone shows no cases: staff see only cases they are assigned to. Only the Owner can grant Case Manager.</p>
         </div>
       </div>
 
@@ -219,6 +228,49 @@ function StaffRolesCard() {
           </tbody>
         </table>
       </div>
+    </section>
+  );
+}
+
+/** Owner only: grant or remove the Operations Manager access level. */
+function OpsManagerCard() {
+  const { isOwner } = usePermissions();
+  const [email, setEmail] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  if (!isOwner) return null;
+
+  const submit = async (active: boolean) => {
+    if (!email.trim()) return;
+    if (!window.confirm(`${active ? 'Grant' : 'Remove'} Operations Manager access for ${email.trim()}?`)) return;
+    setSaving(true);
+    setMessage(null);
+    try {
+      await setOpsManagerAccess(email, active);
+      setMessage({ ok: true, text: `Operations Manager access ${active ? 'granted' : 'removed'}.` });
+      setEmail('');
+    } catch (err) {
+      setMessage({ ok: false, text: err instanceof Error ? err.message : 'Could not change access.' });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <section className="bg-white border border-gray-100 rounded-xl p-4 shadow-sm flex flex-col gap-3">
+      <div>
+        <h2 className="text-sm font-black text-gray-900">Operations Manager access (Owner only)</h2>
+        <p className="text-xs text-gray-500">Sees every case and manages assignments and checklists. Cannot give final approval or release documents.</p>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="staff@example.com"
+          className="flex-1 min-w-[220px] bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#00cfff]" />
+        <button type="button" disabled={saving || !email.trim()} onClick={() => void submit(true)}
+          className="rounded-lg bg-gray-900 px-4 py-2 text-sm font-bold text-white hover:bg-gray-800 disabled:opacity-50">Grant</button>
+        <button type="button" disabled={saving || !email.trim()} onClick={() => void submit(false)}
+          className="rounded-lg border border-red-200 px-4 py-2 text-sm font-bold text-red-700 hover:bg-red-50 disabled:opacity-50">Remove</button>
+      </div>
+      {message && <p role={message.ok ? 'status' : 'alert'} className={`rounded-lg border px-3 py-2 text-sm ${message.ok ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-red-200 bg-red-50 text-red-700'}`}>{message.text}</p>}
     </section>
   );
 }

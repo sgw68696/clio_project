@@ -24,6 +24,7 @@ import {
   type MissingInfoRow,
 } from '@/lib/client-journey';
 import { intakeStatusKey } from '@/lib/journey-status';
+import ReleasedDocuments from './ReleasedDocuments';
 
 const ClientDocuments = () => {
   const { t } = useTranslation();
@@ -138,6 +139,8 @@ const ClientDocuments = () => {
           {t('journey.documents.preparedCount', { prepared, total })}
         </span>
       </div>
+
+      <ReleasedDocuments matterId={activeMatter.id} />
 
       {/* ── Progress bar ── */}
       <div className="bg-white border border-gray-100 rounded-xl shadow-sm p-4">

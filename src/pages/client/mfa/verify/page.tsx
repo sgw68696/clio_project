@@ -6,7 +6,7 @@ import { isMFAEnabled } from '@/lib/auth';
 
 function fallbackNext(): string {
   return window.location.pathname.startsWith('/admin')
-    ? '/admin/dashboard'
+    ? '/admin'
     : '/client/dashboard';
 }
 

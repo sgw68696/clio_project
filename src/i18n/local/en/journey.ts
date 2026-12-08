@@ -140,6 +140,11 @@ const en = {
   'journey.intake.waitingForInfo': 'Waiting on you',
 
   'journey.documents.title': 'Documents',
+  'journey.documents.released.title': 'Your completed documents',
+  'journey.documents.released.subtitle': 'Approved by the Genie team and ready to download.',
+  'journey.documents.released.releasedOn': 'Released {{date}}',
+  'journey.documents.released.download': 'Download',
+  'journey.documents.released.error': 'This document is not available right now. Please contact your Genie team.',
   'journey.documents.subtitle': 'Status of all documents related to your case.',
   'journey.documents.preparedCount': '{{prepared}} of {{total}} prepared',
   'journey.documents.progress': 'Document Progress',
