@@ -18,13 +18,17 @@ export interface CalendlyWebhookPayload {
       cancel_url?: string;
       reschedule_url?: string;
       old_invitee?: string | null;
+      text_reminder_number?: string | null;
+      questions_and_answers?: Array<{ question?: string; answer?: string | null }>;
     };
     scheduled_event?: {
       uri?: string;
       name?: string;
       start_time?: string;
       end_time?: string;
+      location?: CalendlyMeetingLocation | null;
     };
+    location?: CalendlyMeetingLocation | null;
     tracking?: {
       utm_content?: string | null;
     };
@@ -34,10 +38,21 @@ export interface CalendlyWebhookPayload {
     cancel_url?: string;
     reschedule_url?: string;
     old_invitee?: string | null;
+    text_reminder_number?: string | null;
+    questions_and_answers?: Array<{ question?: string; answer?: string | null }>;
     cancellation?: {
       reason?: string;
     };
   };
+}
+
+export interface CalendlyMeetingLocation {
+  kind?: string | null;
+  type?: string | null;
+  location?: string | null;
+  join_url?: string | null;
+  additional_info?: string | null;
+  data?: { join_url?: string | null } | null;
 }
 
 export type SignatureFailureReason =
@@ -227,6 +242,10 @@ export interface ClassifiedCalendlyEvent {
   matterId: string | null;
   oldInviteeUri: string | null;
   embeddedEventData: CalendlyEmbeddedEventData | null;
+  meetingLocationType: string | null;
+  meetingJoinUrl: string | null;
+  inviteePhone: string | null;
+  meetingLocationDetails: string | null;
 }
 
 function getCalendlyActionUrl(value: string | undefined): string | null {
@@ -255,6 +274,14 @@ export function classifyCalendlyEvent(
 
   const eventData = payload.payload?.event;
   const scheduledEvent = payload.payload?.scheduled_event;
+  const meetingLocation = scheduledEvent?.location ?? payload.payload?.location ?? null;
+  const phoneAnswer = (payload.payload?.invitee?.questions_and_answers ?? payload.payload?.questions_and_answers ?? [])
+    .find((item) => /phone|mobile|telephone|number/i.test(item.question ?? ""))?.answer;
+  const rawPhone = phoneAnswer ?? payload.payload?.invitee?.text_reminder_number ?? payload.payload?.text_reminder_number ??
+    ((meetingLocation?.kind ?? meetingLocation?.type ?? "").toLowerCase().includes("call") ? meetingLocation?.location : null);
+  const rawJoinUrl = meetingLocation?.join_url ?? meetingLocation?.data?.join_url ?? null;
+  const meetingJoinUrl = [rawJoinUrl, meetingLocation?.location]
+    .find((value) => typeof value === "string" && /^https:\/\//i.test(value.trim()))?.trim() ?? null;
   const eventUri = typeof eventData === "string"
     ? eventData
     : eventData?.uri ?? scheduledEvent?.uri ?? null;
@@ -294,6 +321,10 @@ export function classifyCalendlyEvent(
     oldInviteeUri: payload.payload?.invitee?.old_invitee ??
       payload.payload?.old_invitee ?? null,
     embeddedEventData,
+    meetingLocationType: meetingLocation?.kind ?? meetingLocation?.type ?? null,
+    meetingJoinUrl,
+    inviteePhone: rawPhone?.trim() || null,
+    meetingLocationDetails: meetingLocation?.additional_info?.trim() || null,
   };
 }
 
@@ -301,6 +332,10 @@ export interface CalendlyEventDetails {
   name: string | null;
   startsAt: string | null;
   endsAt: string | null;
+  meetingLocationType?: string | null;
+  meetingJoinUrl?: string | null;
+  inviteePhone?: string | null;
+  meetingLocationDetails?: string | null;
 }
 
 export interface CalendlyBookingUpsertArgs {
@@ -317,6 +352,10 @@ export interface CalendlyBookingUpsertArgs {
   p_reschedule_url: string | null;
   p_matter_id: string | null;
   p_old_invitee_uri: string | null;
+  p_meeting_location_type: string | null;
+  p_meeting_join_url: string | null;
+  p_invitee_phone: string | null;
+  p_meeting_location_details: string | null;
 }
 
 export type BuildBookingUpsertResult =
@@ -364,6 +403,10 @@ export function buildCalendlyBookingUpsert(
       p_reschedule_url: event.rescheduleUrl,
       p_matter_id: event.matterId,
       p_old_invitee_uri: event.oldInviteeUri,
+      p_meeting_location_type: event.meetingLocationType ?? details.meetingLocationType ?? null,
+      p_meeting_join_url: event.meetingJoinUrl ?? details.meetingJoinUrl ?? null,
+      p_invitee_phone: event.inviteePhone ?? details.inviteePhone ?? null,
+      p_meeting_location_details: event.meetingLocationDetails ?? details.meetingLocationDetails ?? null,
     },
   };
 }

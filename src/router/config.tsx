@@ -48,6 +48,7 @@ import AdminClients from "../pages/admin/clients/page";
 import AdminClientDetails from "../pages/admin/clients/[clientId]";
 import AdminCallbacks from "../pages/admin/callbacks/page";
 import AdminMeetings from "../pages/admin/meetings/page";
+import MyIntakeMeetings from "../pages/admin/meetings/MyIntakeMeetings";
 import AdminJourney from "../pages/admin/journey/page";
 import AdminJourneyMatter from "../pages/admin/journey/[matterId]";
 import AdminDepartment from "../pages/admin/departments/page";
@@ -253,6 +254,7 @@ const routes: RouteObject[] = [
       { path: "clients/:clientId", element: <AdminClientDetails /> },
       { path: "callbacks", element: <AdminCallbacks /> },
       { path: "meetings", element: <AdminMeetings /> },
+      { path: "my-meetings", element: <MyIntakeMeetings /> },
       { path: "journey", element: <AdminJourney /> },
       { path: "journey/:matterId", element: <AdminJourneyMatter /> },
       { path: "departments", element: <Navigate to="/admin/departments/operations" replace /> },

@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import { usePermissions } from '@/hooks/usePermissions';
 import { useOpsRoles } from '@/hooks/useOpsRoles';
 import { normalizeServiceTier } from '@/lib/service-tier';
 import CaseDocumentsQc from './CaseDocumentsQc';
@@ -23,7 +24,6 @@ import {
   fetchCaseAssignments,
   fetchCaseChecklist,
   generateCaseTasks,
-  listAllOpsStaff,
   listOpsStaff,
   updateCaseTask,
   unassignCaseRole,
@@ -38,12 +38,20 @@ import {
 } from '@/lib/case-ops-actions';
 import Modal from './Modal';
 
-const ROLE_ORDER: CaseOpsRole[] = ['preparer', 'qc_reviewer', 'approver'];
+const ROLE_ORDER: CaseOpsRole[] = ['intake_agent', 'preparer', 'qc_reviewer', 'approver'];
 const ROLE_LABEL: Record<CaseOpsRole, string> = {
+  intake_agent: 'Intake Agent',
   preparer: 'Preparer',
   qc_reviewer: 'QC Reviewer',
   approver: 'Approver',
 };
+
+function roleForChecklistCategory(category: CaseTaskCategory): CaseOpsRole {
+  if (category === 'Intake') return 'intake_agent';
+  if (category === 'Preparation') return 'preparer';
+  if (category === 'QC') return 'qc_reviewer';
+  return 'approver';
+}
 
 function dateTime(value: string | null): string {
   if (!value) return '—';
@@ -66,6 +74,7 @@ interface CaseAssignmentSectionProps {
 
 export default function CaseAssignmentSection({ matterId, defaultOpen = false }: CaseAssignmentSectionProps) {
   const { roles: myOpsRoles, loading: rolesLoading, error: rolesError } = useOpsRoles();
+  const { isOwner, isOpsManager } = usePermissions();
   const { user } = useAuth();
   const [assignments, setAssignments] = useState<CaseAssignmentHistoryRow[]>([]);
   const [staffOptions, setStaffOptions] = useState<OpsStaffOption[]>([]);
@@ -78,7 +87,11 @@ export default function CaseAssignmentSection({ matterId, defaultOpen = false }:
   const [notes, setNotes] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const canManage = myOpsRoles.includes('approver');
+  const hasFullAccess = isOwner || isOpsManager;
+  const isAssignedCaseManager = assignments.some((row) =>
+    row.is_active && row.role === 'approver' && row.user_id === user?.id,
+  );
+  const canManage = hasFullAccess || (myOpsRoles.includes('approver') && isAssignedCaseManager);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -204,7 +217,7 @@ export default function CaseAssignmentSection({ matterId, defaultOpen = false }:
             <Loader2 className="h-4 w-4 animate-spin" /> Loading assignments…
           </div>
         ) : (
-          <div className="grid gap-3 lg:grid-cols-3">
+          <div className="grid gap-3 lg:grid-cols-4">
             {ROLE_ORDER.map((role) => {
               const current = activeByRole[role];
               const isEditing = editingRole === role;
@@ -216,7 +229,7 @@ export default function CaseAssignmentSection({ matterId, defaultOpen = false }:
                     {current?.assignee_email && <p className="break-all text-xs text-gray-500">{current.assignee_email}</p>}
                   </div>
 
-                  {canManage && !rolesLoading && !isEditing && (
+                  {canManage && !rolesLoading && !isEditing && (role !== 'approver' || hasFullAccess) && (
                     <div className="flex flex-wrap gap-2">
                       <button
                         type="button"
@@ -239,7 +252,11 @@ export default function CaseAssignmentSection({ matterId, defaultOpen = false }:
                     </div>
                   )}
 
-                  {isEditing && (
+                  {canManage && !hasFullAccess && role === 'approver' && !isEditing && (
+                    <p className="text-xs text-gray-500">Only the Owner or Operations Manager can assign the Case Manager.</p>
+                  )}
+
+                  {isEditing && (editingRole !== 'approver' || hasFullAccess) && (
                     <div className="flex flex-col gap-2.5 border-t border-gray-100 pt-3">
                       <label className="flex flex-col gap-1">
                         <span className="text-xs font-bold text-gray-600">Eligible staff</span>
@@ -297,7 +314,7 @@ export default function CaseAssignmentSection({ matterId, defaultOpen = false }:
         )}
 
         {!canManage && !rolesLoading && !rolesError && (
-          <p className="text-xs text-gray-500">Read-only view. An approver can manage case assignments.</p>
+          <p className="text-xs text-gray-500">Read-only view. The assigned Case Manager, Owner, or Operations Manager can manage case assignments.</p>
         )}
 
         <details className="group/history rounded-lg border border-gray-200">
@@ -442,9 +459,6 @@ function OperationalChecklistBlock({
   const [notice, setNotice] = useState<string | null>(null);
   const [modal, setModal] = useState<ChecklistModalState>(null);
   const [draft, setDraft] = useState<TaskDraft | null>(null);
-  const [owners, setOwners] = useState<OpsStaffOption[]>([]);
-  const [ownersLoaded, setOwnersLoaded] = useState(false);
-  const [ownersLoading, setOwnersLoading] = useState(false);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -462,19 +476,6 @@ function OperationalChecklistBlock({
     void refresh();
   }, [refresh]);
 
-  const loadOwners = async () => {
-    if (ownersLoaded || ownersLoading) return;
-    setOwnersLoading(true);
-    try {
-      setOwners(await listAllOpsStaff());
-      setOwnersLoaded(true);
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Could not load operational staff.');
-    } finally {
-      setOwnersLoading(false);
-    }
-  };
-
   const closeModal = useCallback(() => {
     if (!saving) setModal(null);
   }, [saving]);
@@ -484,10 +485,10 @@ function OperationalChecklistBlock({
     setNotice(null);
     setModal({ kind: 'add' });
     setDraft({
-      title: '', category: 'Intake', status: 'not_started', ownerUserId: '', dueDate: '',
+      title: '', category: 'Intake', status: 'not_started',
+      ownerUserId: assignments.find((assignment) => assignment.is_active && assignment.role === 'intake_agent')?.user_id ?? '', dueDate: '',
       blockerNote: '', completionNote: '', evidenceRef: '',
     });
-    void loadOwners();
   };
 
   const openEdit = (task: CaseTaskRow) => {
@@ -504,7 +505,6 @@ function OperationalChecklistBlock({
       completionNote: task.completion_note ?? '',
       evidenceRef: task.evidence_ref ?? '',
     });
-    void loadOwners();
   };
 
   const runGenerate = async () => {
@@ -523,9 +523,13 @@ function OperationalChecklistBlock({
   };
 
   const canSetDone = (task: CaseTaskRow): boolean =>
-    !task.required_role || assignments.some((assignment) =>
+    canManage || !task.required_role || assignments.some((assignment) =>
       assignment.is_active && assignment.role === task.required_role && assignment.user_id === currentUserId,
     );
+
+  const assignedOwnerForCategory = (category: CaseTaskCategory) => assignments.find((assignment) =>
+    assignment.is_active && assignment.role === roleForChecklistCategory(category),
+  );
 
   const saveDraft = async () => {
     if (!draft || !modal) return;
@@ -585,6 +589,8 @@ function OperationalChecklistBlock({
   const canEditTasks = canManage || assignments.some((assignment) =>
     assignment.is_active && assignment.user_id === currentUserId,
   );
+  const missingChecklistRoles = (['intake_agent', 'preparer', 'qc_reviewer', 'approver'] as CaseOpsRole[])
+    .filter((role) => !assignments.some((assignment) => assignment.is_active && assignment.role === role));
 
   return (
     <section className="flex flex-col gap-3 border-t border-gray-200 pt-4">
@@ -605,7 +611,7 @@ function OperationalChecklistBlock({
             <button
               type="button"
               onClick={() => void runGenerate()}
-              disabled={generating || loading}
+              disabled={generating || loading || missingChecklistRoles.length > 0}
               className="inline-flex items-center gap-1.5 rounded-lg bg-[#009ab8] px-3 py-2 text-xs font-black text-white hover:bg-[#007a94] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {generating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ClipboardCheck className="h-3.5 w-3.5" />}
@@ -614,12 +620,17 @@ function OperationalChecklistBlock({
             <button
               type="button"
               onClick={openAdd}
-              disabled={loading}
+              disabled={loading || missingChecklistRoles.length > 0}
               className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-black text-gray-700 hover:bg-gray-50 disabled:opacity-50"
             >
               <CirclePlus className="h-3.5 w-3.5" /> Add task
             </button>
           </div>
+        )}
+        {canManage && missingChecklistRoles.length > 0 && (
+          <p className="text-xs text-amber-700">
+            Assign an Intake Agent, Preparer, QC Reviewer, and Case Manager in the section above before generating the checklist.
+          </p>
         )}
       </div>
 
@@ -722,16 +733,14 @@ function OperationalChecklistBlock({
                   <input value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} maxLength={500} className="rounded-lg border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900" />
                 </label>
                 <label className="flex flex-col gap-1 text-xs font-bold text-gray-600">Category
-                  <select value={draft.category} onChange={(event) => setDraft({ ...draft, category: event.target.value as CaseTaskCategory })} className="rounded-lg border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900">
+                  <select value={draft.category} onChange={(event) => {
+                    const category = event.target.value as CaseTaskCategory;
+                    setDraft({ ...draft, category, ownerUserId: assignedOwnerForCategory(category)?.user_id ?? '' });
+                  }} className="rounded-lg border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900">
                     {CASE_TASK_CATEGORIES.map((category) => <option key={category} value={category}>{category}</option>)}
                   </select>
                 </label>
-                <label className="flex flex-col gap-1 text-xs font-bold text-gray-600">Owner (optional)
-                  <select value={draft.ownerUserId} onChange={(event) => setDraft({ ...draft, ownerUserId: event.target.value })} disabled={ownersLoading} className="rounded-lg border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900">
-                    <option value="">Unassigned</option>
-                    {owners.map((person) => <option key={person.user_id} value={person.user_id}>{person.display_name} · {person.email}</option>)}
-                  </select>
-                </label>
+                <p className="text-xs text-gray-600">Owner follows the case assignment above: <strong>{assignedOwnerForCategory(draft.category)?.assignee_name ?? 'Unassigned'}</strong>.</p>
               </>
             )}
 
@@ -755,13 +764,7 @@ function OperationalChecklistBlock({
                 {modal.task.status === 'done' && !canManage && draft.status !== 'done' && (
                   <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-800">Only an approver can move a completed task back to another status.</p>
                 )}
-                <label className="flex flex-col gap-1 text-xs font-bold text-gray-600">Owner
-                  <select value={draft.ownerUserId} onChange={(event) => setDraft({ ...draft, ownerUserId: event.target.value })} disabled={ownersLoading} className="rounded-lg border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900">
-                    <option value="">Unassigned</option>
-                    {draft.ownerUserId && !owners.some((person) => person.user_id === draft.ownerUserId) && <option value={draft.ownerUserId}>Current owner · {data?.identities[draft.ownerUserId]?.display_name || draft.ownerUserId}</option>}
-                    {owners.map((person) => <option key={person.user_id} value={person.user_id}>{person.display_name} · {person.email}</option>)}
-                  </select>
-                </label>
+                <p className="text-xs text-gray-600">Owner: <strong>{draft.ownerUserId ? data?.identities[draft.ownerUserId]?.display_name || data?.identities[draft.ownerUserId]?.email || 'Assigned staff' : 'Unassigned'}</strong>. Change the matching staff assignment above to move this checklist task.</p>
               </>
             )}
 
@@ -784,13 +787,12 @@ function OperationalChecklistBlock({
             )}
 
             {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-            {ownersLoading && <p className="text-xs text-gray-500">Loading eligible task owners…</p>}
             <div className="flex justify-end gap-2 pt-1">
               <button type="button" onClick={() => setModal(null)} disabled={saving} className="rounded-lg border border-gray-200 px-3 py-2 text-xs font-bold text-gray-600 hover:bg-gray-50">Cancel</button>
               <button
                 type="button"
                 onClick={() => void saveDraft()}
-                disabled={saving || ownersLoading || (modal.kind === 'add' && !draft.title.trim()) || (modal.kind === 'edit' && modal.task.status === 'done' && draft.status !== 'done' && !canManage)}
+                disabled={saving || (modal.kind === 'add' && (!draft.title.trim() || !draft.ownerUserId)) || (modal.kind === 'edit' && modal.task.status === 'done' && draft.status !== 'done' && !canManage)}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-gray-900 px-3 py-2 text-xs font-bold text-white hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}

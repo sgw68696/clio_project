@@ -1,6 +1,6 @@
 import { supabase } from './supabase';
 
-export const CASE_OPS_ROLES = ['preparer', 'qc_reviewer', 'approver'] as const;
+export const CASE_OPS_ROLES = ['intake_agent', 'preparer', 'qc_reviewer', 'approver'] as const;
 export type CaseOpsRole = (typeof CASE_OPS_ROLES)[number];
 
 export interface OpsStaffOption {

@@ -19,6 +19,7 @@ import { useClientJourney } from '@/hooks/useClientJourney';
 import { intakeStatusKey, stageLabelKey } from '@/lib/journey-status';
 import { safeIntakeUrl } from '@/lib/intake-url';
 import MarkIntakeDone from '../MarkIntakeDone';
+import ClientOnboardingReminder from '../components/ClientOnboardingReminder';
 
 function stageStepClass(isCurrent: boolean, isCompleted: boolean): string {
   if (isCurrent) return 'bg-[#00cfff]/10 text-cyan-700 border border-[#00cfff]/30';
@@ -127,6 +128,8 @@ const ClientDashboard = () => {
         selectedMatterId={selectedMatterId}
         onSelect={selectMatter}
       />
+
+      <ClientOnboardingReminder />
 
       {activeMatter && (
         <FeeWaiverRequest

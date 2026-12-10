@@ -2,9 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
 
-export type OpsRole = 'preparer' | 'qc_reviewer' | 'approver';
+export type OpsRole = 'intake_agent' | 'preparer' | 'qc_reviewer' | 'approver';
 
-const OPS_ROLES: OpsRole[] = ['preparer', 'qc_reviewer', 'approver'];
+const OPS_ROLES: OpsRole[] = ['intake_agent', 'preparer', 'qc_reviewer', 'approver'];
 
 /** Active operational roles held by the signed-in admin/staff user. */
 export function useOpsRoles() {

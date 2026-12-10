@@ -18,6 +18,7 @@ import {
   Building2,
 } from 'lucide-react';
 import type { AdminUser } from '../lib/admin-user';
+import { activeDepartmentRoles } from '@/lib/staff-routes';
 
 // "Monitoring" stays a separate group: with eight destinations, splitting
 // operational tools from casework genuinely helps staff scan. The third group,
@@ -51,6 +52,8 @@ const Sidebar = ({ user, open, onClose, onNavigate }: SidebarProps) => {
   // Owner, Operations Manager, and every admin before the department
   // migrations: the full menu. Department staff: their departments only.
   const showGeneral = unavailable || hasFullAccess(profile);
+  const showMyCases = !showGeneral && activeDepartmentRoles(profile).includes('approver');
+  const showMyMeetings = !showGeneral && activeDepartmentRoles(profile).some((role) => role === 'intake_agent' || role === 'approver');
   const departmentItems = DEPARTMENTS
     .filter((d) => visibleDepartments(profile).includes(d.key))
     .map((d) => ({ to: `/admin/departments/${d.key}`, label: d.label, icon: Building2 }));
@@ -128,6 +131,8 @@ const Sidebar = ({ user, open, onClose, onNavigate }: SidebarProps) => {
         {/* Nav */}
         <nav className="sidebar-scrollbar flex-1 overflow-y-auto px-3 py-3 flex flex-col gap-1">
           {departmentItems.length > 0 && group('Departments', departmentItems)}
+          {showMyCases && group('Casework', [{ to: '/admin/journey', label: 'My cases', icon: Route }])}
+          {showMyMeetings && group('Casework', [{ to: '/admin/my-meetings', label: 'My meetings', icon: CalendarDays }])}
           {showGeneral && group('Casework', MAIN)}
           {showGeneral && group('Monitoring', MONITORING)}
         </nav>

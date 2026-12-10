@@ -255,6 +255,54 @@ describe('Calendly booking synchronization', () => {
     });
   });
 
+  it('stores a video join URL while leaving phone fields nullable', () => {
+    const result = buildUpsert({
+      event: 'invitee.created',
+      payload: {
+        event: EVENT_URI,
+        uri: INVITEE_URI,
+        email: 'client@example.com',
+        scheduled_event: {
+          uri: EVENT_URI,
+          name: 'Video consultation',
+          location: { kind: 'google_conference', join_url: 'https://meet.google.com/abc-defg-hij' },
+        },
+      },
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.args).toMatchObject({
+      p_meeting_location_type: 'google_conference',
+      p_meeting_join_url: 'https://meet.google.com/abc-defg-hij',
+      p_invitee_phone: null,
+      p_meeting_location_details: null,
+    });
+  });
+
+  it('stores a phone number for a call booking while leaving join URL nullable', () => {
+    const result = buildUpsert({
+      event: 'invitee.created',
+      payload: {
+        event: EVENT_URI,
+        uri: INVITEE_URI,
+        email: 'client@example.com',
+        scheduled_event: {
+          uri: EVENT_URI,
+          name: 'Phone consultation',
+          location: { kind: 'outbound_call', location: '+1 555 010 2000' },
+        },
+      },
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.args).toMatchObject({
+      p_meeting_location_type: 'outbound_call',
+      p_meeting_join_url: null,
+      p_invitee_phone: '+1 555 010 2000',
+      p_meeting_location_details: null,
+    });
+  });
+
   it('maps Calendly flat reschedule payload fields to the replacement booking', () => {
     const matterId = '33333333-3333-4333-8333-333333333333';
     const oldInviteeUri = `${EVENT_URI}/invitees/00000000-0000-4000-8000-000000000000`;

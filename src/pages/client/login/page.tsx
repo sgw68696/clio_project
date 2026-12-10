@@ -5,6 +5,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { getMFAGateState, isMFAEnabled } from '@/lib/auth';
 import { isAdminUser } from '@/pages/admin/lib/admin-user';
 import { postAuthTarget } from '@/lib/genie-checkout';
+import { resetClientOnboardingReminder } from '@/lib/client-onboarding-reminder';
 
 const GENIE_IMG = `${import.meta.env.BASE_URL}genie.webp`;
 const LOGO_URL = 'https://images.squarespace-cdn.com/content/v1/66831174ab4e9136c1c7a369/a726d23d-0a32-41f4-8c5c-fdc69490c1fd/logo.png?format=1500w';
@@ -78,13 +79,15 @@ const ClientLogin = () => {
     setError('');
     setLoading(true);
 
-    const { error: signInError } = await signIn(email, password);
+    const { error: signInError, user: signedInUser } = await signIn(email, password);
 
     if (signInError) {
       setError(signInError);
       setLoading(false);
       return;
     }
+
+    if (signedInUser?.id) resetClientOnboardingReminder(signedInUser.id);
 
     setLoading(false);
   };

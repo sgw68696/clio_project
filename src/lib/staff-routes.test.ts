@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('./supabase', () => ({ supabase: {} }));
 
 import type { StaffProfile } from './department-actions';
-import { isAdminPathAllowed, staffLandingPath } from './staff-routes';
+import { activeDepartmentRoles, isAdminPathAllowed, staffLandingPath } from './staff-routes';
 
 const profile = (over: Partial<StaffProfile> = {}): StaffProfile => ({
   user_id: 'u', mfa_verified: true, access_level: null, ops_roles: [], ...over,
@@ -14,6 +14,7 @@ const ops = profile({ access_level: 'ops_manager' });
 const intake = profile({ ops_roles: ['intake_agent'] });
 const preparer = profile({ ops_roles: ['preparer'] });
 const qc = profile({ ops_roles: ['qc_reviewer'] });
+const caseManager = profile({ ops_roles: ['approver'] });
 const unmapped = profile();
 
 describe('staffLandingPath', () => {
@@ -23,6 +24,8 @@ describe('staffLandingPath', () => {
     expect(staffLandingPath(intake)).toBe('/admin/departments/intake');
     expect(staffLandingPath(preparer)).toBe('/admin/departments/preparation');
     expect(staffLandingPath(qc)).toBe('/admin/departments/qc');
+    expect(staffLandingPath(caseManager)).toBe('/admin/journey');
+    expect(staffLandingPath(profile({ ops_roles: ['approver', 'preparer'] }))).toBe('/admin/departments/preparation');
   });
 
   it('falls back safely', () => {
@@ -52,6 +55,7 @@ describe('isAdminPathAllowed', () => {
       expect(isAdminPathAllowed(`/admin/departments/${dept}/`, p)).toBe(true);
       expect(isAdminPathAllowed('/admin/journey/m1', p)).toBe(true);
       expect(isAdminPathAllowed('/admin/settings', p)).toBe(true);
+      expect(isAdminPathAllowed('/admin/my-meetings', p)).toBe(p === intake);
       for (const other of ['operations', 'intake', 'preparation', 'qc', 'gold_review'].filter((d) => d !== dept)) {
         expect(isAdminPathAllowed(`/admin/departments/${other}`, p)).toBe(false);
       }
@@ -62,10 +66,41 @@ describe('isAdminPathAllowed', () => {
   });
 
   it('gives Gold Review to the Owner only, never to a Case Manager', () => {
-    const caseManager = profile({ ops_roles: ['approver'] });
     expect(isAdminPathAllowed('/admin/departments/gold_review', caseManager)).toBe(false);
     expect(isAdminPathAllowed('/admin/departments/gold_review', qc)).toBe(false);
     expect(isAdminPathAllowed('/admin/departments/gold_review', owner)).toBe(true);
+  });
+
+  it('allows approvers to reach My cases and assigned case pages only', () => {
+    expect(isAdminPathAllowed('/admin/journey', caseManager)).toBe(true);
+    expect(isAdminPathAllowed('/admin/journey/m1', caseManager)).toBe(true);
+    expect(isAdminPathAllowed('/admin/my-meetings', caseManager)).toBe(true);
+    expect(isAdminPathAllowed('/admin/meetings', caseManager)).toBe(false);
+    for (const department of ['operations', 'intake', 'preparation', 'qc', 'gold_review']) {
+      expect(isAdminPathAllowed(`/admin/departments/${department}`, caseManager)).toBe(false);
+    }
+    for (const path of ['/admin/dashboard', '/admin/clients', '/admin/clients/abc']) {
+      expect(isAdminPathAllowed(path, caseManager)).toBe(false);
+    }
+  });
+
+  it('keeps approver routing when the person also has a visible department', () => {
+    const approverPreparer = profile({ ops_roles: ['approver', 'preparer'] });
+    expect(isAdminPathAllowed('/admin/journey', approverPreparer)).toBe(true);
+    expect(isAdminPathAllowed('/admin/journey/m1', approverPreparer)).toBe(true);
+    expect(isAdminPathAllowed('/admin/departments/preparation', approverPreparer)).toBe(true);
+    expect(isAdminPathAllowed('/admin/departments/gold_review', approverPreparer)).toBe(false);
+  });
+
+  it('does not grant approver routing without verified MFA', () => {
+    const unverified = profile({ ops_roles: ['approver'], mfa_verified: false });
+    expect(activeDepartmentRoles(unverified)).toEqual([]);
+    expect(staffLandingPath(unverified)).toBe('/admin/departments/operations');
+    expect(isAdminPathAllowed('/admin/journey', unverified)).toBe(false);
+    expect(isAdminPathAllowed('/admin/journey/m1', unverified)).toBe(false);
+    expect(isAdminPathAllowed('/admin/my-meetings', unverified)).toBe(false);
+    expect(isAdminPathAllowed('/admin/settings', unverified)).toBe(true);
+    expect(isAdminPathAllowed('/admin/departments/operations', unverified)).toBe(true);
   });
 
   it('shows an unmapped account only the no-access notice and settings', () => {

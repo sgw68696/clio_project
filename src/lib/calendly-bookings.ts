@@ -50,6 +50,10 @@ export interface CalendlyBooking {
   cancellation_reason: string | null;
   cancel_url: string | null;
   reschedule_url: string | null;
+  meeting_location_type: string | null;
+  meeting_join_url: string | null;
+  invitee_phone: string | null;
+  meeting_location_details: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -156,6 +160,37 @@ export async function fetchAdminCalendlyBookings(): Promise<CalendlyBooking[]> {
 
   if (error) throw error;
   return (data ?? []) as CalendlyBooking[];
+}
+
+/** Bookings for cases assigned to this staff user; RLS scopes both reads. */
+export async function fetchMyAssignedCalendlyBookings(
+  userId: string,
+  roles: Array<'intake_agent' | 'approver'>,
+): Promise<CalendlyBooking[]> {
+  if (roles.length === 0) return [];
+  const { data: assignments, error: assignmentError } = await supabase
+    .from('case_assignments')
+    .select('matter_id')
+    .eq('user_id', userId)
+    .in('role', roles)
+    .eq('is_active', true);
+  if (assignmentError) throw assignmentError;
+
+  const matterIds = Array.from(new Set((assignments ?? []).map((row) => row.matter_id).filter(Boolean)));
+  if (matterIds.length === 0) return [];
+
+  const { data, error } = await supabase
+    .from('calendly_bookings')
+    .select('*')
+    .in('matter_id', matterIds)
+    .order('starts_at', { ascending: true, nullsFirst: false })
+    .limit(200);
+  if (error) throw error;
+  return (data ?? []) as CalendlyBooking[];
+}
+
+export async function fetchMyIntakeCalendlyBookings(userId: string): Promise<CalendlyBooking[]> {
+  return fetchMyAssignedCalendlyBookings(userId, ['intake_agent']);
 }
 
 export async function fetchAdminClientCalendlyBookings(clientId: string): Promise<CalendlyBooking[]> {

@@ -34,6 +34,7 @@ function getEventUuid(uri: string): string | null {
 
 async function getScheduledEventDetails(
   eventUri: string,
+  inviteeUri: string,
 ): Promise<CalendlyEventDetails> {
   const fallback = { name: null, startsAt: null, endsAt: null };
   if (!CALENDLY_PERSONAL_ACCESS_TOKEN) {
@@ -61,12 +62,49 @@ async function getScheduledEventDetails(
         name?: string;
         start_time?: string;
         end_time?: string;
+        location?: {
+          kind?: string;
+          type?: string;
+          location?: string;
+          join_url?: string;
+          additional_info?: string;
+          data?: { join_url?: string };
+        } | null;
       };
     };
+    const inviteeMatch = inviteeUri.match(/^https:\/\/api\.calendly\.com\/scheduled_events\/([^/]+)\/invitees\/([^/]+)$/);
+    let inviteeResource: {
+      text_reminder_number?: string | null;
+      questions_and_answers?: Array<{ question?: string; answer?: string | null }>;
+    } | undefined;
+    if (inviteeMatch) {
+      try {
+        const inviteeResponse = await fetch(
+          `https://api.calendly.com/scheduled_events/${inviteeMatch[1]}/invitees/${inviteeMatch[2]}`,
+          { headers: { Authorization: `Bearer ${CALENDLY_PERSONAL_ACCESS_TOKEN}` } },
+        );
+        if (inviteeResponse.ok) {
+          const inviteeData = await inviteeResponse.json() as { resource?: typeof inviteeResource };
+          inviteeResource = inviteeData.resource;
+        }
+      } catch {
+        console.warn("Calendly invitee details lookup failed");
+      }
+    }
+    const phoneAnswer = inviteeResource?.questions_and_answers?.find((item) =>
+      /phone|mobile|telephone|number/i.test(item.question ?? "")
+    )?.answer;
+    const location = result.resource?.location;
     return {
       name: result.resource?.name ?? null,
       startsAt: asTimestamp(result.resource?.start_time ?? null),
       endsAt: asTimestamp(result.resource?.end_time ?? null),
+      meetingLocationType: location?.kind ?? location?.type ?? null,
+      meetingJoinUrl: location?.join_url ?? location?.data?.join_url ??
+        (/^https:\/\//i.test(location?.location ?? "") ? location?.location ?? null : null),
+      inviteePhone: phoneAnswer ?? inviteeResource?.text_reminder_number ??
+        ((location?.kind ?? location?.type ?? "").toLowerCase().includes("call") ? location?.location : null),
+      meetingLocationDetails: location?.additional_info ?? null,
     };
   } catch (error) {
     console.warn(

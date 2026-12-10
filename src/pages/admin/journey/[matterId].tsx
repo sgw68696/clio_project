@@ -25,6 +25,7 @@ import { useAdminData } from '../context/AdminDataContext';
 import JourneyActions from './JourneyActions';
 import CaseAssignmentSection from './CaseAssignmentSection';
 import CaseWorkflowPanel from './CaseWorkflowPanel';
+import IntakeTranscripts from './IntakeTranscripts';
 import Modal from './Modal';
 import StatusHistory from './StatusHistory';
 
@@ -279,6 +280,7 @@ export default function AdminJourneyMatter() {
       </nav>
 
       <div id="journey-detail-panel" role="tabpanel" aria-labelledby="journey-detail-tab" aria-hidden={activeTab !== 'journey'} className={activeTab === 'journey' ? 'flex flex-col gap-5' : 'hidden'}>
+          <IntakeTranscripts matterId={matter.id} />
           <section className="overflow-hidden rounded-2xl border border-gray-200/80 bg-white p-5 shadow-sm sm:p-6">
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
               <div>

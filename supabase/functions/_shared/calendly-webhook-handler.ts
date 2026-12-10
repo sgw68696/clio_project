@@ -18,7 +18,7 @@ export interface CalendlyWebhookLogger {
 
 export interface CalendlyWebhookHandlerDeps {
   signingKey: string;
-  fetchEventDetails: (eventUri: string) => Promise<CalendlyEventDetails>;
+  fetchEventDetails: (eventUri: string, inviteeUri: string) => Promise<CalendlyEventDetails>;
   upsertBooking: (
     args: CalendlyBookingUpsertArgs,
   ) => Promise<{ error: { code?: string; message?: string } | null }>;
@@ -107,13 +107,20 @@ export async function handleCalendlyWebhook(
     return jsonResponse({ error: "unsupported_or_incomplete_event" }, 400);
   }
 
-  const eventDetails: CalendlyEventDetails = event.embeddedEventData
-    ? {
-      name: event.embeddedEventData.name,
-      startsAt: asTimestamp(event.embeddedEventData.startTime),
-      endsAt: asTimestamp(event.embeddedEventData.endTime),
-    }
-    : await deps.fetchEventDetails(event.eventUri);
+  const needsLocationFallback = !event.meetingLocationType ||
+    !event.meetingJoinUrl || !event.inviteePhone || !event.meetingLocationDetails;
+  const apiDetails = !event.embeddedEventData || needsLocationFallback
+    ? await deps.fetchEventDetails(event.eventUri, event.inviteeUri)
+    : null;
+  const eventDetails: CalendlyEventDetails = {
+    name: event.embeddedEventData?.name ?? apiDetails?.name ?? null,
+    startsAt: asTimestamp(event.embeddedEventData?.startTime ?? null) ?? apiDetails?.startsAt ?? null,
+    endsAt: asTimestamp(event.embeddedEventData?.endTime ?? null) ?? apiDetails?.endsAt ?? null,
+    meetingLocationType: event.meetingLocationType ?? apiDetails?.meetingLocationType ?? null,
+    meetingJoinUrl: event.meetingJoinUrl ?? apiDetails?.meetingJoinUrl ?? null,
+    inviteePhone: event.inviteePhone ?? apiDetails?.inviteePhone ?? null,
+    meetingLocationDetails: event.meetingLocationDetails ?? apiDetails?.meetingLocationDetails ?? null,
+  };
 
   const booking = buildCalendlyBookingUpsert(event, eventDetails);
   if (isBookingFailure(booking)) {

@@ -290,6 +290,14 @@ export default function AdminMeetings() {
                   <p className="mt-1 text-xs font-semibold text-gray-700">
                     {meeting.event_name} · {formatDate(meeting.starts_at)}
                   </p>
+                  {meeting.invitee_phone && (
+                    <p className="mt-1 text-xs text-gray-600">
+                      Client phone: <a className="font-semibold text-cyan-800 hover:underline" href={`tel:${meeting.invitee_phone}`}>{meeting.invitee_phone}</a>
+                    </p>
+                  )}
+                  {meeting.meeting_location_details && (
+                    <p className="mt-1 text-xs text-gray-500">{meeting.meeting_location_details}</p>
+                  )}
                   {meeting.cancellation_reason && (
                     <p className="mt-1 text-xs text-gray-500">
                       Cancellation reason: {meeting.cancellation_reason}
@@ -313,6 +321,11 @@ export default function AdminMeetings() {
                     ? 'Scheduled'
                     : 'Canceled'}
                 </span>
+                {meeting.meeting_join_url && (
+                  <a href={meeting.meeting_join_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 self-start rounded-lg border border-emerald-100 px-2.5 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-50">
+                    Join meeting <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                )}
                 {journeyHref && (
                   <Link
                     to={journeyHref}
