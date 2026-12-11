@@ -2,9 +2,9 @@ import { supabase } from './supabase';
 import { fetchJourneyStagesForMatters, type JourneyStageRow } from './client-journey';
 import type { StageName } from './client-journey';
 import {
-  JOURNEY_SEQUENCE,
   currentStageForMatter,
   furthestReached,
+  journeySequenceForWorkflow,
   latestPerStage,
 } from './journey-status';
 import { validateIntakeUrl } from './intake-url';
@@ -46,6 +46,7 @@ export interface AdminClientRef {
  */
 export interface AdminMatterRecord {
   id: string;
+  workflow_version: number;
   /** Admin-editable in place; reconciliation writes 'Purchased service'. */
   matter_type: string;
   service_name: string | null;
@@ -80,6 +81,7 @@ export type ActionResult = { ok: true } | { ok: false; error: string };
 
 const MATTER_COLUMNS = [
   'id',
+  'workflow_version',
   'matter_type',
   'service_name',
   'service_tier',
@@ -337,6 +339,7 @@ function buildRow(
   const latestMatter = own[0] ?? null;
 
   let stage: StageName | null = null;
+  let stageRank = -1;
   let lastActivityAt: string | null = latestMatter?.created_at ?? null;
   const missingDocs: string[] = [];
 
@@ -345,11 +348,13 @@ function buildRow(
     for (const row of rows) {
       if (!lastActivityAt || row.entered_at > lastActivityAt) lastActivityAt = row.entered_at;
     }
-    const reached = furthestReached(latestPerStage(rows));
+    const reached = furthestReached(latestPerStage(rows), matter.workflow_version);
     if (reached) {
-      const here = JOURNEY_SEQUENCE.indexOf(reached);
-      const best = stage ? JOURNEY_SEQUENCE.indexOf(stage) : -1;
-      if (here > best) stage = reached;
+      const here = journeySequenceForWorkflow(matter.workflow_version).indexOf(reached);
+      if (here > stageRank) {
+        stage = reached;
+        stageRank = here;
+      }
     }
     missingDocs.push(...(pendingMissing.get(matter.id) ?? []));
   }
@@ -369,7 +374,8 @@ function buildRow(
     ? currentStageForMatter(
         stagesByMatter.get(latestMatter.id) ?? [],
         latestMatter.created_at,
-        (pendingMissing.get(latestMatter.id) ?? []).length > 0
+        (pendingMissing.get(latestMatter.id) ?? []).length > 0,
+        latestMatter.workflow_version,
       )
     : null;
 

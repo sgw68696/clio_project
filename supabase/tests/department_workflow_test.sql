@@ -150,7 +150,15 @@ select pg_temp.expect((select public.record_journey_stage('10000000-0000-4000-80
 select pg_temp.login('00000000-0000-4000-8000-000000000002');
 select pg_temp.expect((select public.record_journey_stage('10000000-0000-4000-8000-000000000003', 'Genie Portal') ->> 'ok') = 'false', 'B5 ops cannot record Portal on a legacy case');
 select pg_temp.login('00000000-0000-4000-8000-000000000001');
-select pg_temp.expect((select public.record_journey_stage('10000000-0000-4000-8000-000000000001', 'Genie Portal') ->> 'ok') = 'false', 'B5 nobody records Portal by hand on a v2 case');
+select pg_temp.expect(
+  (select public.record_journey_stage('10000000-0000-4000-8000-000000000001', 'Genie Portal') ->> 'error')
+    = 'This case uses the department workflow. Final Check, Portal and Wish Granted are recorded by Gold Review, release and completion.',
+  'B5 owner cannot record Portal by hand on a v2 case'
+);
+select pg_temp.expect(
+  (select public.record_journey_stage('10000000-0000-4000-8000-000000000001', 'Genie Gold Review') ->> 'ok') = 'false',
+  'B5 owner cannot record Gold Review by hand on a v2 case'
+);
 select pg_temp.expect((select public.record_journey_stage('10000000-0000-4000-8000-000000000003', 'Genie Follow-Up') ->> 'ok') = 'true', 'B5 owner records a normal legacy stage');
 
 -- B6 (S5) internal notes never reach the client; journey read is filtered.
@@ -268,24 +276,16 @@ select pg_temp.login('00000000-0000-4000-8000-000000000001');
 select pg_temp.must_fail($$select public.release_case('10000000-0000-4000-8000-000000000001')$$, 'not approved');
 select pg_temp.must_fail($$select public.submit_gold_review(pg_temp.id('v1'), 'approved', repeat('a', 64))$$, 'latest version');
 select pg_temp.must_fail($$select public.submit_gold_review(pg_temp.id('v2'), 'approved', repeat('d', 64))$$, 'does not match');
-select public.submit_gold_review(pg_temp.id('v2'), 'approved', repeat('c', 64), 'Approved');
-select pg_temp.must_fail($$select public.submit_gold_review(pg_temp.id('v2'), 'approved', repeat('c', 64))$$, 'already approved');
+select public.submit_gold_review(pg_temp.id('v2'), 'rejected', repeat('c', 64), 'Please correct the wording');
+select pg_temp.expect((select count(*) from public.journey_stages
+  where matter_id = '10000000-0000-4000-8000-000000000001' and stage = 'Genie Gold Review') = 0,
+  'D1 rejection and rework do not record Genie Gold Review');
 
--- D2 the owner-only rule holds even for privileged writers.
-reset role;
-select pg_temp.must_fail($$insert into public.case_final_approvals (matter_id, document_version_id, decision, sha256, decided_by)
-  values ('10000000-0000-4000-8000-000000000001', pg_temp.id('v2'), 'approved', repeat('c', 64), '00000000-0000-4000-8000-000000000002')$$, 'Only the Owner');
-select pg_temp.must_fail($$update public.case_final_approvals set decision = 'rejected'$$, 'append-only');
-select pg_temp.must_fail($$delete from public.case_final_approvals$$, 'cannot be deleted');
-set local role authenticated;
-
--- D3 superseding an approved version invalidates the approval.
-select pg_temp.login('00000000-0000-4000-8000-000000000001');
-select public.advance_case('10000000-0000-4000-8000-000000000001', 'preparation', 'Owner wants a wording change');
+-- Rework the rejected version, then approve the corrected version. Gold Review
+-- is recorded only when the last required document has a valid Owner approval.
 select pg_temp.login('00000000-0000-4000-8000-000000000004');
 select pg_temp.put('v3', (public.begin_version_upload(pg_temp.id('doc'), 'Trust v3.pdf', 'application/pdf', 1300) ->> 'version_id')::uuid);
 reset role;
-select pg_temp.expect((select invalidated_at is not null from public.case_final_approvals where document_version_id = pg_temp.id('v2')), 'D3 old approval invalidated');
 set local role service_role;
 select public.internal_finalize_version(pg_temp.id('v3'), repeat('e', 64), 1300);
 reset role;
@@ -299,7 +299,50 @@ select public.submit_qc_review(pg_temp.id('v3'), 'pass',
   null, null);
 select public.advance_case('10000000-0000-4000-8000-000000000001', 'gold_review');
 select pg_temp.login('00000000-0000-4000-8000-000000000001');
-select public.submit_gold_review(pg_temp.id('v3'), 'approved', repeat('e', 64), null);
+select public.submit_gold_review(pg_temp.id('v3'), 'approved', repeat('e', 64), 'Approved');
+select pg_temp.expect((select count(*) from public.journey_stages
+  where matter_id = '10000000-0000-4000-8000-000000000001' and stage = 'Genie Gold Review') = 1,
+  'D1 approval records Genie Gold Review once');
+select pg_temp.expect((select count(*) from public.journey_stages
+  where matter_id = '10000000-0000-4000-8000-000000000001' and stage = 'Genie Final Check') = 1
+  and not exists (select 1 from public.journey_stages
+    where matter_id = '10000000-0000-4000-8000-000000000001' and stage = 'Genie Portal'),
+  'D1 Gold Review is written after Final Check and before Portal');
+select pg_temp.must_fail($$select public.submit_gold_review(pg_temp.id('v3'), 'approved', repeat('e', 64))$$, 'already approved');
+
+-- D2 the owner-only rule holds even for privileged writers.
+reset role;
+select pg_temp.must_fail($$insert into public.case_final_approvals (matter_id, document_version_id, decision, sha256, decided_by)
+  values ('10000000-0000-4000-8000-000000000001', pg_temp.id('v2'), 'approved', repeat('c', 64), '00000000-0000-4000-8000-000000000002')$$, 'Only the Owner');
+select pg_temp.must_fail($$update public.case_final_approvals set decision = 'rejected'$$, 'append-only');
+select pg_temp.must_fail($$delete from public.case_final_approvals$$, 'cannot be deleted');
+set local role authenticated;
+
+-- D3 superseding an approved version invalidates the approval and re-approval
+-- does not duplicate the Journey stage.
+select pg_temp.login('00000000-0000-4000-8000-000000000001');
+select public.advance_case('10000000-0000-4000-8000-000000000001', 'preparation', 'Owner wants a wording change');
+select pg_temp.login('00000000-0000-4000-8000-000000000004');
+select pg_temp.put('v4', (public.begin_version_upload(pg_temp.id('doc'), 'Trust v4.pdf', 'application/pdf', 1400) ->> 'version_id')::uuid);
+reset role;
+select pg_temp.expect((select invalidated_at is not null from public.case_final_approvals where document_version_id = pg_temp.id('v3')), 'D3 old approval invalidated');
+set local role service_role;
+select public.internal_finalize_version(pg_temp.id('v4'), repeat('f', 64), 1400);
+reset role;
+set local role authenticated;
+select pg_temp.login('00000000-0000-4000-8000-000000000004');
+select public.mark_version_ready_for_qc(pg_temp.id('v4'));
+select public.advance_case('10000000-0000-4000-8000-000000000001', 'qc');
+select pg_temp.login('00000000-0000-4000-8000-000000000005');
+select public.submit_qc_review(pg_temp.id('v4'), 'pass',
+  '{"client_details":true,"service_and_package":true,"required_documents":true,"matches_source":true,"formatting_complete":true,"no_unresolved_issues":true}',
+  null, null);
+select public.advance_case('10000000-0000-4000-8000-000000000001', 'gold_review');
+select pg_temp.login('00000000-0000-4000-8000-000000000001');
+select public.submit_gold_review(pg_temp.id('v4'), 'approved', repeat('f', 64), null);
+select pg_temp.expect((select count(*) from public.journey_stages
+  where matter_id = '10000000-0000-4000-8000-000000000001' and stage = 'Genie Gold Review') = 1,
+  'D3 re-approval does not duplicate Genie Gold Review');
 
 -- ══ E. Release and client download ═════════════════════════════
 select pg_temp.login('00000000-0000-4000-8000-000000000002');
@@ -333,10 +376,73 @@ select pg_temp.login('00000000-0000-4000-8000-000000000002');
 select public.advance_case('10000000-0000-4000-8000-000000000001', 'completed');
 select pg_temp.must_fail($$select public.advance_case('10000000-0000-4000-8000-000000000001', 'preparation', 'x')$$, 'cannot move');
 reset role;
-select pg_temp.expect((select array_agg(stage order by entered_at) from public.journey_stages where matter_id = '10000000-0000-4000-8000-000000000001')
-  = array['Genie Welcome', 'Genie Workshop', 'Genie Final Check', 'Genie Portal', 'Wish Granted'], 'E5 client journey recorded in order, history kept');
+select pg_temp.expect((select array_agg(stage order by stage) from public.journey_stages where matter_id = '10000000-0000-4000-8000-000000000001')
+  = array['Genie Final Check', 'Genie Gold Review', 'Genie Portal', 'Genie Welcome', 'Genie Workshop', 'Wish Granted'], 'E5 client journey stages recorded, history kept');
 select pg_temp.expect((select current_stage from public.consumer_status where matter_id = '10000000-0000-4000-8000-000000000001') = 'Wish Granted', 'E5 consumer status synced');
 select pg_temp.expect((select workflow_version from public.matters where id = '10000000-0000-4000-8000-000000000003') = 1, 'E6 legacy case untouched');
+
+-- E7 the Gold Review backfill uses the earliest later-stage timestamp and is idempotent.
+reset role;
+insert into public.journey_stages (matter_id, stage, status, details, entered_at)
+values ('10000000-0000-4000-8000-000000000002', 'Genie Portal', 'completed', '{}', '2026-12-01 12:00:00+00');
+with candidates as (
+  select matter.id as matter_id,
+         coalesce(approval.approved_at, later_stage.entered_at, now()) as recorded_at
+    from public.matters as matter
+    left join lateral (
+      select max(event.created_at) as approved_at
+        from public.case_ops_events as event
+       where event.matter_id = matter.id and event.event_type = 'gold_review_approved'
+    ) as approval on true
+    left join lateral (
+      select min(stage.entered_at) as entered_at
+        from public.journey_stages as stage
+       where stage.matter_id = matter.id and stage.stage in ('Genie Portal', 'Wish Granted')
+    ) as later_stage on true
+   where matter.workflow_version = 2
+     and (matter.ops_state in ('released', 'completed') or exists (
+       select 1 from public.journey_stages as portal
+        where portal.matter_id = matter.id and portal.stage = 'Genie Portal'
+     ))
+     and not exists (
+       select 1 from public.journey_stages as gold_review
+        where gold_review.matter_id = matter.id and gold_review.stage = 'Genie Gold Review'
+     )
+)
+insert into public.journey_stages (matter_id, stage, status, details, entered_at)
+select candidate.matter_id, 'Genie Gold Review', 'completed', '{}', candidate.recorded_at from candidates as candidate;
+with candidates as (
+  select matter.id as matter_id,
+         coalesce(approval.approved_at, later_stage.entered_at, now()) as recorded_at
+    from public.matters as matter
+    left join lateral (
+      select max(event.created_at) as approved_at
+        from public.case_ops_events as event
+       where event.matter_id = matter.id and event.event_type = 'gold_review_approved'
+    ) as approval on true
+    left join lateral (
+      select min(stage.entered_at) as entered_at
+        from public.journey_stages as stage
+       where stage.matter_id = matter.id and stage.stage in ('Genie Portal', 'Wish Granted')
+    ) as later_stage on true
+   where matter.workflow_version = 2
+     and (matter.ops_state in ('released', 'completed') or exists (
+       select 1 from public.journey_stages as portal
+        where portal.matter_id = matter.id and portal.stage = 'Genie Portal'
+     ))
+     and not exists (
+       select 1 from public.journey_stages as gold_review
+        where gold_review.matter_id = matter.id and gold_review.stage = 'Genie Gold Review'
+     )
+)
+insert into public.journey_stages (matter_id, stage, status, details, entered_at)
+select candidate.matter_id, 'Genie Gold Review', 'completed', '{}', candidate.recorded_at from candidates as candidate;
+select pg_temp.expect((select count(*) from public.journey_stages
+  where matter_id = '10000000-0000-4000-8000-000000000002' and stage = 'Genie Gold Review') = 1,
+  'E7 backfill rerun does not duplicate Gold Review');
+select pg_temp.expect((select entered_at = '2026-12-01 12:00:00+00'::timestamptz from public.journey_stages
+  where matter_id = '10000000-0000-4000-8000-000000000002' and stage = 'Genie Gold Review'),
+  'E7 backfill uses earliest later-stage timestamp when no approval event exists');
 
 -- ══ F. Deactivation removes access immediately ═════════════════
 set local role authenticated;

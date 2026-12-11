@@ -127,8 +127,9 @@ const MatterDetail = () => {
       deriveTimeline(stages, {
         matterCreatedAt: matter?.created_at,
         hasPendingMissingInfo,
+        workflowVersion: matter?.workflow_version,
       }),
-    [stages, matter?.created_at, hasPendingMissingInfo]
+    [stages, matter?.created_at, matter?.workflow_version, hasPendingMissingInfo]
   );
 
   const intakeLabelKey =

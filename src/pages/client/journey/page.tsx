@@ -9,6 +9,7 @@ import { safeIntakeUrl } from '@/lib/intake-url';
 import MarkIntakeDone from '../MarkIntakeDone';
 import {
   PREPARATION_BAND,
+  completedTimelineCount,
   stageDescriptionKey,
   stageLabelKey,
 } from '@/lib/journey-status';
@@ -232,8 +233,16 @@ const ClientJourney = () => {
 
       {/* ── Timeline ── */}
       <div className="bg-white border border-gray-100 rounded-xl shadow-sm overflow-hidden">
-        <div className="px-4 py-3 border-b border-gray-100">
+        <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-gray-100">
           <h2 className="text-base font-black text-gray-900">{t('journey.timeline')}</h2>
+          {timeline.length > 0 && (
+            <p className="text-xs font-bold text-[#187D88]">
+              {t('journey.stagesComplete', {
+                completed: completedTimelineCount(timeline),
+                total: timeline.length,
+              })}
+            </p>
+          )}
         </div>
         <div className="px-5 py-6">
           <div className="flex flex-col gap-0">

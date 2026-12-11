@@ -28,7 +28,13 @@ import {
  * QC checklists stay in the existing Document QC section below.
  * Buttons are hints; every action is authorized again in the database.
  */
-export default function CaseWorkflowPanel({ matterId }: { matterId: string }) {
+export default function CaseWorkflowPanel({
+  matterId,
+  onJourneyUpdated,
+}: {
+  matterId: string;
+  onJourneyUpdated: () => Promise<void>;
+}) {
   const { user } = useAuth();
   const { profile, isOwner, isOpsManager, loading: permsLoading } = usePermissions();
   const [info, setInfo] = useState<CaseWorkflowInfo | null>(null);
@@ -67,6 +73,7 @@ export default function CaseWorkflowPanel({ matterId }: { matterId: string }) {
       await action();
       setNotice(success);
       await refresh();
+      await onJourneyUpdated();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'That action failed.');
     } finally {

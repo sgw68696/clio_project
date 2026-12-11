@@ -72,37 +72,46 @@ export function AdminDataProvider({ children }: { children: ReactNode }) {
   const journeyRequestRef = useRef<Promise<void> | null>(null);
 
   const refetchJourney = useCallback((isRefresh = false) => {
-    if (journeyRequestRef.current) return journeyRequestRef.current;
-    if (
-      !isRefresh &&
-      journeyLoadedRef.current &&
-      Date.now() - journeyFetchedAtRef.current < DATA_FRESHNESS_MS
-    ) {
-      return Promise.resolve();
-    }
-
-    if (isRefresh && journeyLoadedRef.current) {
-      setJourneyRefreshing(true);
-    } else if (!journeyLoadedRef.current) {
-      setJourneyLoading(true);
-    } else {
-      setJourneyRefreshing(true);
-    }
-
-    const request = (async () => {
-      try {
-        const res = await loadAdminJourneyData();
-        setJourneyData(res);
-        journeyLoadedRef.current = true;
-        journeyFetchedAtRef.current = Date.now();
-      } finally {
-        setJourneyLoading(false);
-        setJourneyRefreshing(false);
-        journeyRequestRef.current = null;
+    const startRequest = () => {
+      if (journeyRequestRef.current) return journeyRequestRef.current;
+      if (
+        !isRefresh &&
+        journeyLoadedRef.current &&
+        Date.now() - journeyFetchedAtRef.current < DATA_FRESHNESS_MS
+      ) {
+        return Promise.resolve();
       }
-    })();
-    journeyRequestRef.current = request;
-    return request;
+
+      if (isRefresh && journeyLoadedRef.current) {
+        setJourneyRefreshing(true);
+      } else if (!journeyLoadedRef.current) {
+        setJourneyLoading(true);
+      } else {
+        setJourneyRefreshing(true);
+      }
+
+      const request = (async () => {
+        try {
+          const res = await loadAdminJourneyData();
+          setJourneyData(res);
+          journeyLoadedRef.current = true;
+          journeyFetchedAtRef.current = Date.now();
+        } finally {
+          setJourneyLoading(false);
+          setJourneyRefreshing(false);
+          journeyRequestRef.current = null;
+        }
+      })();
+      journeyRequestRef.current = request;
+      return request;
+    };
+
+    if (journeyRequestRef.current) {
+      if (!isRefresh) return journeyRequestRef.current;
+      return journeyRequestRef.current.then(startRequest, startRequest);
+    }
+
+    return startRequest();
   }, []);
 
   // ── Clients directory ─────────────────────────────────────────────────────

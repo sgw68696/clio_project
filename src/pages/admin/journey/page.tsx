@@ -89,6 +89,7 @@ export default function AdminJourney() {
               item.matter_id === matter.id &&
               (item.status === 'pending' || item.status === 'submitted'),
           ),
+          matter.workflow_version,
         ),
       );
     }

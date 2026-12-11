@@ -22,6 +22,37 @@ import { JOURNEY_STAGES, type JourneyStageRow, type StageName } from './client-j
 /** Every stage, in progression order. Index === how far along a matter is. */
 export const JOURNEY_SEQUENCE: readonly StageName[] = JOURNEY_STAGES;
 
+/** Preserve the historical progression used by v1 cases and their stage rows. */
+export const LEGACY_JOURNEY_SEQUENCE: readonly StageName[] = [
+  'Genie Welcome',
+  'Genie Discovery',
+  'Genie Received',
+  'Genie Gold Review',
+  'Genie Follow-Up',
+  'Genie Workshop',
+  'Genie Final Check',
+  'Genie Portal',
+  'Wish Granted',
+];
+
+/** Select the timeline order for a case without reinterpreting legacy history. */
+export function journeySequenceForWorkflow(workflowVersion = 1): readonly StageName[] {
+  return workflowVersion === 2 ? JOURNEY_SEQUENCE : LEGACY_JOURNEY_SEQUENCE;
+}
+
+/** Stages rejected by record_journey_stage() for department-workflow cases. */
+export const DEPARTMENT_WORKFLOW_REJECTED_STAGES: readonly StageName[] = [
+  'Genie Gold Review',
+  'Genie Final Check',
+  'Genie Portal',
+  'Wish Granted',
+];
+
+/** Automatically recorded when a department-workflow case enters Preparation. */
+const DEPARTMENT_WORKFLOW_AUTO_RECORDED_STAGES: readonly StageName[] = [
+  'Genie Workshop',
+];
+
 /** Narrow an arbitrary `journey_stages.stage` value to a known stage name. */
 export function asStageName(stage: string | null | undefined): StageName | null {
   if (!stage) return null;
@@ -107,9 +138,9 @@ export function latestPerStage(
 }
 
 /** How many stages a matter has reached, counting implied passes. */
-export function reachedCount(latest: Map<StageName, JourneyStageRow>): number {
+export function reachedCount(latest: Map<StageName, JourneyStageRow>, workflowVersion = 1): number {
   let count = 0;
-  for (const stage of JOURNEY_SEQUENCE) {
+  for (const stage of journeySequenceForWorkflow(workflowVersion)) {
     if (latest.has(stage)) count++;
   }
   return count;
@@ -121,19 +152,31 @@ export function reachedCount(latest: Map<StageName, JourneyStageRow>): number {
  * its historical stage row is missing.
  */
 export function recordableStages(
-  latest: Map<StageName, JourneyStageRow>
+  latest: Map<StageName, JourneyStageRow>,
+  workflowVersion = 1
 ): StageName[] {
-  return JOURNEY_SEQUENCE.filter(
-    (stage) => stage !== 'Genie Welcome' && !latest.has(stage)
+  const departmentWorkflowStages = workflowVersion === 2
+    ? new Set<StageName>([
+      ...DEPARTMENT_WORKFLOW_REJECTED_STAGES,
+      ...DEPARTMENT_WORKFLOW_AUTO_RECORDED_STAGES,
+    ])
+    : null;
+
+  return journeySequenceForWorkflow(workflowVersion).filter(
+    (stage) => stage !== 'Genie Welcome'
+      && !latest.has(stage)
+      && !departmentWorkflowStages?.has(stage)
   );
 }
 
 /** The furthest stage recorded, or null if none. */
 export function furthestReached(
-  latest: Map<StageName, JourneyStageRow>
+  latest: Map<StageName, JourneyStageRow>,
+  workflowVersion = 1,
 ): StageName | null {
-  for (let i = JOURNEY_SEQUENCE.length - 1; i >= 0; i--) {
-    const stage = JOURNEY_SEQUENCE[i];
+  const sequence = journeySequenceForWorkflow(workflowVersion);
+  for (let i = sequence.length - 1; i >= 0; i--) {
+    const stage = sequence[i];
     if (latest.has(stage)) return stage;
   }
   return null;
@@ -162,11 +205,18 @@ export interface TimelineStep {
   isNext?: boolean;
 }
 
+/** Count every completed step, including matter-implied and skipped steps. */
+export function completedTimelineCount(timeline: TimelineStep[]): number {
+  return timeline.filter((step) => step.status === 'completed').length;
+}
+
 export interface DeriveTimelineOptions {
   /** `matters.created_at` — a matter existing means Genie Welcome is passed. */
   matterCreatedAt?: string | null;
   /** True when the matter has outstanding `missing_information` items. */
   hasPendingMissingInfo?: boolean;
+  /** v1 keeps its historical stage order; v2 uses the current workflow order. */
+  workflowVersion?: number;
 }
 
 /**
@@ -191,18 +241,19 @@ export function deriveTimeline(
 ): TimelineStep[] {
   const latest = latestPerStage(rows);
   const awaitingInfo = options.hasPendingMissingInfo ?? false;
+  const sequence = journeySequenceForWorkflow(options.workflowVersion);
 
   // Index of the furthest stage recorded; -1 when nothing is recorded.
   let highest = -1;
-  for (let i = 0; i < JOURNEY_SEQUENCE.length; i++) {
-    if (latest.has(JOURNEY_SEQUENCE[i])) highest = i;
+  for (let i = 0; i < sequence.length; i++) {
+    if (latest.has(sequence[i])) highest = i;
   }
 
   const currentIndex =
-    highest >= 0 ? Math.min(highest + 1, JOURNEY_SEQUENCE.length - 1) : 0;
+    highest >= 0 ? Math.min(highest + 1, sequence.length - 1) : 0;
 
   return withActionableStep(
-    JOURNEY_SEQUENCE.map((name, index) => {
+    sequence.map((name, index) => {
       const row = latest.get(name);
       const implied = !row && index <= highest;
       const step: TimelineStep = {
@@ -290,9 +341,10 @@ export function clientNextStepKey(
 export function currentStageForMatter(
   rows: JourneyStageRow[] | null | undefined,
   matterCreatedAt: string | null | undefined,
-  hasPendingMissingInfo = false
+  hasPendingMissingInfo = false,
+  workflowVersion = 1,
 ): StageName | null {
-  const timeline = deriveTimeline(rows, { matterCreatedAt, hasPendingMissingInfo });
+  const timeline = deriveTimeline(rows, { matterCreatedAt, hasPendingMissingInfo, workflowVersion });
   return currentTimelineStep(timeline)?.name ?? null;
 }
 

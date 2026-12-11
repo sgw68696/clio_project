@@ -13,6 +13,7 @@ import { useClientJourney } from '@/hooks/useClientJourney';
 import {
   fetchClientCalendlyBookingState,
   addCalendlyMatterTracking,
+  getCompletedCalendlyBookingForMatter,
   isValidCalendlyActionUrl,
   getCalendlySchedulingUrl,
   hasCalendlyBookingEnded,
@@ -140,6 +141,10 @@ export default function ClientBooking() {
     '';
   const serviceTier = normalizeServiceTier(activeMatter?.service_tier);
   const schedulingUrl = getCalendlySchedulingUrl(serviceTier, SCHEDULING_URLS);
+  const completedMatterBooking = getCompletedCalendlyBookingForMatter(
+    historyBookings,
+    activeMatter?.id ?? null,
+  );
   const alreadyBooked = scheduledMatterId === activeMatter?.id || activeBooking !== null;
   const scheduler = !activeMatter ? (
     <div className="rounded-xl border border-amber-100 bg-amber-50 px-5 py-6 text-sm text-amber-800">
@@ -234,6 +239,20 @@ export default function ClientBooking() {
             Retry
           </button>
         </div>
+      ) : completedMatterBooking ? (
+        <section className="rounded-xl border border-gray-100 bg-white px-5 py-8 text-center shadow-sm">
+          <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-600" />
+          <h2 className="mt-3 text-base font-black text-gray-900">Meeting completed for this matter</h2>
+          {completedMatterBooking.starts_at && (
+            <p className="mt-1 text-sm text-gray-600">
+              {new Date(completedMatterBooking.starts_at).toLocaleString()}
+            </p>
+          )}
+          <p className="mt-3 text-sm text-gray-600">
+            Another meeting cannot be scheduled for this matter after a meeting has been completed.
+            Please contact our team if you need further help.
+          </p>
+        </section>
       ) : alreadyBooked ? (
         <section className="rounded-xl border border-emerald-100 bg-white px-5 py-8 text-center shadow-sm">
           <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-600" />
@@ -340,6 +359,8 @@ export default function ClientBooking() {
                 ? 'Rescheduled'
                 : booking.status === 'canceled'
                 ? 'Canceled'
+                : booking.status === 'completed'
+                ? 'Completed'
                 : past
                 ? 'Past'
                 : 'Scheduled';

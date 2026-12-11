@@ -6,8 +6,10 @@ import { usePermissions } from '@/hooks/usePermissions';
 import { activeDepartmentRoles } from '@/lib/staff-routes';
 import {
   fetchMyAssignedCalendlyBookings,
+  hasCalendlyBookingEnded,
   type CalendlyBooking,
 } from '@/lib/calendly-bookings';
+import CompleteMeetingButton from './CompleteMeetingButton';
 
 function formatDate(value: string | null): string {
   if (!value) return 'Date unavailable';
@@ -18,9 +20,15 @@ function formatDate(value: string | null): string {
 function bookingStatus(booking: CalendlyBooking): string {
   if (booking.status === 'canceled') return 'Canceled';
   if (booking.status === 'completed') return 'Completed';
-  if (!booking.starts_at) return 'Scheduled';
-  const startsAt = new Date(booking.starts_at).getTime();
-  return Number.isFinite(startsAt) && startsAt <= Date.now() ? 'Past' : 'Scheduled';
+  const now = Date.now();
+  const startsAt = booking.starts_at ? new Date(booking.starts_at).getTime() : Number.NaN;
+  const endsAt = booking.ends_at
+    ? new Date(booking.ends_at).getTime()
+    : startsAt;
+  if (Number.isFinite(startsAt) && startsAt <= now && Number.isFinite(endsAt) && endsAt >= now) {
+    return 'Ongoing';
+  }
+  return hasCalendlyBookingEnded(booking, now) ? 'Past' : 'Scheduled';
 }
 
 export default function MyIntakeMeetings() {
@@ -90,6 +98,14 @@ export default function MyIntakeMeetings() {
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${bookingStatus(meeting) === 'Scheduled' ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-600'}`}>{bookingStatus(meeting)}</span>
+                  <CompleteMeetingButton
+                    booking={meeting}
+                    onCompleted={(bookingId) => {
+                      setMeetings((current) => current.map((item) =>
+                        item.id === bookingId ? { ...item, status: 'completed' } : item,
+                      ));
+                    }}
+                  />
                   {meeting.matter_id && <Link to={`/admin/journey/${encodeURIComponent(meeting.matter_id)}`} className="inline-flex items-center gap-1 rounded-lg border border-cyan-100 px-2.5 py-1.5 text-xs font-bold text-cyan-800 hover:bg-cyan-50">Open case <ExternalLink className="h-3.5 w-3.5" /></Link>}
                   {meeting.meeting_join_url && <a href={meeting.meeting_join_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-lg border border-emerald-100 px-2.5 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-50">Join meeting <ExternalLink className="h-3.5 w-3.5" /></a>}
                 </div>

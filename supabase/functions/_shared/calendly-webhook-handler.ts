@@ -136,6 +136,16 @@ export async function handleCalendlyWebhook(
 
   const { error } = await deps.upsertBooking(booking.args);
   if (error) {
+    if (error.code === "PT409") {
+      logger.warn(
+        "Calendly booking ignored because this matter already has a completed meeting",
+      );
+      return jsonResponse(
+        { ok: true, ignored: "matter_meeting_completed" },
+        200,
+      );
+    }
+
     logger.error(
       "Calendly booking upsert failed",
       JSON.stringify({ code: error.code, message: error.message }),

@@ -265,8 +265,9 @@ export function ClientJourneyProvider({ children }: { children: ReactNode }) {
       deriveTimeline(journeyStages, {
         matterCreatedAt: activeMatter?.created_at,
         hasPendingMissingInfo,
+        workflowVersion: activeMatter?.workflow_version,
       }),
-    [journeyStages, activeMatter?.created_at, hasPendingMissingInfo]
+    [journeyStages, activeMatter?.created_at, activeMatter?.workflow_version, hasPendingMissingInfo]
   );
 
   const currentStep = useMemo(() => currentTimelineStep(timeline), [timeline]);

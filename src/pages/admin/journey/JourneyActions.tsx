@@ -42,6 +42,7 @@ interface JourneyActionsProps {
   latest: Map<StageName, JourneyStageRow>;
   missingItems: AdminMissingItem[];
   onChanged: () => void;
+  onOpenOperations: () => void;
 }
 
 const cardClass = 'border border-gray-100 rounded-lg p-4 flex flex-col gap-3';
@@ -69,6 +70,7 @@ const JourneyActions = ({
   latest,
   missingItems,
   onChanged,
+  onOpenOperations,
 }: JourneyActionsProps) => {
   const { t, i18n } = useTranslation();
   const [link, setLink] = useState(matter.intake_url ?? '');
@@ -87,7 +89,12 @@ const JourneyActions = ({
 
   // Genie Welcome is implied by the purchased matter, and Genie Discovery is
   // rendered by the send card above. Neither belongs in this manual action list.
-  const recordable = recordableStages(latest).filter((s) => s !== 'Genie Discovery');
+  const stagesRecordableOnLegacyCase = recordableStages(latest)
+    .filter((s) => s !== 'Genie Discovery');
+  const recordable = recordableStages(latest, matter.workflow_version)
+    .filter((s) => s !== 'Genie Discovery');
+  const stagesHiddenByWorkflow = matter.workflow_version === 2
+    && stagesRecordableOnLegacyCase.length > recordable.length;
   const selectedRecordable = recordable.find((stage) => stage === selectedStage) ?? recordable[0] ?? '';
   const pendingItems = missingItems.filter((m) => m.status === 'pending' || m.status === 'submitted');
 
@@ -130,18 +137,26 @@ const JourneyActions = ({
   const run = async (key: string, work: () => Promise<ActionResult>, successKey: string) => {
     setBusy(key);
     setNotice(null);
-    const result = await work();
-    setBusy(null);
-    if (result.ok === false) {
-      setNotice({ tone: 'error', text: result.error });
-      return;
+    try {
+      const result = await work();
+      if (result.ok === false) {
+        setNotice({ tone: 'error', text: result.error });
+        return;
+      }
+      setNotice({ tone: 'ok', text: t(successKey) });
+      // A retracted link must not linger in the input, or the next click would
+      // silently resend the URL the staff just deleted. onChanged() re-fetches the
+      // matter and intake_url is now NULL, so clearing here and there agree.
+      if (key === 'clearLink') setLink('');
+      onChanged();
+    } catch (err) {
+      setNotice({
+        tone: 'error',
+        text: err instanceof Error ? err.message : 'That action failed.',
+      });
+    } finally {
+      setBusy(null);
     }
-    setNotice({ tone: 'ok', text: t(successKey) });
-    // A retracted link must not linger in the input, or the next click would
-    // silently resend the URL the staff just deleted. onChanged() re-fetches the
-    // matter and intake_url is now NULL, so clearing here and there agree.
-    if (key === 'clearLink') setLink('');
-    onChanged();
   };
 
   // Opening the confirm dialog is the only thing a click on a stage button does
@@ -388,6 +403,17 @@ const JourneyActions = ({
                 Record stage
               </button>
             </div>
+          ) : stagesHiddenByWorkflow ? (
+            <p role="status" className="flex flex-wrap items-center gap-2 rounded-xl bg-sky-50 px-4 py-3 text-sm text-sky-900">
+              This case uses the department workflow. Use Internal Operations to advance, release, or complete it.
+              <button
+                type="button"
+                onClick={onOpenOperations}
+                className="font-bold text-[#0086a0] underline underline-offset-2"
+              >
+                Open Internal Operations
+              </button>
+            </p>
           ) : (
             <p className="flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-800">
               <CheckCircle2 className="h-4 w-4" /> {t('adminJourney.stages.allDone')}

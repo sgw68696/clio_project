@@ -80,6 +80,16 @@ export interface ClientCalendlyBookingState {
   historyBookings: CalendlyBooking[];
 }
 
+export function getCompletedCalendlyBookingForMatter(
+  bookings: Array<Pick<CalendlyBooking, 'id' | 'matter_id' | 'status' | 'starts_at'>>,
+  matterId: string | null,
+): Pick<CalendlyBooking, 'id' | 'matter_id' | 'status' | 'starts_at'> | null {
+  if (!matterId) return null;
+  return bookings.find((booking) =>
+    booking.matter_id === matterId && booking.status === 'completed',
+  ) ?? null;
+}
+
 export function hasCalendlyBookingEnded(
   booking: Pick<CalendlyBooking, 'status' | 'starts_at' | 'ends_at'>,
   now = Date.now(),
@@ -90,6 +100,20 @@ export function hasCalendlyBookingEnded(
   if (!end) return false;
   const endTime = new Date(end).getTime();
   return Number.isFinite(endTime) && endTime <= now;
+}
+
+export function canManuallyCompleteCalendlyBooking(
+  booking: Pick<CalendlyBooking, 'status' | 'starts_at' | 'ends_at'>,
+  now = Date.now(),
+): boolean {
+  return booking.status === 'scheduled' && hasCalendlyBookingEnded(booking, now);
+}
+
+export async function completeCalendlyBooking(bookingId: string): Promise<void> {
+  const { error } = await supabase.rpc('complete_calendly_booking', {
+    p_booking_id: bookingId,
+  });
+  if (error) throw error;
 }
 
 export async function fetchClientCalendlyBookingState(

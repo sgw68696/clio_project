@@ -13,8 +13,10 @@ import {
 import { useTranslation } from 'react-i18next';
 import {
   STAGE_BADGE,
-  JOURNEY_SEQUENCE,
+  completedTimelineCount,
   currentStageForMatter,
+  deriveTimeline,
+  journeySequenceForWorkflow,
   latestPerStage,
   stageLabelKey,
 } from '@/lib/journey-status';
@@ -63,11 +65,23 @@ export default function AdminJourneyMatter() {
     [missing, matterId],
   );
   const latest = useMemo(() => latestPerStage(matterStages), [matterStages]);
+  const stageSequence = journeySequenceForWorkflow(matter?.workflow_version);
+  const timeline = useMemo(
+    () => deriveTimeline(matterStages, {
+      matterCreatedAt: matter?.created_at,
+      hasPendingMissingInfo: matterMissing.some((item) => item.status === 'pending' || item.status === 'submitted'),
+      workflowVersion: matter?.workflow_version,
+    }),
+    [matterStages, matter?.created_at, matter?.workflow_version, matterMissing],
+  );
+  const timelineByStage = useMemo(() => new Map(timeline.map((step) => [step.name, step])), [timeline]);
+  const completedCount = completedTimelineCount(timeline);
   const currentStage = matter
     ? currentStageForMatter(
         matterStages,
         matter.created_at,
         matterMissing.some((item) => item.status === 'pending' || item.status === 'submitted'),
+        matter.workflow_version,
       )
     : null;
 
@@ -288,15 +302,15 @@ export default function AdminJourneyMatter() {
                 <p className="mt-1 text-xs text-gray-500">Milestones shared with the client</p>
               </div>
               <p className="text-xs font-bold text-[#187D88]">
-                {latest.size} of {JOURNEY_SEQUENCE.length} stages recorded
+                {completedCount} of {stageSequence.length} stages complete
               </p>
             </div>
             <div className="mt-5 overflow-x-auto pb-2">
               <ol className="flex min-w-[900px] items-start">
-                {JOURNEY_SEQUENCE.map((stage, index) => {
-                  const recorded = latest.has(stage);
+                {stageSequence.map((stage, index) => {
+                  const recorded = timelineByStage.get(stage)?.status === 'completed';
                   const isCurrent = currentStage === stage;
-                  const isLast = index === JOURNEY_SEQUENCE.length - 1;
+                  const isLast = index === stageSequence.length - 1;
                   return (
                     <li key={stage} className="relative flex min-w-0 flex-1 flex-col items-center text-center">
                       {!isLast && (
@@ -336,6 +350,7 @@ export default function AdminJourneyMatter() {
             latest={latest}
             missingItems={matterMissing}
             onChanged={refresh}
+            onOpenOperations={() => setActiveTab('operations')}
           />
       </div>
 
@@ -349,7 +364,11 @@ export default function AdminJourneyMatter() {
               <p className="mt-1 text-sm text-gray-500">Private staff assignments, operational checklist and document QC.</p>
             </div>
           </div>
-          <CaseWorkflowPanel key={`wf-${matter.id}`} matterId={matter.id} />
+          <CaseWorkflowPanel
+            key={`wf-${matter.id}`}
+            matterId={matter.id}
+            onJourneyUpdated={() => journey.refetch(true)}
+          />
           <CaseAssignmentSection matterId={matter.id} defaultOpen />
       </section>
 

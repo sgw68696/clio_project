@@ -5,6 +5,7 @@ import {
   fetchAdminClientCalendlyBookings,
   type CalendlyBooking,
 } from '@/lib/calendly-bookings';
+import CompleteMeetingButton from '../meetings/CompleteMeetingButton';
 import {
   fetchAdminClientLdaAgreementAcceptances,
   type LdaAgreementAcceptance,
@@ -182,6 +183,14 @@ export default function AdminClientDetails() {
                     <span className={`self-start rounded-full px-2.5 py-1 text-xs font-bold ${statusClasses[group]}`}>
                       {meeting.status === 'canceled' ? 'Canceled' : meeting.status === 'completed' ? 'Completed' : groupLabels[group]}
                     </span>
+                    <CompleteMeetingButton
+                      booking={meeting}
+                      onCompleted={(bookingId) => {
+                        setMeetings((current) => current.map((item) =>
+                          item.id === bookingId ? { ...item, status: 'completed' } : item,
+                        ));
+                      }}
+                    />
                   </article>
                 ))}
               </div>

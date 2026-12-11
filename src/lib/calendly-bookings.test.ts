@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  canManuallyCompleteCalendlyBooking,
+  getCompletedCalendlyBookingForMatter,
   hasCalendlyBookingEnded,
   getCalendlySchedulingUrl,
   isValidCalendlyActionUrl,
   isValidCalendlySchedulingUrl,
 } from './calendly-bookings';
-import type { CalendlySchedulingUrls } from './calendly-bookings';
+import type { CalendlyBooking, CalendlySchedulingUrls } from './calendly-bookings';
 
 const urls: CalendlySchedulingUrls = {
   thirtyMinute: 'https://calendly.com/thelegaldocumentgenie-info/intake-meeting-clone-1',
@@ -108,5 +110,67 @@ describe('hasCalendlyBookingEnded', () => {
       starts_at: null,
       ends_at: null,
     }, now)).toBe(true);
+  });
+});
+
+describe('canManuallyCompleteCalendlyBooking', () => {
+  const now = Date.parse('2026-11-18T15:00:00.000Z');
+
+  it('allows only scheduled bookings whose end time has passed', () => {
+    expect(canManuallyCompleteCalendlyBooking({
+      status: 'scheduled',
+      starts_at: '2026-11-18T14:00:00.000Z',
+      ends_at: '2026-11-18T14:30:00.000Z',
+    }, now)).toBe(true);
+    expect(canManuallyCompleteCalendlyBooking({
+      status: 'scheduled',
+      starts_at: '2026-11-18T14:00:00.000Z',
+      ends_at: '2026-11-18T15:30:00.000Z',
+    }, now)).toBe(false);
+  });
+
+  it('does not allow canceled, completed, or undated bookings', () => {
+    for (const status of ['canceled', 'completed'] as const) {
+      expect(canManuallyCompleteCalendlyBooking({
+        status,
+        starts_at: '2026-11-18T14:00:00.000Z',
+        ends_at: '2026-11-18T14:30:00.000Z',
+      }, now)).toBe(false);
+    }
+    expect(canManuallyCompleteCalendlyBooking({
+      status: 'scheduled',
+      starts_at: null,
+      ends_at: null,
+    }, now)).toBe(false);
+  });
+});
+
+describe('getCompletedCalendlyBookingForMatter', () => {
+  const bookings = [
+    {
+      id: 'completed-other-matter',
+      matter_id: 'matter-2',
+      status: 'completed',
+      starts_at: null,
+    },
+    {
+      id: 'completed-this-matter',
+      matter_id: 'matter-1',
+      status: 'completed',
+      starts_at: null,
+    },
+    {
+      id: 'scheduled-this-matter',
+      matter_id: 'matter-1',
+      status: 'scheduled',
+      starts_at: null,
+    },
+  ] satisfies Array<Pick<CalendlyBooking, 'id' | 'matter_id' | 'status' | 'starts_at'>>;
+
+  it('finds a completed booking only for the selected matter', () => {
+    expect(getCompletedCalendlyBookingForMatter(bookings, 'matter-1')?.id)
+      .toBe('completed-this-matter');
+    expect(getCompletedCalendlyBookingForMatter(bookings, 'matter-3')).toBeNull();
+    expect(getCompletedCalendlyBookingForMatter(bookings, null)).toBeNull();
   });
 });

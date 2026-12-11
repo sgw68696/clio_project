@@ -5,6 +5,7 @@ import {
   fetchAdminCalendlyBookings,
   type CalendlyBooking,
 } from '@/lib/calendly-bookings';
+import CompleteMeetingButton from './CompleteMeetingButton';
 import { supabase } from '@/lib/supabase';
 import {
   fetchAdminCalendlyTranscript,
@@ -315,7 +316,9 @@ export default function AdminMeetings() {
                 >
                   {isOngoing
                     ? 'Ongoing'
-                    : meeting.status === 'completed' || isPast
+                    : meeting.status === 'completed'
+                    ? 'Completed'
+                    : isPast
                     ? 'Past'
                     : meeting.status === 'scheduled'
                     ? 'Scheduled'
@@ -364,6 +367,14 @@ export default function AdminMeetings() {
                     Cancel
                   </button>
                 )}
+                <CompleteMeetingButton
+                  booking={meeting}
+                  onCompleted={(bookingId) => {
+                    setMeetings((current) => current.map((item) =>
+                      item.id === bookingId ? { ...item, status: 'completed' } : item,
+                    ));
+                  }}
+                />
               </article>
               );
             })}

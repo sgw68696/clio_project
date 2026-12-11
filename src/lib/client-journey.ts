@@ -4,10 +4,10 @@ export const JOURNEY_STAGES = [
   'Genie Welcome',
   'Genie Discovery',
   'Genie Received',
-  'Genie Gold Review',
   'Genie Follow-Up',
   'Genie Workshop',
   'Genie Final Check',
+  'Genie Gold Review',
   'Genie Portal',
   'Wish Granted',
 ] as const;
@@ -36,6 +36,7 @@ export interface ClientProfile {
 export interface Matter {
   id: string;
   client_id: string;
+  workflow_version: number;
   /** Admin-editable in place; written as 'Purchased service' by reconciliation. */
   matter_type: string;
   service_tier: string | null;
@@ -176,7 +177,7 @@ export async function fetchMatters(): Promise<Matter[]> {
     .from('matters')
     .select(
       'id, client_id, matter_type, service_tier, intake_status, status, ' +
-        'created_at, service_name, intake_url, intake_submitted_at, completed_at, fw001_requested'
+        'created_at, service_name, intake_url, intake_submitted_at, completed_at, fw001_requested, workflow_version'
     )
     .order('created_at', { ascending: false });
   if (error || !data) return [];

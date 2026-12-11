@@ -488,6 +488,29 @@ describe('Calendly webhook HTTP handler', () => {
     expect(store.get(INVITEE_URI)?.p_status).toBe('scheduled');
   });
 
+  it('acknowledges bookings rejected because the matter already has a completed meeting', async () => {
+    const { deps } = createDeps();
+    const lockedDeps = {
+      ...deps,
+      upsertBooking: async () => ({
+        error: {
+          code: 'PT409',
+          message: 'This matter already has a completed Calendly meeting.',
+        },
+      }),
+    };
+    const response = await handleCalendlyWebhook(
+      request(createdBody, signedHeader(createdBody)),
+      lockedDeps,
+    );
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      ok: true,
+      ignored: 'matter_meeting_completed',
+    });
+  });
+
   it('accepts a valid invitee.canceled and updates the booking status', async () => {
     const { deps, store } = createDeps();
     await handleCalendlyWebhook(

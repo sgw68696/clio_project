@@ -5,6 +5,7 @@ const es = {
   'journey.currentStage': 'Etapa Actual',
   'journey.serviceName': 'Servicio',
   'journey.timeline': 'Línea de Tiempo',
+  'journey.stagesComplete': '{{completed}} de {{total}} etapas completadas',
   'journey.inProgress': 'En Progreso',
   'journey.nextStage': 'Próxima Etapa',
   'journey.completed': 'Completado',
@@ -64,11 +65,11 @@ const es = {
   'journey.stageDesc.received':
     'Recibimos tu actualización de admisión y la estamos revisando.',
   'journey.stageDesc.goldReview':
-    'Nuestro equipo revisa que todo sea preciso y esté completo.',
+    'El propietario aprobó tus documentos durante la revisión final.',
   'journey.stageDesc.followUp': 'Estamos esperando algunos datos adicionales de tu parte.',
   'journey.stageDesc.workshop': 'El equipo del Genie está preparando tus documentos.',
   'journey.stageDesc.finalCheck':
-    'Una revisión final de calidad antes de liberar tus documentos.',
+    'El equipo realiza una última revisión de calidad antes de que el propietario revise tus documentos.',
   'journey.stageDesc.portal': 'Tus documentos están listos para ver y descargar.',
   'journey.stageDesc.wishGranted':
     'Todo listo. Gracias por elegir The Legal Document Genie.',
