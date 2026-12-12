@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('./supabase', () => ({ supabase: {} }));
@@ -24,7 +25,7 @@ describe('staffLandingPath', () => {
     expect(staffLandingPath(intake)).toBe('/admin/departments/intake');
     expect(staffLandingPath(preparer)).toBe('/admin/departments/preparation');
     expect(staffLandingPath(qc)).toBe('/admin/departments/qc');
-    expect(staffLandingPath(caseManager)).toBe('/admin/journey');
+    expect(staffLandingPath(caseManager)).toBe('/admin/departments/gold_review');
     expect(staffLandingPath(profile({ ops_roles: ['approver', 'preparer'] }))).toBe('/admin/departments/preparation');
   });
 
@@ -65,18 +66,20 @@ describe('isAdminPathAllowed', () => {
     }
   });
 
-  it('gives Gold Review to the Owner only, never to a Case Manager', () => {
-    expect(isAdminPathAllowed('/admin/departments/gold_review', caseManager)).toBe(false);
+  it('gives Gold Review dashboard to Owner/Ops Manager and assigned Gold Review reviewer; final approval remains server-side Owner-only', () => {
+    expect(isAdminPathAllowed('/admin/departments/gold_review', caseManager)).toBe(true);
     expect(isAdminPathAllowed('/admin/departments/gold_review', qc)).toBe(false);
     expect(isAdminPathAllowed('/admin/departments/gold_review', owner)).toBe(true);
+    expect(isAdminPathAllowed('/admin/departments/gold_review', ops)).toBe(true);
   });
 
-  it('allows approvers to reach My cases and assigned case pages only', () => {
+  it('allows approvers to reach Gold Review dashboard, My cases and assigned case pages', () => {
     expect(isAdminPathAllowed('/admin/journey', caseManager)).toBe(true);
     expect(isAdminPathAllowed('/admin/journey/m1', caseManager)).toBe(true);
     expect(isAdminPathAllowed('/admin/my-meetings', caseManager)).toBe(true);
+    expect(isAdminPathAllowed('/admin/departments/gold_review', caseManager)).toBe(true);
     expect(isAdminPathAllowed('/admin/meetings', caseManager)).toBe(false);
-    for (const department of ['operations', 'intake', 'preparation', 'qc', 'gold_review']) {
+    for (const department of ['operations', 'intake', 'preparation', 'qc']) {
       expect(isAdminPathAllowed(`/admin/departments/${department}`, caseManager)).toBe(false);
     }
     for (const path of ['/admin/dashboard', '/admin/clients', '/admin/clients/abc']) {
@@ -89,7 +92,7 @@ describe('isAdminPathAllowed', () => {
     expect(isAdminPathAllowed('/admin/journey', approverPreparer)).toBe(true);
     expect(isAdminPathAllowed('/admin/journey/m1', approverPreparer)).toBe(true);
     expect(isAdminPathAllowed('/admin/departments/preparation', approverPreparer)).toBe(true);
-    expect(isAdminPathAllowed('/admin/departments/gold_review', approverPreparer)).toBe(false);
+    expect(isAdminPathAllowed('/admin/departments/gold_review', approverPreparer)).toBe(true);
   });
 
   it('does not grant approver routing without verified MFA', () => {

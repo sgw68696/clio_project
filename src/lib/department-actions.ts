@@ -13,6 +13,7 @@ export interface StaffProfile {
   mfa_verified: boolean;
   access_level: AccessLevel | null;
   ops_roles: DeptRole[];
+  is_disabled?: boolean;
 }
 
 export const DEPT_ROLE_LABELS: Record<DeptRole, string> = {
@@ -36,7 +37,7 @@ export const DEPARTMENTS: { key: Department; label: string; state: OpsState | nu
   { key: 'intake', label: 'Intake & Call Center', state: 'intake', role: 'intake_agent' },
   { key: 'preparation', label: 'Document Preparation', state: 'preparation', role: 'preparer' },
   { key: 'qc', label: 'Quality Control', state: 'qc', role: 'qc_reviewer' },
-  { key: 'gold_review', label: 'Genie Gold Review', state: 'gold_review', role: null },
+  { key: 'gold_review', label: 'Genie Gold Review', state: 'gold_review', role: 'approver' },
 ];
 
 export function hasFullAccess(profile: StaffProfile | null): boolean {
@@ -45,7 +46,7 @@ export function hasFullAccess(profile: StaffProfile | null): boolean {
 
 /** Departments whose dashboard the person may open (mirrors department_queue). */
 export function visibleDepartments(profile: StaffProfile | null): Department[] {
-  if (!profile?.mfa_verified) return [];
+  if (!profile?.mfa_verified || profile.is_disabled) return [];
   if (hasFullAccess(profile)) return DEPARTMENTS.map((d) => d.key);
   return DEPARTMENTS.filter((d) => d.role && profile.ops_roles.includes(d.role)).map((d) => d.key);
 }
@@ -111,6 +112,7 @@ export async function fetchStaffProfile(): Promise<StaffProfile> {
     mfa_verified: profile.mfa_verified === true,
     access_level: profile.access_level ?? null,
     ops_roles: Array.isArray(profile.ops_roles) ? profile.ops_roles : [],
+    is_disabled: profile.is_disabled === true,
   };
 }
 

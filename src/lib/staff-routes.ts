@@ -8,15 +8,20 @@ export const LEGACY_ADMIN_HOME = '/admin/dashboard';
 
 /** Active department roles require a verified staff MFA session. */
 export function activeDepartmentRoles(profile: StaffProfile | null): DeptRole[] {
-  return profile?.mfa_verified ? profile.ops_roles : [];
+  return profile?.mfa_verified && !profile.is_disabled ? profile.ops_roles : [];
 }
 
 /**
  * Where a signed-in staff member lands after login.
- * Owner → Genie Gold Review (only the Owner approves there).
- * Operations Manager → Operations.
- * Department staff → their first department.
- * No access level and no department role → the "No department access" notice.
+ * Owner / Operations Manager keep full oversight landings.
+ * Department staff → their first department dashboard.
+ * No active role → the "No department access" notice.
+ */
+/**
+ * Where a signed-in staff member lands after login.
+ * Owner / Operations Manager keep full oversight landings.
+ * Department staff → their first department dashboard.
+ * No active role → the "No department access" notice.
  */
 export function staffLandingPath(profile: StaffProfile | null): string {
   if (!profile) return LEGACY_ADMIN_HOME;
@@ -24,7 +29,7 @@ export function staffLandingPath(profile: StaffProfile | null): string {
   if (profile.access_level === 'ops_manager') return '/admin/departments/operations';
   const departments = visibleDepartments(profile);
   if (departments.length > 0) return `/admin/departments/${departments[0]}`;
-  return activeDepartmentRoles(profile).includes('approver') ? '/admin/journey' : '/admin/departments/operations';
+  return '/admin/departments/operations';
 }
 
 function normalize(pathname: string): string {

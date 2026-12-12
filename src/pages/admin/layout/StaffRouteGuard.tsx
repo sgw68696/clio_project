@@ -1,8 +1,9 @@
-import type { ReactNode } from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
+import { useEffect, type ReactNode } from 'react';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Loader2, Lock } from 'lucide-react';
 import { usePermissions } from '@/hooks/usePermissions';
 import { isAdminPathAllowed, staffLandingPath, LEGACY_ADMIN_HOME } from '@/lib/staff-routes';
+import { useAuth } from '@/hooks/useAuth';
 
 /**
  * Sends each staff member to their department after login, and back there
@@ -12,8 +13,19 @@ import { isAdminPathAllowed, staffLandingPath, LEGACY_ADMIN_HOME } from '@/lib/s
  */
 const StaffRouteGuard = ({ children }: { children: ReactNode }) => {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const { signOut } = useAuth();
   const { profile, loading, error, unavailable, refetch } = usePermissions();
   const atRoot = pathname.replace(/\/+$/, '') === '/admin';
+
+  useEffect(() => {
+    if (profile?.is_disabled) {
+      void (async () => {
+        await signOut();
+        navigate('/admin/login?disabled=1', { replace: true });
+      })();
+    }
+  }, [profile?.is_disabled, signOut, navigate]);
 
   if (loading) {
     return (
@@ -26,6 +38,14 @@ const StaffRouteGuard = ({ children }: { children: ReactNode }) => {
   // Department migrations not deployed: the portal works as it did before.
   if (unavailable) {
     return atRoot ? <Navigate to={LEGACY_ADMIN_HOME} replace /> : <>{children}</>;
+  }
+
+  if (profile?.is_disabled) {
+    return (
+      <div className="flex items-center gap-2 py-16 text-sm text-gray-500">
+        <Loader2 className="h-4 w-4 animate-spin" /> Signing out…
+      </div>
+    );
   }
 
   // Any other failure: show nothing rather than guess at access.

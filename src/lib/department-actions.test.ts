@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('./supabase', () => ({ supabase: {} }));
@@ -52,9 +53,9 @@ describe('visibleDepartments', () => {
     expect(visibleDepartments(profile({ mfa_verified: false, access_level: 'owner' }))).toEqual([]);
     expect(visibleDepartments(profile())).toEqual([]);
   });
-  it('maps department roles; Operations and Gold Review need full access', () => {
+  it('maps department roles; Gold Review reviewer can open Gold Review dashboard', () => {
     expect(visibleDepartments(profile({ ops_roles: ['preparer', 'qc_reviewer'] }))).toEqual(['preparation', 'qc']);
-    expect(visibleDepartments(profile({ ops_roles: ['approver'] }))).toEqual([]);
+    expect(visibleDepartments(profile({ ops_roles: ['approver'] }))).toEqual(['gold_review']);
     expect(visibleDepartments(profile({ access_level: 'ops_manager' }))).toHaveLength(5);
   });
 });

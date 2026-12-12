@@ -4,7 +4,8 @@ import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
 import { authUserToAdminUser } from '../lib/admin-user';
 import { usePermissions } from '@/hooks/usePermissions';
-import { hasFullAccess, setOpsManagerAccess } from '@/lib/department-actions';
+import { hasFullAccess } from '@/lib/department-actions';
+import UserManagementPanel from '../components/UserManagementPanel';
 
 type OpsRole = 'intake_agent' | 'preparer' | 'qc_reviewer' | 'approver';
 
@@ -21,20 +22,20 @@ interface OpsRoleAssignment {
 const ROLE_LABELS: Record<OpsRole, string> = {
   intake_agent: 'Intake Agent',
   preparer: 'Preparer',
-  qc_reviewer: 'QC reviewer',
-  approver: 'Case Manager',
+  qc_reviewer: 'QC Reviewer',
+  approver: 'Genie Gold Review',
 };
 
 const AdminSettings = () => {
-  const { profile, unavailable } = usePermissions();
-  // Department staff manage only their own profile; role management is for
-  // the Owner and Operations Manager (and every admin before the migrations).
-  const canManageStaff = unavailable || hasFullAccess(profile);
+  const { profile, unavailable, isOwner } = usePermissions();
+  // Existing role list remains visible to owner/ops manager for operational oversight;
+  // user creation/edit/activation is Owner-only via UserManagementPanel.
+  const canViewRoles = unavailable || hasFullAccess(profile);
   return (
-    <div className="max-w-4xl flex flex-col gap-4">
+    <div className="max-w-5xl flex flex-col gap-4">
       <ProfileCard />
-      <OpsManagerCard />
-      {canManageStaff && <StaffRolesCard />}
+      {isOwner && <UserManagementPanel />}
+      {canViewRoles && <StaffRolesCard canManage={isOwner} />}
     </div>
   );
 };
@@ -54,7 +55,7 @@ function errorMessage(error: { code?: string; message?: string } | null, fallbac
   return message || fallback;
 }
 
-function StaffRolesCard() {
+function StaffRolesCard({ canManage }: { canManage: boolean }) {
   const [rows, setRows] = useState<OpsRoleAssignment[]>([]);
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<OpsRole>('preparer');
@@ -138,11 +139,11 @@ function StaffRolesCard() {
         </span>
         <div>
           <h2 className="text-sm font-black text-gray-900">Staff Roles</h2>
-          <p className="text-xs text-gray-500">Department roles for existing admin accounts. A role alone shows no cases: staff see only cases they are assigned to. Only the Owner can grant Case Manager.</p>
+          <p className="text-xs text-gray-500">Department roles for admin accounts. A role alone shows no cases: staff see only cases they are assigned to. Role changes are Owner-only.</p>
         </div>
       </div>
 
-      <form onSubmit={addRole} className="grid gap-3 rounded-lg border border-gray-100 bg-gray-50 p-3 sm:grid-cols-[minmax(0,1fr)_180px_auto] sm:items-end">
+      {canManage && <form onSubmit={addRole} className="grid gap-3 rounded-lg border border-gray-100 bg-gray-50 p-3 sm:grid-cols-[minmax(0,1fr)_220px_auto] sm:items-end">
         <label className="flex flex-col gap-1.5">
           <span className="text-xs font-black uppercase tracking-wider text-gray-500">Staff email</span>
           <input
@@ -174,7 +175,7 @@ function StaffRolesCard() {
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
           Add role
         </button>
-      </form>
+      </form>}
 
       {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
       {notice && <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{notice}</p>}
@@ -211,7 +212,7 @@ function StaffRolesCard() {
                   {new Date(assignment.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
                 </td>
                 <td className="px-3 py-3 text-right">
-                  {assignment.is_active && (
+                  {canManage && assignment.is_active && (
                     <button
                       type="button"
                       onClick={() => void deactivate(assignment)}
@@ -228,49 +229,6 @@ function StaffRolesCard() {
           </tbody>
         </table>
       </div>
-    </section>
-  );
-}
-
-/** Owner only: grant or remove the Operations Manager access level. */
-function OpsManagerCard() {
-  const { isOwner } = usePermissions();
-  const [email, setEmail] = useState('');
-  const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
-  if (!isOwner) return null;
-
-  const submit = async (active: boolean) => {
-    if (!email.trim()) return;
-    if (!window.confirm(`${active ? 'Grant' : 'Remove'} Operations Manager access for ${email.trim()}?`)) return;
-    setSaving(true);
-    setMessage(null);
-    try {
-      await setOpsManagerAccess(email, active);
-      setMessage({ ok: true, text: `Operations Manager access ${active ? 'granted' : 'removed'}.` });
-      setEmail('');
-    } catch (err) {
-      setMessage({ ok: false, text: err instanceof Error ? err.message : 'Could not change access.' });
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  return (
-    <section className="bg-white border border-gray-100 rounded-xl p-4 shadow-sm flex flex-col gap-3">
-      <div>
-        <h2 className="text-sm font-black text-gray-900">Operations Manager access (Owner only)</h2>
-        <p className="text-xs text-gray-500">Sees every case and manages assignments and checklists. Cannot give final approval or release documents.</p>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="staff@example.com"
-          className="flex-1 min-w-[220px] bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#00cfff]" />
-        <button type="button" disabled={saving || !email.trim()} onClick={() => void submit(true)}
-          className="rounded-lg bg-gray-900 px-4 py-2 text-sm font-bold text-white hover:bg-gray-800 disabled:opacity-50">Grant</button>
-        <button type="button" disabled={saving || !email.trim()} onClick={() => void submit(false)}
-          className="rounded-lg border border-red-200 px-4 py-2 text-sm font-bold text-red-700 hover:bg-red-50 disabled:opacity-50">Remove</button>
-      </div>
-      {message && <p role={message.ok ? 'status' : 'alert'} className={`rounded-lg border px-3 py-2 text-sm ${message.ok ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-red-200 bg-red-50 text-red-700'}`}>{message.text}</p>}
     </section>
   );
 }
